@@ -106,6 +106,13 @@
       "groupSlug": "ibm-db2-packages",
       "matchManagers": ["nuget"],
       "matchPackageNames": ["/^Net\\.IBM\\.Data\\.Db2/"]
+    },
+    {
+      "description": "Net.IBM.Data.Db2 v10+ only ships a net10.0 lib; the net8.0/net9.0 overrides must stay on v9.",
+      "matchManagers": ["nuget"],
+      "matchFileNames": ["src/NetEvolve.HealthChecks.DB2/*.csproj"],
+      "matchPackageNames": ["/^Net\\.IBM\\.Data\\.Db2/"],
+      "allowedVersions": "<10"
     }
   ]
 }
