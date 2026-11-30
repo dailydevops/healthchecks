@@ -3,7 +3,7 @@
     {
       description: TestContainerUnhealthy: Unexpected error.,
       exception: {
-        message: Cannot understand value with type System.Threading.CancellationToken,
+        message: Cannot understand value with type System.IntPtr,
         type: Neo4j.Driver.ProtocolException
       },
       name: TestContainerUnhealthy,
