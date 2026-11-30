@@ -1,4 +1,4 @@
-namespace NetEvolve.HealthChecks.Tests.Integration.Seq;
+﻿namespace NetEvolve.HealthChecks.Tests.Integration.Seq;
 
 using System;
 using System.Collections.Generic;
