@@ -84,14 +84,19 @@ public sealed class SeqHealthCheckTests : HealthCheckTestBase
 
     [Test]
     public async Task AddSeq_UseOptions_Unhealthy(CancellationToken cancellationToken = default) =>
-        await RunAndVerify(healthChecks => healthChecks.AddSeq("Unhealthy", options => options.CommandAsync = async (
-                        _,
-                        _
-                    ) =>
+        await RunAndVerify(
+            healthChecks =>
+                healthChecks.AddSeq("Unhealthy", options =>
+                    options.CommandAsync = async (_, _) =>
                     {
                         await Task.CompletedTask;
                         throw new InvalidOperationException("Unhealthy test exception");
-                    }), HealthStatus.Unhealthy, serviceBuilder: services => services.AddSingleton(_ => new SeqConnection(_container.ServerUrl.ToString())), cancellationToken: cancellationToken);
+                    }
+                ),
+            HealthStatus.Unhealthy,
+            serviceBuilder: services => services.AddSingleton(_ => new SeqConnection(_container.ServerUrl.ToString())),
+            cancellationToken: cancellationToken
+        );
 
     [Test]
     public async Task AddSeq_UseConfiguration_ModeServiceProvider_Healthy(
