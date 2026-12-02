@@ -9,7 +9,7 @@
             type: HttpErrorResponseException
           }
         ],
-        message: Requested resource not found,
+        message: Requested resource not found: Table: invalid-table not found,
         type: Amazon.DynamoDBv2.Model.ResourceNotFoundException
       },
       name: TestContainerUnhealthy,
