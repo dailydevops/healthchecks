@@ -99,15 +99,15 @@
     <PackageVersion Include="NetEvolve.Extensions.Tasks" Version="2.1.515" />
     <PackageVersion Include="NetEvolve.Extensions.TUnit" Version="3.5.658" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageVersion Include="Npgsql" Version="10.0.3" />
-    <PackageVersion Include="OllamaSharp" Version="5.5.0" />
+    <PackageVersion Include="Npgsql" Version="10.0.4" />
+    <PackageVersion Include="OllamaSharp" Version="5.5.2" />
     <PackageVersion Include="OpenSearch.Client" Version="2.2.0" />
     <PackageVersion Include="OpenTelemetry.Api" Version="1.20.1" />
-    <PackageVersion Include="Oracle.ManagedDataAccess.Core" Version="23.26.400" />
+    <PackageVersion Include="Oracle.ManagedDataAccess.Core" Version="23.26.401" />
     <PackageVersion Include="PublicApiGenerator" Version="11.5.4" />
     <PackageVersion Include="Qdrant.Client" Version="1.20.0" />
     <PackageVersion Include="RabbitMQ.Client" Version="7.2.2" />
-    <PackageVersion Include="RavenDB.Client" Version="7.2.7" />
+    <PackageVersion Include="RavenDB.Client" Version="7.2.9" />
     <PackageVersion Include="RocketMQ.Client" Version="5.2.1" />
     <PackageVersion Include="Seq.Api" Version="2026.1.0" />
     <PackageVersion Include="SharpCompress" Version="0.50.7" />
