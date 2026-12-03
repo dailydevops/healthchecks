@@ -47,7 +47,7 @@
     <PackageVersion Include="Dapr.Client" Version="1.19.1" />
     <PackageVersion Include="Devart.Data.MySql" Version="10.3.248" />
     <PackageVersion Include="Devart.Data.Oracle" Version="11.3.248" />
-    <PackageVersion Include="Devart.Data.PostgreSql" Version="9.2.223" />
+    <PackageVersion Include="Devart.Data.PostgreSql" Version="9.3.248" />
     <PackageVersion Include="Devart.Data.SQLite" Version="7.2.223" />
     <PackageVersion Include="Devart.Data.SqlServer" Version="7.0.223" />
     <PackageVersion Include="DotPulsar" Version="5.3.4" />
