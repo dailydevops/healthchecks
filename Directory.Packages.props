@@ -102,7 +102,7 @@
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageVersion Include="Npgsql" Version="10.0.4" />
     <PackageVersion Include="OllamaSharp" Version="5.5.2" />
-    <PackageVersion Include="OpenSearch.Client" Version="2.2.0" />
+    <PackageVersion Include="OpenSearch.Client" Version="2.4.0" />
     <PackageVersion Include="OpenTelemetry.Api" Version="1.20.1" />
     <PackageVersion Include="Oracle.ManagedDataAccess.Core" Version="23.26.401" />
     <PackageVersion Include="PublicApiGenerator" Version="11.5.4" />
