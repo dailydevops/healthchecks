@@ -8,8 +8,7 @@ on:
 
 permissions:
   actions: read
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: publish-nuget
@@ -36,13 +35,20 @@ jobs:
   version:
     name: Version Management
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' }}
+    permissions:
+      contents: read
     uses: dailydevops/pipelines/.github/workflows/step-dotnet-version.yml@b5bbe255ea3e1ffb252634113c5af4dad782aabf # main (#1099)
-    secrets: inherit
+    secrets:
+      FETCH_TOKEN: ${{ secrets.FETCH_TOKEN }}
 
   release:
     name: Create Release
     needs: [nuget, version]
+    permissions:
+      contents: write
+      pull-requests: write
     uses: dailydevops/pipelines/.github/workflows/step-dotnet-draft-release.yml@b5bbe255ea3e1ffb252634113c5af4dad782aabf # main (#1099)
     with:
       solution-version: ${{ needs.version.outputs.solution-version }}
-    secrets: inherit
+    secrets:
+      FETCH_TOKEN: ${{ secrets.FETCH_TOKEN }}
