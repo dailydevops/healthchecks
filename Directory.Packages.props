@@ -31,7 +31,7 @@
     <PackageVersion Include="AWSSDK.SQS" Version="4.1.0.3" />
     <PackageVersion Include="Azure.Data.Tables" Version="12.13.0" />
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
-    <PackageVersion Include="Azure.Security.KeyVault.Secrets" Version="4.11.2" />
+    <PackageVersion Include="Azure.Security.KeyVault.Secrets" Version="4.12.0" />
     <PackageVersion Include="AzureKeyVaultEmulator.TestContainers" Version="3.1.5" />
     <PackageVersion Include="Azure.Messaging.EventHubs" Version="5.12.2" />
     <PackageVersion Include="Azure.Messaging.ServiceBus" Version="7.21.0" />
@@ -45,10 +45,10 @@
     <PackageVersion Include="Consul" Version="1.8.0" />
     <PackageVersion Include="CouchbaseNetClient" Version="3.10.2" />
     <PackageVersion Include="Dapr.Client" Version="1.19.1" />
-    <PackageVersion Include="Devart.Data.MySql" Version="10.3.248" />
-    <PackageVersion Include="Devart.Data.Oracle" Version="11.3.248" />
+    <PackageVersion Include="Devart.Data.MySql" Version="10.3.268" />
+    <PackageVersion Include="Devart.Data.Oracle" Version="11.3.268" />
     <PackageVersion Include="Devart.Data.PostgreSql" Version="9.3.248" />
-    <PackageVersion Include="Devart.Data.SQLite" Version="7.3.248" />
+    <PackageVersion Include="Devart.Data.SQLite" Version="7.3.268" />
     <PackageVersion Include="Devart.Data.SqlServer" Version="7.1.248" />
     <PackageVersion Include="DotPulsar" Version="5.3.4" />
     <PackageVersion Include="DuckDB.NET.Bindings.Full" Version="1.5.6.1" />
