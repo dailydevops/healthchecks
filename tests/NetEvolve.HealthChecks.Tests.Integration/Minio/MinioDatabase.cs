@@ -1,9 +1,9 @@
 namespace NetEvolve.HealthChecks.Tests.Integration.Minio;
 
 using System.Threading.Tasks;
+using global::Minio;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
-using global::Minio;
 using global::Minio.DataModel.Args;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -25,9 +25,7 @@ public sealed class MinioDatabase : IAsyncInitializer, IAsyncDisposable
         .WithLogger(NullLogger.Instance)
         .WithWaitStrategy(
             Wait.ForUnixContainer()
-                .UntilHttpRequestIsSucceeded(request =>
-                    request.ForPath("/minio/health/ready").ForPort(MinioPort)
-                )
+                .UntilHttpRequestIsSucceeded(request => request.ForPath("/minio/health/ready").ForPort(MinioPort))
         )
         .Build();
     private IMinioClient? _client;
