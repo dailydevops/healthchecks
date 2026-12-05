@@ -122,7 +122,7 @@
     <PackageVersion Include="System.Data.SqlClient" Version="4.9.1" />
     <PackageVersion Include="System.Data.SQLite" Version="2.0.4" />
     <PackageVersion Include="System.Drawing.Common" Version="9.0.23" />
-    <PackageVersion Include="System.Formats.Cbor" Version="9.0.24" />
+    <PackageVersion Include="System.Formats.Cbor" Version="11.0.0" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
     <PackageVersion Include="System.Text.Json" Version="10.0.15" Condition=" '$(TargetFramework)' != 'net10.0' " />
     <PackageVersion Include="System.Text.Json" Version="11.0.0" Condition=" '$(TargetFramework)' == 'net10.0' " />
