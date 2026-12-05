@@ -66,12 +66,6 @@
       "allowedVersions": "!/(^|[-_.])(arm|arm32v[0-9]|arm64|arm64v[0-9]|aarch64|riscv64|s390x|ppc64le)([-_.]|$)/"
     },
     {
-      "description": "Only plain semver redis tags; skip legacy tags such as 32bit-stretch.",
-      "matchDatasources": ["docker", "custom.regex"],
-      "matchPackageNames": ["redis"],
-      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/"
-    },
-    {
       "description": "Track SQL Server CU/GDR releases on the ubuntu-22.04 base only; preview/RC/CTP tags never match. See microsoft/mssql-docker#974.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["mcr.microsoft.com/mssql/server"],
