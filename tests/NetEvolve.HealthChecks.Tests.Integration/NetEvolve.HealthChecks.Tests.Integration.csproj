@@ -119,7 +119,6 @@
     <PackageReference Include="Testcontainers.LowkeyVault" />
     <PackageReference Include="Testcontainers.MariaDb" />
     <PackageReference Include="Testcontainers.Milvus" />
-    <PackageReference Include="Testcontainers.Minio" />
     <PackageReference Include="Testcontainers.MongoDb" />
     <PackageReference Include="Testcontainers.Mosquitto" />
     <PackageReference Include="Testcontainers.MsSql" />
