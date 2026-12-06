@@ -23,7 +23,7 @@ jobs:
   all:
     if: github.run_id != 1
     name: Run Stryker.NET Mutation Testing
-    uses: dailydevops/pipelines/.github/workflows/mutation-dotnet.yml@af84d782f5a62180a4fcce850f6b07bdef5d82da # 2.8.0
+    uses: dailydevops/pipelines/.github/workflows/mutation-dotnet.yml@15f46c286a69f930c0202c00a22d17aa225fd3f6 # 2.9.0
     with:
       configurationFile: ${{ inputs.configurationFile || 'stryker-config.json' }}
     secrets: inherit

@@ -1,0 +1,30 @@
+# OpenSSF Scorecard (https://github.com/ossf/scorecard)
+# Caller for dailydevops/pipelines step-scorecard.yml, synced from template-dotnet.
+# - Runs weekly (Mon 06:00 UTC), on push to main, on branch protection changes, or manually.
+# - Publishes results to the OpenSSF API (public repos only, enables the badge).
+#   Private repos: add `with: publishResults: false`.
+# - Optional secret SCORECARD_TOKEN (PAT: repo read + admin:repo_hook read) enables a complete
+#   Branch-Protection check; falls back to github.token. Passed via `secrets: inherit`.
+# - SARIF result is stored as the `scorecard-results` artifact (14 days), no Code Scanning upload.
+# - `id-token: write` is required for publishing.
+name: OpenSSF Scorecard
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  push:
+    branches: [ main ]
+  branch_protection_rule:
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  scorecard:
+    name: OpenSSF Scorecard
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: dailydevops/pipelines/.github/workflows/step-scorecard.yml@15f46c286a69f930c0202c00a22d17aa225fd3f6 # 2.9.0
+    secrets: inherit
