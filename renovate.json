@@ -72,13 +72,6 @@
       "versioning": "regex:^(?<major>\\d+)-CU(?<minor>\\d+)(-GDR(?<patch>\\d+))?-ubuntu-(?<compatibility>\\d+\\.\\d+)$"
     },
     {
-      "description": "Microsoft.Garnet 2.2.3+ ships net10.0 only; keep the net8.0/net9.0 line at 2.2.2 (net10.0 line is unaffected).",
-      "matchManagers": ["nuget"],
-      "matchPackageNames": ["Microsoft.Garnet"],
-      "matchCurrentVersion": "<=2.2.2",
-      "allowedVersions": "<=2.2.2"
-    },
-    {
       "groupName": "Verify packages",
       "groupSlug": "verify-packages",
       "matchManagers": ["nuget"],
@@ -113,13 +106,6 @@
       "groupSlug": "ibm-db2-packages",
       "matchManagers": ["nuget"],
       "matchPackageNames": ["/^Net\\.IBM\\.Data\\.Db2/"]
-    },
-    {
-      "description": "Net.IBM.Data.Db2 v10+ only ships a net10.0 lib; the net8.0/net9.0 overrides must stay on v9.",
-      "matchManagers": ["nuget"],
-      "matchFileNames": ["src/NetEvolve.HealthChecks.DB2/*.csproj"],
-      "matchPackageNames": ["/^Net\\.IBM\\.Data\\.Db2/"],
-      "allowedVersions": "<10"
     }
   ]
 }
