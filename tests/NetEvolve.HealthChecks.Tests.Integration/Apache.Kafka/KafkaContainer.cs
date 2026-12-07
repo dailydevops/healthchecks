@@ -7,7 +7,7 @@ using Testcontainers.Kafka;
 public sealed class KafkaContainer : IAsyncInitializer, IAsyncDisposable
 {
     private readonly Testcontainers.Kafka.KafkaContainer _database = new KafkaBuilder(
-        /*dockerimage*/"confluentinc/cp-kafka:7.9.10"
+        /*dockerimage*/"confluentinc/cp-kafka:7.9.11"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
