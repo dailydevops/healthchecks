@@ -7,7 +7,7 @@ using Testcontainers.KurrentDb;
 public sealed class KurrentDbDatabase : IAsyncInitializer, IAsyncDisposable
 {
     private readonly KurrentDbContainer _database = new KurrentDbBuilder(
-        /*dockerimage*/"kurrentplatform/kurrentdb:26.2.2"
+        /*dockerimage*/"kurrentplatform/kurrentdb:26.2.3"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
