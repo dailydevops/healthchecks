@@ -15,33 +15,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-
       - name: Cleanup
         run: |
-          gh extension install actions/gh-actions-cache
-
-          REPO=${{ github.repository }}
-
-          # get the branch
-          BRANCH="refs/pull/${{ github.event.pull_request.number }}/merge"
-
-          # fetch list of cache key
-          cacheKeysForPR=$(gh actions-cache list -R $REPO -B $BRANCH | cut -f 1 )
-
-          # set this to not fail the workflow while deleting cache keys
-          set +e
-
-          # delete cache key
-          for cacheKey in $cacheKeysForPR
+          # a failed deletion must not fail the workflow, e.g. the token of a fork pull request is read-only
+          for cacheId in $(gh cache list --ref "refs/pull/$PR_NUMBER/merge" --limit 100 --json id --jq '.[].id')
           do
-              gh actions-cache delete $cacheKey -R $REPO -B $BRANCH --confirm
+              gh cache delete "$cacheId" || echo "::warning::Could not delete cache $cacheId"
           done
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
 
       - name: Cancel Workflow Runs
         uses: styfle/cancel-workflow-action@d07a454dad7609a92316b57b23c9ccfd4f59af66 # 0.13.1
