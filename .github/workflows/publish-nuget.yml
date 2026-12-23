@@ -30,7 +30,7 @@ jobs:
       - uses: dailydevops/pipelines/.github/actions/nuget-publish@b5bbe255ea3e1ffb252634113c5af4dad782aabf # main (#1099)
         with:
           nuget-user: ${{ secrets.NUGET_USER }}
-          github-token: ${{ secrets.WORKFLOW_PACKAGES }}
+          github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
           artifact-pattern: release-packages-*
 
