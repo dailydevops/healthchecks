@@ -1,15 +1,10 @@
 {
   "servers": {
-    "Fetch": {
-      "type": "http",
-      "url": "https://remote.mcpservers.org/fetch/mcp"
-    },
     "NuGet Server": {
       "type": "stdio",
       "command": "dnx",
       "args": [
-        "NuGet.Mcp.Server",
-        "--prerelease",
+        "NuGet.Mcp.Server@1.4.23",
         "--yes"
       ]
     },
