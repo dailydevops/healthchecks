@@ -181,4 +181,9 @@
     <PackageVersion Include="TUnit.Mocks" Version="1.90.6" />
     <PackageVersion Include="Verify.TUnit" Version="33.9.0" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Transitive pins: older versions have known high severity advisories -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
 </Project>
