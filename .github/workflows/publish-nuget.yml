@@ -12,8 +12,9 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: publish-nuget
-  cancel-in-progress: true
+  # Runs that skip all jobs get their own group, so they cannot cancel a release. Keep in sync with the job conditions.
+  group: ${{ github.event.workflow_run.conclusion == 'success' && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' && 'publish-nuget' || format('publish-nuget-{0}', github.run_id) }}
+  cancel-in-progress: false
 
 jobs:
   nuget:
