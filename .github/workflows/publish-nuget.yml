@@ -27,7 +27,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: dailydevops/pipelines/.github/actions/nuget-publish@95d884d216c5c7a810233bf6a60a6bf3a540fc73 # 2.9.7
+      - uses: dailydevops/pipelines/.github/actions/nuget-publish@4f108bf7433974585ceb9ad3e67cd2f0d79ba372 # 2.9.8
         with:
           nuget-user: ${{ secrets.NUGET_USER }}
           github-token: ${{ github.token }}
@@ -37,14 +37,14 @@ jobs:
   version:
     name: Version Management
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' }}
-    uses: dailydevops/pipelines/.github/workflows/step-dotnet-version.yml@95d884d216c5c7a810233bf6a60a6bf3a540fc73 # 2.9.7
+    uses: dailydevops/pipelines/.github/workflows/step-dotnet-version.yml@4f108bf7433974585ceb9ad3e67cd2f0d79ba372 # 2.9.8
     secrets:
       FETCH_TOKEN: ${{ secrets.FETCH_TOKEN }}
 
   release:
     name: Create Release
     needs: [nuget, version]
-    uses: dailydevops/pipelines/.github/workflows/step-dotnet-draft-release.yml@95d884d216c5c7a810233bf6a60a6bf3a540fc73 # 2.9.7
+    uses: dailydevops/pipelines/.github/workflows/step-dotnet-draft-release.yml@4f108bf7433974585ceb9ad3e67cd2f0d79ba372 # 2.9.8
     with:
       solution-version: ${{ needs.version.outputs.solution-version }}
     secrets:
