@@ -13,13 +13,13 @@ permissions:
 
 concurrency:
   # Runs that skip all jobs get their own group, so they cannot cancel a release. Keep in sync with the job conditions.
-  group: ${{ github.event.workflow_run.conclusion == 'success' && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' && 'publish-nuget' || format('publish-nuget-{0}', github.run_id) }}
+  group: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' && 'publish-nuget' || format('publish-nuget-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
   nuget:
     name: Publish
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' }}
     runs-on: ubuntu-latest
     environment: NuGet
     permissions:
@@ -36,7 +36,7 @@ jobs:
 
   version:
     name: Version Management
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' }}
     uses: dailydevops/pipelines/.github/workflows/step-dotnet-version.yml@95d884d216c5c7a810233bf6a60a6bf3a540fc73 # 2.9.7
     secrets:
       FETCH_TOKEN: ${{ secrets.FETCH_TOKEN }}
