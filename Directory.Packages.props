@@ -50,7 +50,7 @@
     <PackageVersion Include="Devart.Data.PostgreSql" Version="9.3.268" />
     <PackageVersion Include="Devart.Data.SQLite" Version="7.3.268" />
     <PackageVersion Include="Devart.Data.SqlServer" Version="7.1.268" />
-    <PackageVersion Include="DotPulsar" Version="5.3.4" />
+    <PackageVersion Include="DotPulsar" Version="6.0.1" />
     <PackageVersion Include="DuckDB.NET.Bindings.Full" Version="1.5.6.1" />
     <PackageVersion Include="DuckDB.NET.Data" Version="1.5.6.1" />
     <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.6.2" />
