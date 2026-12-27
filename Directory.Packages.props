@@ -13,11 +13,11 @@
     <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
     <GlobalPackageReference Include="NetEvolve.Analyzer" Version="0.20.171" />
     <GlobalPackageReference Include="NetEvolve.Defaults" Version="2.10.144" />
-    <GlobalPackageReference Include="Roslynator.Analyzers" Version="5.0.1" />
-    <GlobalPackageReference Include="Roslynator.Formatting.Analyzers" Version="5.0.1" />
-    <GlobalPackageReference Include="Roslynator.CodeAnalysis.Analyzers" Version="5.0.1" />
-    <GlobalPackageReference Include="Roslynator.CodeFixes" Version="5.0.1" />
-    <GlobalPackageReference Include="Roslynator.Refactorings" Version="5.0.1" />
+    <GlobalPackageReference Include="Roslynator.Analyzers" Version="5.1.0" />
+    <GlobalPackageReference Include="Roslynator.Formatting.Analyzers" Version="5.1.0" />
+    <GlobalPackageReference Include="Roslynator.CodeAnalysis.Analyzers" Version="5.1.0" />
+    <GlobalPackageReference Include="Roslynator.CodeFixes" Version="5.1.0" />
+    <GlobalPackageReference Include="Roslynator.Refactorings" Version="5.1.0" />
   </ItemGroup>
   <ItemGroup>
     <PackageVersion Include="Apache.NMS.ActiveMQ" Version="2.3.0" />
@@ -177,9 +177,9 @@
     <PackageVersion Include="Testcontainers.Seq" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.ServiceBus" Version="4.17.0" />
     <PackageVersion Include="TngTech.ArchUnitNET.TUnit" Version="0.13.5" />
-    <PackageVersion Include="TUnit" Version="1.90.6" />
-    <PackageVersion Include="TUnit.Mocks" Version="1.90.6" />
-    <PackageVersion Include="Verify.TUnit" Version="33.9.0" />
+    <PackageVersion Include="TUnit" Version="1.95.10" />
+    <PackageVersion Include="TUnit.Mocks" Version="1.95.10" />
+    <PackageVersion Include="Verify.TUnit" Version="33.9.4" />
   </ItemGroup>
   <ItemGroup>
     <!-- Transitive pins: older versions have known high severity advisories -->

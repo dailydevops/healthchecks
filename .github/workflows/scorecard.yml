@@ -26,6 +26,6 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: dailydevops/pipelines/.github/workflows/step-scorecard.yml@4f108bf7433974585ceb9ad3e67cd2f0d79ba372 # 2.9.8
+    uses: dailydevops/pipelines/.github/workflows/step-scorecard.yml@b4fccb95ccf938824b8dd9269d11aede45d7002c # 2.9.12
     secrets:
       SCORECARD_TOKEN: ${{ secrets.SCORECARD_TOKEN }}
