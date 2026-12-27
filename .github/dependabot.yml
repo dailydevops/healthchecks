@@ -21,16 +21,3 @@ updates:
     open-pull-requests-limit: 0
     assignees:
       - samtrion
-
-  - package-ecosystem: "devcontainers"
-    directory: "/"
-    schedule:
-      interval: "daily"
-    commit-message:
-      prefix: "chore(dev)"
-    labels:
-      - "dependency:devcontainers"
-    open-pull-requests-limit: 20
-    # Add assignees
-    assignees:
-      - samtrion

@@ -4,31 +4,31 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup Condition=" '$(BuildingInsideVisualStudio)' == 'true' ">
-    <GlobalPackageReference Include="CSharpier.MSBuild" Version="1.4.2" />
+    <GlobalPackageReference Include="CSharpier.MSBuild" Version="1.4.3" />
   </ItemGroup>
   <ItemGroup>
     <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
     <GlobalPackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="10.0.405" />
     <GlobalPackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405" />
-    <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
-    <GlobalPackageReference Include="NetEvolve.Analyzer" Version="0.20.92" />
+    <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
+    <GlobalPackageReference Include="NetEvolve.Analyzer" Version="0.20.171" />
     <GlobalPackageReference Include="NetEvolve.Defaults" Version="2.10.144" />
-    <GlobalPackageReference Include="Roslynator.Analyzers" Version="5.0.1" />
-    <GlobalPackageReference Include="Roslynator.Formatting.Analyzers" Version="5.0.1" />
-    <GlobalPackageReference Include="Roslynator.CodeAnalysis.Analyzers" Version="5.0.1" />
-    <GlobalPackageReference Include="Roslynator.CodeFixes" Version="5.0.1" />
-    <GlobalPackageReference Include="Roslynator.Refactorings" Version="5.0.1" />
+    <GlobalPackageReference Include="Roslynator.Analyzers" Version="5.1.0" />
+    <GlobalPackageReference Include="Roslynator.Formatting.Analyzers" Version="5.1.0" />
+    <GlobalPackageReference Include="Roslynator.CodeAnalysis.Analyzers" Version="5.1.0" />
+    <GlobalPackageReference Include="Roslynator.CodeFixes" Version="5.1.0" />
+    <GlobalPackageReference Include="Roslynator.Refactorings" Version="5.1.0" />
   </ItemGroup>
   <ItemGroup>
     <PackageVersion Include="Apache.NMS.ActiveMQ" Version="2.3.0" />
     <PackageVersion Include="ArangoDBNetStandard" Version="3.1.0" />
-    <PackageVersion Include="AWSSDK.CloudWatch" Version="4.1.2.2" />
-    <PackageVersion Include="AWSSDK.Core" Version="4.1.2" />
-    <PackageVersion Include="AWSSDK.DynamoDBv2" Version="4.1.0.5" />
-    <PackageVersion Include="AWSSDK.EC2" Version="4.1.7.1" />
-    <PackageVersion Include="AWSSDK.S3" Version="4.1.4.1" />
-    <PackageVersion Include="AWSSDK.SimpleNotificationService" Version="4.1.0.4" />
-    <PackageVersion Include="AWSSDK.SQS" Version="4.1.0.4" />
+    <PackageVersion Include="AWSSDK.CloudWatch" Version="4.1.100.1" />
+    <PackageVersion Include="AWSSDK.Core" Version="4.1.100.3" />
+    <PackageVersion Include="AWSSDK.DynamoDBv2" Version="4.1.100.1" />
+    <PackageVersion Include="AWSSDK.EC2" Version="4.1.103" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.2" />
+    <PackageVersion Include="AWSSDK.SimpleNotificationService" Version="4.1.100.1" />
+    <PackageVersion Include="AWSSDK.SQS" Version="4.1.100.1" />
     <PackageVersion Include="Azure.Data.Tables" Version="12.13.0" />
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
     <PackageVersion Include="Azure.Security.KeyVault.Secrets" Version="4.12.0" />
@@ -40,7 +40,7 @@
     <PackageVersion Include="Azure.Storage.Queues" Version="12.28.2" />
     <PackageVersion Include="CassandraCSharpDriver" Version="3.23.0" />
     <PackageVersion Include="ClickHouse.Client" Version="7.14.0" />
-    <PackageVersion Include="CliWrap" Version="3.10.5" />
+    <PackageVersion Include="CliWrap" Version="3.12.0" />
     <PackageVersion Include="Confluent.Kafka" Version="2.16.0" />
     <PackageVersion Include="Consul" Version="1.8.0" />
     <PackageVersion Include="CouchbaseNetClient" Version="3.10.2" />
@@ -53,25 +53,25 @@
     <PackageVersion Include="DotPulsar" Version="5.3.4" />
     <PackageVersion Include="DuckDB.NET.Bindings.Full" Version="1.5.6.1" />
     <PackageVersion Include="DuckDB.NET.Data" Version="1.5.6.1" />
-    <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.6.0" />
+    <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.6.2" />
     <PackageVersion Include="EventStore.Client.Grpc.Streams" Version="23.3.9" />
     <PackageVersion Include="FirebirdSql.Data.FirebirdClient" Version="10.3.4" />
     <PackageVersion Include="Google.Cloud.BigQuery.V2" Version="3.12.0" />
-    <PackageVersion Include="Google.Cloud.Bigtable.Admin.V2" Version="4.1.0" />
+    <PackageVersion Include="Google.Cloud.Bigtable.Admin.V2" Version="4.2.0" />
     <PackageVersion Include="Google.Cloud.Firestore" Version="4.7.0" />
     <PackageVersion Include="Google.Cloud.PubSub.V1" Version="3.40.0" />
     <PackageVersion Include="IBMMQDotnetClient" Version="9.4.5.1" />
     <PackageVersion Include="InfluxDB.Client" Version="5.1.0" />
     <PackageVersion Include="JanusGraph.Net" Version="1.1.0" />
-    <PackageVersion Include="Keycloak.Net.Core" Version="1.0.42" />
+    <PackageVersion Include="Keycloak.Net.Core" Version="1.0.44" />
     <PackageVersion Include="KubernetesClient" Version="21.0.41" />
     <PackageVersion Include="KurrentDB.Client" Version="1.6.1" />
     <PackageVersion Include="LiteDB" Version="5.0.21" />
-    <PackageVersion Include="MeiliSearch" Version="0.20.0" />
+    <PackageVersion Include="MeiliSearch" Version="0.21.0" />
     <PackageVersion Include="Microsoft.ApplicationInsights" Version="3.2.0" />
     <PackageVersion Include="Microsoft.ApplicationInsights.AspNetCore" Version="3.2.0" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.64.0" />
+    <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.65.0" />
     <PackageVersion Include="Microsoft.Azure.Kusto.Data" Version="14.2.4" />
     <PackageVersion Include="Microsoft.Bcl.Memory" Version="10.0.16" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
@@ -83,9 +83,9 @@
     <PackageVersion Include="Microsoft.Garnet" Version="2.2.2" Condition=" '$(TargetFramework)' != 'net10.0' " />
     <PackageVersion Include="Microsoft.Garnet" Version="2.2.14" Condition=" '$(TargetFramework)' == 'net10.0' " />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
-    <PackageVersion Include="Milvus.Client" Version="3.0.2" />
+    <PackageVersion Include="Milvus.Client" Version="3.0.3" />
     <PackageVersion Include="Minio" Version="7.0.0" />
-    <PackageVersion Include="MongoDB.Driver" Version="3.14.1" />
+    <PackageVersion Include="MongoDB.Driver" Version="3.14.2" />
     <PackageVersion Include="MQTTnet" Version="5.2.0.1603" />
     <PackageVersion Include="MyCouch" Version="7.6.0" />
     <PackageVersion Include="MySql.Data" Version="26.10.0" />
@@ -96,18 +96,19 @@
     <PackageVersion Include="Net.IBM.Data.Db2" Version="10.0.0.400" />
     <PackageVersion Include="Net.IBM.Data.Db2-lnx" Version="10.0.0.400" />
     <PackageVersion Include="Net.IBM.Data.Db2-osx" Version="10.0.0.400" />
-    <PackageVersion Include="NetEvolve.CodeBuilder" Version="1.2.304" />
-    <PackageVersion Include="NetEvolve.Extensions.Tasks" Version="3.0.0" />
+    <PackageVersion Include="NetEvolve.CodeBuilder" Version="1.2.393" />
+    <PackageVersion Include="NetEvolve.Extensions.Tasks" Version="3.0.35" />
     <PackageVersion Include="NetEvolve.Extensions.TUnit" Version="3.5.658" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageVersion Include="Npgsql" Version="10.0.4" />
-    <PackageVersion Include="OllamaSharp" Version="5.5.2" />
+    <PackageVersion Include="Npgsql" Version="10.0.4" Condition=" '$(TargetFramework)' != 'net10.0' " />
+    <PackageVersion Include="Npgsql" Version="11.0.0" Condition=" '$(TargetFramework)' == 'net10.0' " />
+    <PackageVersion Include="OllamaSharp" Version="5.5.7" />
     <PackageVersion Include="OpenSearch.Client" Version="2.4.0" />
     <PackageVersion Include="OpenTelemetry.Api" Version="1.20.1" Condition=" '$(TargetFramework)' != 'net10.0' " />
-    <PackageVersion Include="OpenTelemetry.Api" Version="1.21.0" Condition=" '$(TargetFramework)' == 'net10.0' " />
+    <PackageVersion Include="OpenTelemetry.Api" Version="1.22.0" Condition=" '$(TargetFramework)' == 'net10.0' " />
     <PackageVersion Include="Oracle.ManagedDataAccess.Core" Version="23.26.401" />
     <PackageVersion Include="PublicApiGenerator" Version="11.5.4" />
-    <PackageVersion Include="Qdrant.Client" Version="1.20.0" />
+    <PackageVersion Include="Qdrant.Client" Version="1.21.0" />
     <PackageVersion Include="RabbitMQ.Client" Version="7.3.0" />
     <PackageVersion Include="RavenDB.Client" Version="7.2.11" />
     <PackageVersion Include="RocketMQ.Client" Version="5.2.1" />
@@ -118,7 +119,7 @@
     <PackageVersion Include="SolrNet.Microsoft.DependencyInjection" Version="1.2.1" />
     <PackageVersion Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
     <PackageVersion Include="SSH.NET" Version="2026.0.1" />
-    <PackageVersion Include="StackExchange.Redis" Version="3.5.0" />
+    <PackageVersion Include="StackExchange.Redis" Version="3.6.0" />
     <PackageVersion Include="System.Data.Odbc" Version="9.0.23" />
     <PackageVersion Include="System.Data.SqlClient" Version="4.9.1" />
     <PackageVersion Include="System.Data.SQLite" Version="2.0.5" />
@@ -176,9 +177,9 @@
     <PackageVersion Include="Testcontainers.Seq" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.ServiceBus" Version="4.17.0" />
     <PackageVersion Include="TngTech.ArchUnitNET.TUnit" Version="0.13.5" />
-    <PackageVersion Include="TUnit" Version="1.90.6" />
-    <PackageVersion Include="TUnit.Mocks" Version="1.90.6" />
-    <PackageVersion Include="Verify.TUnit" Version="33.9.0" />
+    <PackageVersion Include="TUnit" Version="1.95.10" />
+    <PackageVersion Include="TUnit.Mocks" Version="1.95.10" />
+    <PackageVersion Include="Verify.TUnit" Version="33.9.4" />
   </ItemGroup>
   <ItemGroup>
     <!-- Transitive pins: older versions have known high severity advisories -->

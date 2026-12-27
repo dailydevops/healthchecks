@@ -24,10 +24,3 @@ jobs:
         token: ${{ secrets.GITHUB_TOKEN }}
         prTitle: 'chore: Updated LICENSE'
         commitTitle: 'chore: Updated LICENSE [skip ci]'
-      id: license
-
-    - name: Merge PR
-      if: steps.license.outputs.pullRequestNumber != ''
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: gh pr merge --squash --admin --delete-branch ${{ steps.license.outputs.pullRequestNumber }}
