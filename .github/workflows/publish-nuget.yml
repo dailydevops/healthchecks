@@ -22,30 +22,27 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' }}
     runs-on: ubuntu-latest
     environment: NuGet
+    outputs:
+      version: ${{ steps.publish.outputs.version }}
     permissions:
       actions: read
       contents: read
       id-token: write
     steps:
-      - uses: dailydevops/pipelines/.github/actions/nuget-publish@4f108bf7433974585ceb9ad3e67cd2f0d79ba372 # 2.9.8
+      - id: publish
+        uses: dailydevops/pipelines/.github/actions/nuget-publish@b4fccb95ccf938824b8dd9269d11aede45d7002c # 2.9.12
         with:
           nuget-user: ${{ secrets.NUGET_USER }}
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
           artifact-pattern: release-packages-*
 
-  version:
-    name: Version Management
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' }}
-    uses: dailydevops/pipelines/.github/workflows/step-dotnet-version.yml@4f108bf7433974585ceb9ad3e67cd2f0d79ba372 # 2.9.8
-    secrets:
-      FETCH_TOKEN: ${{ secrets.FETCH_TOKEN }}
-
   release:
     name: Create Release
-    needs: [nuget, version]
-    uses: dailydevops/pipelines/.github/workflows/step-dotnet-draft-release.yml@4f108bf7433974585ceb9ad3e67cd2f0d79ba372 # 2.9.8
+    needs: [nuget]
+    uses: dailydevops/pipelines/.github/workflows/step-dotnet-draft-release.yml@b4fccb95ccf938824b8dd9269d11aede45d7002c # 2.9.12
     with:
-      solution-version: ${{ needs.version.outputs.solution-version }}
+      solution-version: ${{ needs.nuget.outputs.version }}
+      commitish: ${{ github.event.workflow_run.head_sha }}
     secrets:
       FETCH_TOKEN: ${{ secrets.FETCH_TOKEN }}
