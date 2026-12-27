@@ -28,8 +28,8 @@ public class OpenSearchHealthCheckTests : HealthCheckTestBase
                 {
                     options.ConnectionStrings.Add(_database.GetConnectionString());
                     options.Mode = OpenSearchClientCreationMode.UsernameAndPassword;
-                    options.Username = "admin";
-                    options.Password = "admin";
+                    options.Username = OpenSearchContainer.Username;
+                    options.Password = OpenSearchContainer.Password;
                     options.Timeout = 10000;
                 });
             },
@@ -48,7 +48,7 @@ public class OpenSearchHealthCheckTests : HealthCheckTestBase
                 {
                     var uri = new Uri(_database.GetConnectionString());
                     var settings = new ConnectionSettings(uri)
-                        .BasicAuthentication("admin", "admin")
+                        .BasicAuthentication(OpenSearchContainer.Username, OpenSearchContainer.Password)
                         .ServerCertificateValidationCallback((_1, _2, _3, _4) => true);
 
                     return new OpenSearchClient(settings);
@@ -66,8 +66,8 @@ public class OpenSearchHealthCheckTests : HealthCheckTestBase
                 {
                     options.ConnectionStrings.Add(_database.GetConnectionString());
                     options.Mode = OpenSearchClientCreationMode.UsernameAndPassword;
-                    options.Username = "admin";
-                    options.Password = "admin";
+                    options.Username = OpenSearchContainer.Username;
+                    options.Password = OpenSearchContainer.Password;
                     options.Timeout = 0;
                 });
             },
@@ -89,8 +89,8 @@ public class OpenSearchHealthCheckTests : HealthCheckTestBase
                         _database.GetConnectionString()
                     },
                     { "HealthChecks:OpenSearch:TestContainerHealthy:Mode", "UsernameAndPassword" },
-                    { "HealthChecks:OpenSearch:TestContainerHealthy:Username", "admin" },
-                    { "HealthChecks:OpenSearch:TestContainerHealthy:Password", "admin" },
+                    { "HealthChecks:OpenSearch:TestContainerHealthy:Username", OpenSearchContainer.Username },
+                    { "HealthChecks:OpenSearch:TestContainerHealthy:Password", OpenSearchContainer.Password },
                     { "HealthChecks:OpenSearch:TestContainerHealthy:Timeout", "10000" },
                 };
                 _ = config.AddInMemoryCollection(values);
@@ -112,8 +112,8 @@ public class OpenSearchHealthCheckTests : HealthCheckTestBase
                         _database.GetConnectionString()
                     },
                     { "HealthChecks:OpenSearch:TestContainerDegraded:Mode", "UsernameAndPassword" },
-                    { "HealthChecks:OpenSearch:TestContainerDegraded:Username", "admin" },
-                    { "HealthChecks:OpenSearch:TestContainerDegraded:Password", "admin" },
+                    { "HealthChecks:OpenSearch:TestContainerDegraded:Username", OpenSearchContainer.Username },
+                    { "HealthChecks:OpenSearch:TestContainerDegraded:Password", OpenSearchContainer.Password },
                     { "HealthChecks:OpenSearch:TestContainerDegraded:Timeout", "0" },
                 };
                 _ = config.AddInMemoryCollection(values);
