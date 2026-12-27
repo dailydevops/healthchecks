@@ -38,8 +38,8 @@ internal sealed partial class CouchDbHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        _ = await client.Database.HeadAsync(cancellationToken).ConfigureAwait(false);
+        var response = await client.Database.HeadAsync(cancellationToken).ConfigureAwait(false);
 
-        return true;
+        return response.IsSuccess;
     }
 }
