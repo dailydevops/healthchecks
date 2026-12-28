@@ -34,7 +34,6 @@ public abstract class ElasticsearchHealthCheckBaseTests : HealthCheckTestBase, I
         _clientSettings = _isCluster
             ? new ElasticsearchClientSettings(new StaticNodePool(GetClusterConnectionStrings()))
             : new ElasticsearchClientSettings(_container.ConnectionString);
-        _clientSettings = new ElasticsearchClientSettings();
 
         if (!string.IsNullOrWhiteSpace(_container.Password))
         {

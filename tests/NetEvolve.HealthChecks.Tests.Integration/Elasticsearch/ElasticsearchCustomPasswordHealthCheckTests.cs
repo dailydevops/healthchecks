@@ -3,12 +3,12 @@
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.Tests.Integration.Elasticsearch.Container;
 
-[ClassDataSource<ContainerNoPassword>(Shared = SharedType.PerClass)]
+[ClassDataSource<ContainerCustomPassword>(Shared = SharedType.PerClass)]
 [InheritsTests]
 [TestGroup(nameof(Elasticsearch))]
 [TestGroup("Z04TestGroup")]
 public sealed class ElasticsearchCustomPasswordHealthCheckTests : ElasticsearchHealthCheckBaseTests
 {
-    public ElasticsearchCustomPasswordHealthCheckTests(ContainerNoPassword cluster)
+    public ElasticsearchCustomPasswordHealthCheckTests(ContainerCustomPassword cluster)
         : base(cluster) { }
 }

@@ -238,4 +238,19 @@ public sealed class OpenSearchHealthCheckTests
             _ = await Assert.That(result.Exception).IsNotNull();
         }
     }
+
+    [Test]
+    public async Task DefaultCommandAsync_WhenServerUnreachable_ShouldReturnFalse(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var settings = new ConnectionSettings(new Uri("http://127.0.0.1:1"));
+        var client = new OpenSearchClient(settings);
+
+        var result = await OpenSearchHealthCheck.DefaultCommandAsync(client, cancellationToken);
+
+        _ = await Assert.That(result).IsFalse();
+    }
 }
