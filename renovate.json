@@ -1,4 +1,18 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>dailydevops/.github:dotnet"]
+  "extends": ["github>dailydevops/.github:dotnet"],
+  "packageRules": [
+    {
+      "description": "Net.IBM.Data.Db2 10.x ships assemblies for net10.0 and netstandard2.1 only, the net8.0/net9.0 version overrides stay on 9.0.0.400.",
+      "matchFileNames": ["**/NetEvolve.HealthChecks.DB2.csproj"],
+      "matchPackageNames": ["Net.IBM.Data.Db2", "Net.IBM.Data.Db2-lnx", "Net.IBM.Data.Db2-osx"],
+      "enabled": false
+    },
+    {
+      "description": "Microsoft.Garnet 2.2.14 supports net10.0 only, the net8.0/net9.0 line stays on 2.2.2.",
+      "matchPackageNames": ["Microsoft.Garnet"],
+      "matchCurrentVersion": "2.2.2",
+      "enabled": false
+    }
+  ]
 }
