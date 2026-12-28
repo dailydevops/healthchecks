@@ -14,7 +14,7 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(ElasticsearchOptions))]
 internal sealed partial class ElasticsearchHealthCheck : IDisposable
 {
-    private ConcurrentDictionary<string, ElasticsearchClient>? _clients;
+    private readonly ConcurrentDictionary<string, ElasticsearchClient> _clients = new(StringComparer.OrdinalIgnoreCase);
     private bool _disposedValue;
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
@@ -60,9 +60,10 @@ internal sealed partial class ElasticsearchHealthCheck : IDisposable
                 : serviceProvider.GetRequiredKeyedService<ElasticsearchClient>(options.KeyedService);
         }
 
-        _clients ??= new ConcurrentDictionary<string, ElasticsearchClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _clients.GetOrAdd(name, _ => CreateClient(options));
+        lock (_clients)
+        {
+            return _clients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
     }
 
     private static ElasticsearchClient CreateClient(ElasticsearchOptions options)
@@ -95,7 +96,7 @@ internal sealed partial class ElasticsearchHealthCheck : IDisposable
     {
         if (!_disposedValue)
         {
-            if (disposing && _clients is not null)
+            if (disposing)
             {
                 _clients.Clear();
             }

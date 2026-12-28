@@ -14,7 +14,9 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(KafkaOptions))]
 internal sealed partial class KafkaHealthCheck : IDisposable
 {
-    private ConcurrentDictionary<string, IProducer<string, string>>? _producers;
+    private readonly ConcurrentDictionary<string, IProducer<string, string>> _producers = new(
+        StringComparer.OrdinalIgnoreCase
+    );
     private bool _disposedValue;
 
     private static readonly Message<string, string> _message = new Message<string, string>()
@@ -54,12 +56,10 @@ internal sealed partial class KafkaHealthCheck : IDisposable
             return serviceProvider.GetRequiredService<IProducer<string, string>>();
         }
 
-        if (_producers is null)
+        lock (_producers)
         {
-            _producers = new ConcurrentDictionary<string, IProducer<string, string>>(StringComparer.OrdinalIgnoreCase);
+            return _producers.GetOrAdd(name, static (_, options) => CreateProducer(options), options);
         }
-
-        return _producers.GetOrAdd(name, _ => CreateProducer(options));
     }
 
     private static IProducer<string, string> CreateProducer(KafkaOptions options) =>
@@ -74,7 +74,7 @@ internal sealed partial class KafkaHealthCheck : IDisposable
     {
         if (!_disposedValue)
         {
-            if (disposing && _producers is not null)
+            if (disposing)
             {
                 _ = Parallel.ForEach(_producers.Values, producer => producer.Dispose());
                 _producers.Clear();

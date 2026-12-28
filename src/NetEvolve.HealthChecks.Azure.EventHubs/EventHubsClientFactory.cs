@@ -30,7 +30,14 @@ internal sealed class EventHubsClientFactory : IDisposable
             return serviceProvider.GetRequiredService<EventHubProducerClient>();
         }
 
-        return _eventHubClients.GetOrAdd(name, _ => CreateClient(options, serviceProvider));
+        lock (_eventHubClients)
+        {
+            return _eventHubClients.GetOrAdd(
+                name,
+                static (_, state) => CreateClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
+            );
+        }
     }
 
     private static EventHubProducerClient CreateClient(EventHubsOptions options, IServiceProvider serviceProvider) =>

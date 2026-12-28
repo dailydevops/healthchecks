@@ -12,7 +12,9 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(MeilisearchOptions))]
 internal sealed partial class MeilisearchHealthCheck
 {
-    private ConcurrentDictionary<string, MeilisearchClient>? _meilisearchClients;
+    private readonly ConcurrentDictionary<string, MeilisearchClient> _meilisearchClients = new(
+        StringComparer.OrdinalIgnoreCase
+    );
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
@@ -53,9 +55,10 @@ internal sealed partial class MeilisearchHealthCheck
                 : serviceProvider.GetRequiredKeyedService<MeilisearchClient>(options.KeyedService);
         }
 
-        _meilisearchClients ??= new ConcurrentDictionary<string, MeilisearchClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _meilisearchClients.GetOrAdd(name, _ => CreateClient(options));
+        lock (_meilisearchClients)
+        {
+            return _meilisearchClients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
     }
 
     private static MeilisearchClient CreateClient(MeilisearchOptions options) =>

@@ -12,7 +12,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 internal class ClientCreation
 {
-    private ConcurrentDictionary<string, BlobServiceClient>? _blobServiceClients;
+    private readonly ConcurrentDictionary<string, BlobServiceClient> _blobServiceClients = new(
+        StringComparer.OrdinalIgnoreCase
+    );
 
     internal BlobServiceClient GetBlobServiceClient<TOptions>(
         string name,
@@ -26,9 +28,14 @@ internal class ClientCreation
             return serviceProvider.GetRequiredService<BlobServiceClient>();
         }
 
-        _blobServiceClients ??= new ConcurrentDictionary<string, BlobServiceClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _blobServiceClients.GetOrAdd(name, _ => CreateBlobServiceClient(options, serviceProvider));
+        lock (_blobServiceClients)
+        {
+            return _blobServiceClients.GetOrAdd(
+                name,
+                static (_, state) => CreateBlobServiceClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
+            );
+        }
     }
 
     internal static BlobServiceClient CreateBlobServiceClient<TOptions>(

@@ -42,7 +42,14 @@ internal sealed class ServiceBusClientFactory : IDisposable
                 : serviceProvider.GetRequiredKeyedService<ServiceBusClient>(options.KeyedService);
         }
 
-        return _serviceBusClients.GetOrAdd(name, _ => CreateClient(options, serviceProvider));
+        lock (_serviceBusClients)
+        {
+            return _serviceBusClients.GetOrAdd(
+                name,
+                static (_, state) => CreateClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
+            );
+        }
     }
 
     internal ServiceBusAdministrationClient GetAdministrationClient<TOptions>(
@@ -59,9 +66,14 @@ internal sealed class ServiceBusClientFactory : IDisposable
                 : serviceProvider.GetRequiredKeyedService<ServiceBusAdministrationClient>(options.KeyedService);
         }
 
-        return _serviceBusAdministrationClients.GetOrAdd(name, _ =>
-            CreateAdministrationClient(options, serviceProvider)
-        );
+        lock (_serviceBusAdministrationClients)
+        {
+            return _serviceBusAdministrationClients.GetOrAdd(
+                name,
+                static (_, state) => CreateAdministrationClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
+            );
+        }
     }
 
     private static ServiceBusClient CreateClient<TOptions>(TOptions options, IServiceProvider serviceProvider)

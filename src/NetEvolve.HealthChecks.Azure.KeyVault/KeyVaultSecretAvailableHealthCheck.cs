@@ -16,7 +16,7 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(KeyVaultSecretAvailableOptions))]
 internal sealed partial class KeyVaultSecretAvailableHealthCheck
 {
-    private ConcurrentDictionary<string, SecretClient>? _secretClients;
+    private readonly ConcurrentDictionary<string, SecretClient> _secretClients = new(StringComparer.OrdinalIgnoreCase);
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
@@ -58,9 +58,14 @@ internal sealed partial class KeyVaultSecretAvailableHealthCheck
                 : serviceProvider.GetRequiredKeyedService<SecretClient>(options.KeyedService);
         }
 
-        _secretClients ??= new ConcurrentDictionary<string, SecretClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _secretClients.GetOrAdd(name, _ => CreateSecretClient(options, serviceProvider));
+        lock (_secretClients)
+        {
+            return _secretClients.GetOrAdd(
+                name,
+                static (_, state) => CreateSecretClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
+            );
+        }
     }
 
     private static SecretClient CreateSecretClient(

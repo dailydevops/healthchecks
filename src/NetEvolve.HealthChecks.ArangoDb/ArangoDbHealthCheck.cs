@@ -14,7 +14,9 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(ArangoDbOptions))]
 internal sealed partial class ArangoDbHealthCheck
 {
-    private ConcurrentDictionary<string, ArangoDBClient>? _arangoDbClients;
+    private readonly ConcurrentDictionary<string, ArangoDBClient> _arangoDbClients = new(
+        StringComparer.OrdinalIgnoreCase
+    );
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
@@ -61,9 +63,10 @@ internal sealed partial class ArangoDbHealthCheck
                 : serviceProvider.GetRequiredKeyedService<ArangoDBClient>(options.KeyedService);
         }
 
-        _arangoDbClients ??= new ConcurrentDictionary<string, ArangoDBClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _arangoDbClients.GetOrAdd(name, _ => CreateClient(options));
+        lock (_arangoDbClients)
+        {
+            return _arangoDbClients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
     }
 
     private static ArangoDBClient CreateClient(ArangoDbOptions options)

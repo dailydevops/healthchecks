@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 internal class ClientCreation
 {
-    private ConcurrentDictionary<string, TelemetryClient>? _telemetryClients;
+    private readonly ConcurrentDictionary<string, TelemetryClient> _telemetryClients = new(StringComparer.Ordinal);
 
     internal TelemetryClient GetTelemetryClient<TOptions>(
         string name,
@@ -18,8 +18,6 @@ internal class ClientCreation
     )
         where TOptions : class, IApplicationInsightsOptions
     {
-        _telemetryClients ??= new ConcurrentDictionary<string, TelemetryClient>(StringComparer.Ordinal);
-
         if (options.Mode == ApplicationInsightsClientCreationMode.ServiceProvider)
         {
             // If the mode is ServiceProvider, we should not cache the TelemetryClient.
@@ -27,7 +25,10 @@ internal class ClientCreation
             return serviceProvider.GetRequiredService<TelemetryClient>();
         }
 
-        return _telemetryClients.GetOrAdd(name, _ => CreateTelemetryClient(options));
+        lock (_telemetryClients)
+        {
+            return _telemetryClients.GetOrAdd(name, static (_, options) => CreateTelemetryClient(options), options);
+        }
     }
 
     internal static TelemetryClient CreateTelemetryClient<TOptions>(TOptions options)

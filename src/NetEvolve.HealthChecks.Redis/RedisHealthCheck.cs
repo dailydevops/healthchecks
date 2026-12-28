@@ -14,7 +14,9 @@ using StackExchange.Redis;
 [ConfigurableHealthCheck(typeof(RedisOptions))]
 internal sealed partial class RedisHealthCheck : IDisposable
 {
-    private ConcurrentDictionary<string, Task<IConnectionMultiplexer>>? _connections;
+    private readonly ConcurrentDictionary<string, Task<IConnectionMultiplexer>> _connections = new(
+        StringComparer.OrdinalIgnoreCase
+    );
     private bool _disposedValue;
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
@@ -54,11 +56,15 @@ internal sealed partial class RedisHealthCheck : IDisposable
             return Task.FromResult(serviceProvider.GetRequiredService<IConnectionMultiplexer>());
         }
 
-        _connections ??= new ConcurrentDictionary<string, Task<IConnectionMultiplexer>>(
-            StringComparer.OrdinalIgnoreCase
-        );
-
-        var connectionTask = _connections.GetOrAdd(name, _ => CreateConnectionAsync(options));
+        Task<IConnectionMultiplexer> connectionTask;
+        lock (_connections)
+        {
+            connectionTask = _connections.GetOrAdd(
+                name,
+                static (_, options) => CreateConnectionAsync(options),
+                options
+            );
+        }
 
         // A failed connection attempt must not be cached, otherwise every subsequent health
         // check would immediately fail with the same exception, even after the server
@@ -86,7 +92,7 @@ internal sealed partial class RedisHealthCheck : IDisposable
         await ConnectionMultiplexer.ConnectAsync(options.ConnectionString!).ConfigureAwait(false);
 
     private void RemoveFaultedConnection(string name, Task<IConnectionMultiplexer> connectionTask) =>
-        _ = ((ICollection<KeyValuePair<string, Task<IConnectionMultiplexer>>>?)_connections)?.Remove(
+        _ = ((ICollection<KeyValuePair<string, Task<IConnectionMultiplexer>>>)_connections).Remove(
             new KeyValuePair<string, Task<IConnectionMultiplexer>>(name, connectionTask)
         );
 
@@ -99,7 +105,7 @@ internal sealed partial class RedisHealthCheck : IDisposable
     {
         if (!_disposedValue)
         {
-            if (disposing && _connections is not null)
+            if (disposing)
             {
                 _ = Parallel.ForEach(_connections.Values, connectionTask =>
                 {
