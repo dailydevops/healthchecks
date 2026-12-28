@@ -12,10 +12,7 @@ public abstract class ContainerBase : IAsyncInitializer, IAsyncDisposable
     {
         var builder = new ElasticsearchBuilder(
             /*dockerimage*/"elasticsearch:9.5.7"
-        )
-            // The default heap of 2 GB per container exceeds the memory of the CI runner,
-            // because all target frameworks start their containers in parallel.
-            .WithEnvironment("ES_JAVA_OPTS", "-Xms512m -Xmx512m");
+        );
 
         builder = string.IsNullOrWhiteSpace(password)
             ? builder
