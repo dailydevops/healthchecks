@@ -6,6 +6,10 @@ using Testcontainers.OpenSearch;
 
 public sealed class OpenSearchContainer : IAsyncInitializer, IAsyncDisposable
 {
+    public const string Username = OpenSearchBuilder.DefaultUsername;
+
+    public const string Password = OpenSearchBuilder.DefaultPassword;
+
     private readonly Testcontainers.OpenSearch.OpenSearchContainer _database = new OpenSearchBuilder(
         /*dockerimage*/"opensearchproject/opensearch:3.9.0"
     )

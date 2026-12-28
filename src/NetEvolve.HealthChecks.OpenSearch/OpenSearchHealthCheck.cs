@@ -40,9 +40,9 @@ internal sealed partial class OpenSearchHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        _ = await client.PingAsync(ct: cancellationToken).ConfigureAwait(false);
+        var response = await client.PingAsync(ct: cancellationToken).ConfigureAwait(false);
 
-        return true;
+        return response.IsValid;
     }
 
     private OpenSearchClient GetClient(string name, OpenSearchOptions options, IServiceProvider serviceProvider)

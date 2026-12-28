@@ -14,10 +14,11 @@ public abstract class ContainerBase : IAsyncInitializer, IAsyncDisposable
             /*dockerimage*/"elasticsearch:9.5.7"
         );
 
-        if (!string.IsNullOrWhiteSpace(password))
-        {
-            _ = builder.WithPassword(password);
-        }
+        builder = string.IsNullOrWhiteSpace(password)
+            ? builder
+                .WithEnvironment("xpack.security.enabled", "false")
+                .WithEnvironment("xpack.security.http.ssl.enabled", "false")
+            : builder.WithPassword(password);
 
         _container = builder.Build();
         Password = password;
