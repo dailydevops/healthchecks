@@ -15,7 +15,7 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(CosmosDbAvailableOptions))]
 internal sealed partial class CosmosDbAvailableHealthCheck : IDisposable
 {
-    private ConcurrentDictionary<string, CosmosClient>? _cosmosClients;
+    private readonly ConcurrentDictionary<string, CosmosClient> _cosmosClients = new(StringComparer.OrdinalIgnoreCase);
     private bool _disposedValue;
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
@@ -84,9 +84,14 @@ internal sealed partial class CosmosDbAvailableHealthCheck : IDisposable
                 : serviceProvider.GetRequiredKeyedService<CosmosClient>(options.KeyedService);
         }
 
-        _cosmosClients ??= new ConcurrentDictionary<string, CosmosClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _cosmosClients.GetOrAdd(name, _ => CreateCosmosClient(options, serviceProvider));
+        lock (_cosmosClients)
+        {
+            return _cosmosClients.GetOrAdd(
+                name,
+                static (_, state) => CreateCosmosClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
+            );
+        }
     }
 
     internal static CosmosClient CreateCosmosClient(CosmosDbAvailableOptions options, IServiceProvider serviceProvider)
@@ -114,11 +119,10 @@ internal sealed partial class CosmosDbAvailableHealthCheck : IDisposable
     {
         if (!_disposedValue)
         {
-            if (disposing && _cosmosClients is not null)
+            if (disposing)
             {
                 _ = Parallel.ForEach(_cosmosClients.Values, client => client.Dispose());
                 _cosmosClients.Clear();
-                _cosmosClients = null;
             }
 
             _disposedValue = true;

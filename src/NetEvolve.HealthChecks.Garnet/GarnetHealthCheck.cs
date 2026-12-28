@@ -15,7 +15,7 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(GarnetOptions))]
 internal sealed partial class GarnetHealthCheck : IDisposable
 {
-    private ConcurrentDictionary<string, GarnetClient>? _clients;
+    private readonly ConcurrentDictionary<string, GarnetClient> _clients = new(StringComparer.OrdinalIgnoreCase);
     private bool _disposedValue;
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
@@ -58,16 +58,21 @@ internal sealed partial class GarnetHealthCheck : IDisposable
             return serviceProvider.GetRequiredService<GarnetClient>();
         }
 
-        _clients ??= new ConcurrentDictionary<string, GarnetClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _clients.GetOrAdd(name, _ =>
+        lock (_clients)
         {
-            EndPoint endpoint = IPAddress.TryParse(options.Hostname!, out var ipAddress)
-                ? new IPEndPoint(ipAddress, options.Port)
-                : new DnsEndPoint(options.Hostname!, options.Port);
+            return _clients.GetOrAdd(
+                name,
+                static (_, options) =>
+                {
+                    EndPoint endpoint = IPAddress.TryParse(options.Hostname!, out var ipAddress)
+                        ? new IPEndPoint(ipAddress, options.Port)
+                        : new DnsEndPoint(options.Hostname!, options.Port);
 
-            return new GarnetClient(endpoint);
-        });
+                    return new GarnetClient(endpoint);
+                },
+                options
+            );
+        }
     }
 
     [SuppressMessage(
@@ -79,7 +84,7 @@ internal sealed partial class GarnetHealthCheck : IDisposable
     {
         if (!_disposedValue)
         {
-            if (disposing && _clients is not null)
+            if (disposing)
             {
                 _ = Parallel.ForEach(_clients.Values, clients => clients.Dispose());
                 _clients.Clear();

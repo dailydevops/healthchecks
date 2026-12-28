@@ -16,7 +16,9 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(SolrOptions))]
 internal sealed partial class SolrHealthCheck
 {
-    private ConcurrentDictionary<string, ISolrBasicReadOnlyOperations<string>>? _clients;
+    private readonly ConcurrentDictionary<string, ISolrBasicReadOnlyOperations<string>> _clients = new(
+        StringComparer.OrdinalIgnoreCase
+    );
 
     /// <summary>
     /// Executes the health check for the configured Solr instance.
@@ -68,11 +70,10 @@ internal sealed partial class SolrHealthCheck
             return serviceProvider.GetRequiredService<ISolrBasicReadOnlyOperations<string>>();
         }
 
-        _clients ??= new ConcurrentDictionary<string, ISolrBasicReadOnlyOperations<string>>(
-            StringComparer.OrdinalIgnoreCase
-        );
-
-        return _clients.GetOrAdd(name, _ => CreateClient(options));
+        lock (_clients)
+        {
+            return _clients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
     }
 
     /// <summary>

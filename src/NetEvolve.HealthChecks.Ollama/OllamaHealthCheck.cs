@@ -13,7 +13,7 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(OllamaOptions))]
 internal sealed partial class OllamaHealthCheck : IDisposable
 {
-    private ConcurrentDictionary<string, OllamaApiClient>? _clients;
+    private readonly ConcurrentDictionary<string, OllamaApiClient> _clients = new(StringComparer.OrdinalIgnoreCase);
     private bool _disposedValue;
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
@@ -49,9 +49,10 @@ internal sealed partial class OllamaHealthCheck : IDisposable
                 : _serviceProvider.GetRequiredKeyedService<OllamaApiClient>(options.KeyedService);
         }
 
-        _clients ??= new ConcurrentDictionary<string, OllamaApiClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _clients.GetOrAdd(name, _ => new OllamaApiClient(options.Uri!));
+        lock (_clients)
+        {
+            return _clients.GetOrAdd(name, static (_, options) => new OllamaApiClient(options.Uri!), options);
+        }
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -63,7 +64,7 @@ internal sealed partial class OllamaHealthCheck : IDisposable
     {
         if (!_disposedValue)
         {
-            if (disposing && _clients is not null)
+            if (disposing)
             {
                 _ = Parallel.ForEach(_clients.Values, client => client.Dispose());
                 _clients.Clear();

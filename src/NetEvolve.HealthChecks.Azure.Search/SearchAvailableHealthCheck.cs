@@ -17,7 +17,7 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(SearchAvailableOptions))]
 internal sealed partial class SearchAvailableHealthCheck
 {
-    private ConcurrentDictionary<string, SearchClient>? _searchClients;
+    private readonly ConcurrentDictionary<string, SearchClient> _searchClients = new(StringComparer.OrdinalIgnoreCase);
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
@@ -56,9 +56,14 @@ internal sealed partial class SearchAvailableHealthCheck
                 : serviceProvider.GetRequiredKeyedService<SearchClient>(options.KeyedService);
         }
 
-        _searchClients ??= new ConcurrentDictionary<string, SearchClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _searchClients.GetOrAdd(name, _ => CreateSearchClient(options, serviceProvider));
+        lock (_searchClients)
+        {
+            return _searchClients.GetOrAdd(
+                name,
+                static (_, state) => CreateSearchClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
+            );
+        }
     }
 
     private static SearchClient CreateSearchClient(SearchAvailableOptions options, IServiceProvider serviceProvider)

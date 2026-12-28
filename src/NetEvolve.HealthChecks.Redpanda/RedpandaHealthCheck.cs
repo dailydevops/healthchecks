@@ -14,7 +14,9 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(RedpandaOptions))]
 internal sealed partial class RedpandaHealthCheck : IDisposable
 {
-    private ConcurrentDictionary<string, IProducer<string, string>>? _producers;
+    private readonly ConcurrentDictionary<string, IProducer<string, string>> _producers = new(
+        StringComparer.OrdinalIgnoreCase
+    );
     private bool _disposedValue;
 
     private static readonly Message<string, string> _message = new Message<string, string>()
@@ -58,9 +60,10 @@ internal sealed partial class RedpandaHealthCheck : IDisposable
             return serviceProvider.GetRequiredService<IProducer<string, string>>();
         }
 
-        _producers ??= new ConcurrentDictionary<string, IProducer<string, string>>(StringComparer.OrdinalIgnoreCase);
-
-        return _producers.GetOrAdd(name, _ => CreateProducer(options));
+        lock (_producers)
+        {
+            return _producers.GetOrAdd(name, static (_, options) => CreateProducer(options), options);
+        }
     }
 
     private static IProducer<string, string> CreateProducer(RedpandaOptions options) =>
@@ -75,7 +78,7 @@ internal sealed partial class RedpandaHealthCheck : IDisposable
     {
         if (!_disposedValue)
         {
-            if (disposing && _producers is not null)
+            if (disposing)
             {
                 _ = Parallel.ForEach(_producers.Values, producer => producer.Dispose());
                 _producers.Clear();

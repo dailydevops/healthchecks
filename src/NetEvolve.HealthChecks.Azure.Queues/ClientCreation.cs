@@ -12,7 +12,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 internal class ClientCreation
 {
-    private ConcurrentDictionary<string, QueueServiceClient>? _queueServiceClients;
+    private readonly ConcurrentDictionary<string, QueueServiceClient> _queueServiceClients = new(
+        StringComparer.OrdinalIgnoreCase
+    );
 
     internal QueueServiceClient GetQueueServiceClient<TOptions>(
         string name,
@@ -28,14 +30,14 @@ internal class ClientCreation
                 : serviceProvider.GetRequiredKeyedService<QueueServiceClient>(options.KeyedService);
         }
 
-        if (_queueServiceClients is null)
+        lock (_queueServiceClients)
         {
-            _queueServiceClients = new ConcurrentDictionary<string, QueueServiceClient>(
-                StringComparer.OrdinalIgnoreCase
+            return _queueServiceClients.GetOrAdd(
+                name,
+                static (_, state) => CreateQueueServiceClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
             );
         }
-
-        return _queueServiceClients.GetOrAdd(name, _ => CreateQueueServiceClient(options, serviceProvider));
     }
 
     internal static QueueServiceClient CreateQueueServiceClient<TOptions>(

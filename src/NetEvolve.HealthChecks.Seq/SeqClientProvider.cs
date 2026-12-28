@@ -7,7 +7,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 internal sealed class SeqClientProvider
 {
-    private ConcurrentDictionary<string, SeqConnection>? _seqConnections;
+    private readonly ConcurrentDictionary<string, SeqConnection> _seqConnections = new(
+        StringComparer.OrdinalIgnoreCase
+    );
 
     internal SeqConnection GetClient(string name, SeqOptions options, IServiceProvider serviceProvider)
     {
@@ -18,9 +20,10 @@ internal sealed class SeqClientProvider
                 : serviceProvider.GetRequiredKeyedService<SeqConnection>(options.KeyedService);
         }
 
-        _seqConnections ??= new ConcurrentDictionary<string, SeqConnection>(StringComparer.OrdinalIgnoreCase);
-
-        return _seqConnections.GetOrAdd(name, _ => CreateClient(options));
+        lock (_seqConnections)
+        {
+            return _seqConnections.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
     }
 
     internal static SeqConnection CreateClient(SeqOptions options) =>
