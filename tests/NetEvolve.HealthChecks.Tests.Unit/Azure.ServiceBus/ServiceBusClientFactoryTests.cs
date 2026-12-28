@@ -22,7 +22,7 @@ public sealed class ServiceBusClientFactoryTests
             ConnectionString = connectionString,
         };
         var serviceProvider = IServiceProvider.Mock();
-        var clientFactory = new ServiceBusClientFactory();
+        using var clientFactory = new ServiceBusClientFactory();
 
         // Act
         var client = clientFactory.GetClient(
@@ -46,7 +46,7 @@ public sealed class ServiceBusClientFactoryTests
             FullyQualifiedNamespace = fullyQualifiedNamespace,
         };
         var serviceProvider = IServiceProvider.Mock();
-        var clientFactory = new ServiceBusClientFactory();
+        using var clientFactory = new ServiceBusClientFactory();
 
         // Act
         var client = clientFactory.GetClient(
@@ -71,7 +71,7 @@ public sealed class ServiceBusClientFactoryTests
             ConnectionString = connectionString,
         };
         var serviceProvider = IServiceProvider.Mock();
-        var clientFactory = new ServiceBusClientFactory();
+        using var clientFactory = new ServiceBusClientFactory();
 
         // Act
         var client1 = clientFactory.GetClient(
@@ -101,7 +101,7 @@ public sealed class ServiceBusClientFactoryTests
             ConnectionString = connectionString,
         };
         var serviceProvider = IServiceProvider.Mock();
-        var clientFactory = new ServiceBusClientFactory();
+        using var clientFactory = new ServiceBusClientFactory();
 
         // Act
         var client = clientFactory.GetAdministrationClient(
@@ -125,7 +125,7 @@ public sealed class ServiceBusClientFactoryTests
             FullyQualifiedNamespace = fullyQualifiedNamespace,
         };
         var serviceProvider = IServiceProvider.Mock();
-        var clientFactory = new ServiceBusClientFactory();
+        using var clientFactory = new ServiceBusClientFactory();
 
         // Act
         var client = clientFactory.GetAdministrationClient(
@@ -150,7 +150,7 @@ public sealed class ServiceBusClientFactoryTests
             ConnectionString = connectionString,
         };
         var serviceProvider = IServiceProvider.Mock();
-        var clientFactory = new ServiceBusClientFactory();
+        using var clientFactory = new ServiceBusClientFactory();
 
         // Act
         var client1 = clientFactory.GetAdministrationClient(
@@ -174,7 +174,7 @@ public sealed class ServiceBusClientFactoryTests
         // Arrange
         var options = new ServiceBusQueueOptions { Mode = (ClientCreationMode)int.MaxValue };
         var serviceProvider = IServiceProvider.Mock();
-        var clientFactory = new ServiceBusClientFactory();
+        using var clientFactory = new ServiceBusClientFactory();
 
         // Act
         void Act() =>
@@ -194,7 +194,7 @@ public sealed class ServiceBusClientFactoryTests
         // Arrange
         var options = new ServiceBusQueueOptions { Mode = (ClientCreationMode)int.MaxValue };
         var serviceProvider = IServiceProvider.Mock();
-        var clientFactory = new ServiceBusClientFactory();
+        using var clientFactory = new ServiceBusClientFactory();
 
         // Act
         void Act() =>
@@ -214,7 +214,7 @@ public sealed class ServiceBusClientFactoryTests
         // Arrange
         var options = new ServiceBusQueueOptions { Mode = ClientCreationMode.ServiceProvider };
         var serviceProvider = new ServiceCollection().BuildServiceProvider();
-        var clientFactory = new ServiceBusClientFactory();
+        using var clientFactory = new ServiceBusClientFactory();
 
         // Act
         void Act() =>
@@ -234,7 +234,7 @@ public sealed class ServiceBusClientFactoryTests
         // Arrange
         var options = new ServiceBusQueueOptions { Mode = ClientCreationMode.ServiceProvider };
         var serviceProvider = new ServiceCollection().BuildServiceProvider();
-        var clientFactory = new ServiceBusClientFactory();
+        using var clientFactory = new ServiceBusClientFactory();
 
         // Act
         void Act() =>

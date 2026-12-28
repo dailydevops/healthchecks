@@ -3,13 +3,16 @@
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Threading.Tasks;
 using global::Azure.Core;
 using global::Azure.Identity;
 using global::Azure.Messaging.ServiceBus;
 using global::Azure.Messaging.ServiceBus.Administration;
 using Microsoft.Extensions.DependencyInjection;
 
-internal sealed class ServiceBusClientFactory
+internal sealed class ServiceBusClientFactory : IDisposable
 {
     private static readonly ServiceBusClientOptions _clientOptions = new ServiceBusClientOptions();
     private static readonly ServiceBusAdministrationClientOptions _administrationClientOptions =
@@ -20,6 +23,8 @@ internal sealed class ServiceBusClientFactory
     );
     private readonly ConcurrentDictionary<string, ServiceBusAdministrationClient> _serviceBusAdministrationClients =
         new(StringComparer.OrdinalIgnoreCase);
+
+    private bool _disposedValue;
 
     static ServiceBusClientFactory()
     {
@@ -37,7 +42,14 @@ internal sealed class ServiceBusClientFactory
                 : serviceProvider.GetRequiredKeyedService<ServiceBusClient>(options.KeyedService);
         }
 
-        return _serviceBusClients.GetOrAdd(name, _ => CreateClient(options, serviceProvider));
+        lock (_serviceBusClients)
+        {
+            return _serviceBusClients.GetOrAdd(
+                name,
+                static (_, state) => CreateClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
+            );
+        }
     }
 
     internal ServiceBusAdministrationClient GetAdministrationClient<TOptions>(
@@ -54,9 +66,14 @@ internal sealed class ServiceBusClientFactory
                 : serviceProvider.GetRequiredKeyedService<ServiceBusAdministrationClient>(options.KeyedService);
         }
 
-        return _serviceBusAdministrationClients.GetOrAdd(name, _ =>
-            CreateAdministrationClient(options, serviceProvider)
-        );
+        lock (_serviceBusAdministrationClients)
+        {
+            return _serviceBusAdministrationClients.GetOrAdd(
+                name,
+                static (_, state) => CreateAdministrationClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
+            );
+        }
     }
 
     private static ServiceBusClient CreateClient<TOptions>(TOptions options, IServiceProvider serviceProvider)
@@ -90,4 +107,44 @@ internal sealed class ServiceBusClientFactory
             ),
             _ => throw new UnreachableException($"Invalid client creation mode `{options.Mode}`."),
         };
+
+    [SuppressMessage(
+        "Blocker Code Smell",
+        "S2953:Methods named \"Dispose\" should implement \"IDisposable.Dispose\"",
+        Justification = "As designed."
+    )]
+    private void Dispose(bool disposing)
+    {
+        if (!_disposedValue)
+        {
+            if (disposing)
+            {
+                try
+                {
+#pragma warning disable VSTHRD002 // Synchronously waiting on tasks or awaiters may cause deadlocks
+                    Task.WhenAll(_serviceBusClients.Values.Select(client => client.DisposeAsync().AsTask()))
+                        .ConfigureAwait(false)
+                        .GetAwaiter()
+                        .GetResult();
+#pragma warning restore VSTHRD002 // Synchronously waiting on tasks or awaiters may cause deadlocks
+                }
+                catch
+                {
+                    // Disposal is best-effort. A faulting client (e.g. unreachable namespace
+                    // during shutdown) must not prevent the factory from completing disposal or
+                    // crash the process.
+                }
+
+                _serviceBusClients.Clear();
+            }
+
+            _disposedValue = true;
+        }
+    }
+
+    void IDisposable.Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
 }

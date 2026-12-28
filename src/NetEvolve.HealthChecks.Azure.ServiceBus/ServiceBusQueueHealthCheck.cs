@@ -57,6 +57,7 @@ internal sealed partial class ServiceBusQueueHealthCheck
         var client = clientFactory.GetClient(name, options, _serviceProvider);
 
         var receiver = client.CreateReceiver(options.QueueName);
+        await using var receiverScope = receiver.ConfigureAwait(false);
 
         var (isTimelyResponse, _) = await receiver
             .PeekMessageAsync(cancellationToken: cancellationToken)

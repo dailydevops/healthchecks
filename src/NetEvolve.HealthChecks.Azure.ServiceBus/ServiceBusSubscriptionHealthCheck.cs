@@ -57,6 +57,7 @@ internal sealed partial class ServiceBusSubscriptionHealthCheck
         var client = clientFactory.GetClient(name, options, _serviceProvider);
 
         var receiver = client.CreateReceiver(options.TopicName, options.SubscriptionName);
+        await using var receiverScope = receiver.ConfigureAwait(false);
 
         var (isValid, _) = await receiver
             .PeekMessageAsync(cancellationToken: cancellationToken)

@@ -24,7 +24,7 @@ public sealed class CouchDbHealthCheckTests
         // Arrange
         var serviceProvider = IServiceProvider.Mock();
         var optionsMonitor = IOptionsMonitor<CouchDbOptions>.Mock();
-        var check = new CouchDbHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new CouchDbHealthCheck(serviceProvider, optionsMonitor);
 
         // Act
         async Task Act() => _ = await check.CheckHealthAsync(null!, default);
@@ -44,7 +44,7 @@ public sealed class CouchDbHealthCheckTests
         var serviceProvider = IServiceProvider.Mock();
         var optionsMonitor = IOptionsMonitor<CouchDbOptions>.Mock();
 
-        var check = new CouchDbHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new CouchDbHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, check, null, null),
@@ -73,7 +73,7 @@ public sealed class CouchDbHealthCheckTests
         var serviceProvider = IServiceProvider.Mock();
         var optionsMonitor = IOptionsMonitor<CouchDbOptions>.Mock();
 
-        var check = new CouchDbHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new CouchDbHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, check, null, null),
@@ -112,6 +112,63 @@ public sealed class CouchDbHealthCheckTests
         await serverTask;
 
         _ = await Assert.That(result).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenCalledRepeatedly_ShouldReuseConnection(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var options = new CouchDbOptions
+        {
+            ConnectionString = $"http://{listener.LocalEndpoint}",
+            DatabaseName = "database",
+            Timeout = Timeout.Infinite,
+        };
+        var optionsMonitor = IOptionsMonitor<CouchDbOptions>.Mock();
+        _ = optionsMonitor.Get(TestName).Returns(options);
+        using var check = new CouchDbHealthCheck(IServiceProvider.Mock(), optionsMonitor);
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, null, null),
+        };
+
+        // Act
+        // The server accepts a single connection, a second one would never be answered.
+#pragma warning disable CA2025 // The task is awaited before the listener is disposed
+        var serverTask = RespondAsync(listener, responses: 2, cancellationToken);
+#pragma warning restore CA2025
+        var first = await check.CheckHealthAsync(context, cancellationToken);
+        var second = await check
+            .CheckHealthAsync(context, cancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
+        await serverTask;
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(first.Status).IsEqualTo(HealthStatus.Healthy);
+            _ = await Assert.That(second.Status).IsEqualTo(HealthStatus.Healthy);
+        }
+    }
+
+    private static async Task RespondAsync(TcpListener listener, int responses, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var connection = await listener.AcceptTcpClientAsync(cancellationToken);
+        await using var stream = connection.GetStream();
+
+        for (var i = 0; i < responses; i++)
+        {
+            _ = await stream.ReadAsync(new byte[4096], cancellationToken);
+            await stream.WriteAsync("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"u8.ToArray(), cancellationToken);
+        }
     }
 
     private static async Task RespondOnceAsync(TcpListener listener, string status, CancellationToken cancellationToken)

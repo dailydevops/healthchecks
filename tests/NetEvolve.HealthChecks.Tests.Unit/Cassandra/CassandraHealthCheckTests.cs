@@ -1,5 +1,6 @@
 namespace NetEvolve.HealthChecks.Tests.Unit.Cassandra;
 
+using System;
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Threading;
@@ -92,6 +93,61 @@ public class CassandraHealthCheckTests
 
         // Assert
         _ = await Assert.That(result).IsFalse();
+    }
+
+    [Test]
+    public async Task DefaultCommandAsync_WhenCalledRepeatedly_ReusesSession(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var cluster = CassandraDriver.ICluster.Mock();
+        var session = CassandraDriver.ISession.Mock();
+        using var firstRowSet = CreateRowSet(new CassandraDriver.Row());
+        using var secondRowSet = CreateRowSet(new CassandraDriver.Row());
+
+        _ = cluster.ConnectAsync().Returns(session);
+        _ = session.ExecuteAsync(Any<CassandraDriver.IStatement>()).Returns(firstRowSet).Then().Returns(secondRowSet);
+
+        // Act
+        var first = await CassandraHealthCheck.DefaultCommandAsync(cluster, cancellationToken);
+        var second = await CassandraHealthCheck.DefaultCommandAsync(cluster, cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(first).IsTrue();
+            _ = await Assert.That(second).IsTrue();
+        }
+
+        cluster.ConnectAsync().WasCalled(Times.Once);
+        session.Dispose().WasNeverCalled();
+    }
+
+    [Test]
+    public async Task DefaultCommandAsync_WhenConnectFailed_RetriesOnNextCall(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var cluster = CassandraDriver.ICluster.Mock();
+        var session = CassandraDriver.ISession.Mock();
+        using var rowSet = CreateRowSet(new CassandraDriver.Row());
+
+        _ = cluster.ConnectAsync().Throws(new InvalidOperationException("Simulated failure.")).Then().Returns(session);
+        _ = session.ExecuteAsync(Any<CassandraDriver.IStatement>()).Returns(rowSet);
+
+        // Act
+        async Task Act() => _ = await CassandraHealthCheck.DefaultCommandAsync(cluster, cancellationToken);
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(Act);
+        var result = await CassandraHealthCheck.DefaultCommandAsync(cluster, cancellationToken);
+
+        // Assert
+        _ = await Assert.That(result).IsTrue();
     }
 
     [Test]

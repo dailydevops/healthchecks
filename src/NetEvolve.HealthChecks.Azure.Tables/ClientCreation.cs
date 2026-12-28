@@ -11,7 +11,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 internal class ClientCreation
 {
-    private ConcurrentDictionary<string, TableServiceClient>? _tableServiceClients;
+    private readonly ConcurrentDictionary<string, TableServiceClient> _tableServiceClients = new(
+        StringComparer.OrdinalIgnoreCase
+    );
 
     internal TableServiceClient GetTableServiceClient<TOptions>(
         string name,
@@ -27,9 +29,14 @@ internal class ClientCreation
                 : serviceProvider.GetRequiredKeyedService<TableServiceClient>(options.KeyedService);
         }
 
-        _tableServiceClients ??= new ConcurrentDictionary<string, TableServiceClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _tableServiceClients.GetOrAdd(name, _ => CreateTableServiceClient(options, serviceProvider));
+        lock (_tableServiceClients)
+        {
+            return _tableServiceClients.GetOrAdd(
+                name,
+                static (_, state) => CreateTableServiceClient(state.options, state.serviceProvider),
+                (options, serviceProvider)
+            );
+        }
     }
 
     internal static TableServiceClient CreateTableServiceClient<TOptions>(

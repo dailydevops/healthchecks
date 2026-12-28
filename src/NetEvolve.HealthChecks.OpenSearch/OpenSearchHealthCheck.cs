@@ -12,7 +12,7 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(OpenSearchOptions))]
 internal sealed partial class OpenSearchHealthCheck
 {
-    private ConcurrentDictionary<string, OpenSearchClient>? _clients;
+    private readonly ConcurrentDictionary<string, OpenSearchClient> _clients = new(StringComparer.OrdinalIgnoreCase);
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
@@ -54,9 +54,10 @@ internal sealed partial class OpenSearchHealthCheck
                 : serviceProvider.GetRequiredKeyedService<OpenSearchClient>(options.KeyedService);
         }
 
-        _clients ??= new ConcurrentDictionary<string, OpenSearchClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _clients.GetOrAdd(name, _ => CreateClient(options));
+        lock (_clients)
+        {
+            return _clients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
     }
 
     private static OpenSearchClient CreateClient(OpenSearchOptions options)

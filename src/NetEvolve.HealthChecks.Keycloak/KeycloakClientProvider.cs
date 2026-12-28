@@ -7,7 +7,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 internal sealed class KeycloakClientProvider
 {
-    private ConcurrentDictionary<string, KeycloakClient>? _keycloakClients;
+    private readonly ConcurrentDictionary<string, KeycloakClient> _keycloakClients = new(
+        StringComparer.OrdinalIgnoreCase
+    );
 
     internal KeycloakClient GetClient(string name, KeycloakOptions options, IServiceProvider serviceProvider)
     {
@@ -18,9 +20,10 @@ internal sealed class KeycloakClientProvider
                 : serviceProvider.GetRequiredKeyedService<KeycloakClient>(options.KeyedService);
         }
 
-        _keycloakClients ??= new ConcurrentDictionary<string, KeycloakClient>(StringComparer.OrdinalIgnoreCase);
-
-        return _keycloakClients.GetOrAdd(name, _ => CreateClient(options));
+        lock (_keycloakClients)
+        {
+            return _keycloakClients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
     }
 
     internal static KeycloakClient CreateClient(KeycloakOptions options)
