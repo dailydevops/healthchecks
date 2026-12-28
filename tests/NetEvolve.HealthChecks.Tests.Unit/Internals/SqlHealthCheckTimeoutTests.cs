@@ -1,0 +1,67 @@
+namespace NetEvolve.HealthChecks.Tests.Unit.Internals;
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
+using TUnit.Mocks;
+
+public sealed class SqlHealthCheckTimeoutTests
+{
+    private const string TestName = "SlowOpen";
+
+    [Test]
+    [Arguments(50, HealthStatus.Degraded)]
+    [Arguments(30_000, HealthStatus.Healthy)]
+    [Arguments(Timeout.Infinite, HealthStatus.Healthy)]
+    public async Task CheckHealthAsync_WhenAsyncOpenIsSlow_ShouldRespectTimeout(
+        int timeout,
+        HealthStatus expected,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var check = new SlowOpenAsyncHealthCheck(CreateOptionsMonitor(timeout));
+
+        var result = await check.CheckHealthAsync(CreateContext(check), cancellationToken);
+
+        _ = await Assert.That(result.Status).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments(50, HealthStatus.Degraded)]
+    [Arguments(30_000, HealthStatus.Healthy)]
+    [Arguments(Timeout.Infinite, HealthStatus.Healthy)]
+    public async Task CheckHealthAsync_WhenSyncOpenIsSlow_ShouldRespectTimeout(
+        int timeout,
+        HealthStatus expected,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var check = new SlowOpenSyncHealthCheck(CreateOptionsMonitor(timeout));
+
+        var result = await check.CheckHealthAsync(CreateContext(check), cancellationToken);
+
+        _ = await Assert.That(result.Status).IsEqualTo(expected);
+    }
+
+    private static IOptionsMonitor<SlowOpenOptions> CreateOptionsMonitor(int timeout)
+    {
+        var optionsMonitor = IOptionsMonitor<SlowOpenOptions>.Mock();
+        _ = optionsMonitor
+            .Get(TestName)
+            .Returns(new SlowOpenOptions { ConnectionString = "Data Source=:memory:", Timeout = timeout });
+
+        return optionsMonitor.Object;
+    }
+
+    private static HealthCheckContext CreateContext(IHealthCheck check) =>
+        new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, HealthStatus.Unhealthy, null),
+        };
+}
