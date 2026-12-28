@@ -30,7 +30,7 @@ jobs:
       id-token: write
     steps:
       - id: publish
-        uses: dailydevops/pipelines/.github/actions/nuget-publish@b4fccb95ccf938824b8dd9269d11aede45d7002c # 2.9.12
+        uses: dailydevops/pipelines/.github/actions/nuget-publish@ea55bfe148d058d82c4b2ae6b80d99071a81b196 # 2.9.13
         with:
           nuget-user: ${{ secrets.NUGET_USER }}
           github-token: ${{ github.token }}
@@ -40,7 +40,7 @@ jobs:
   release:
     name: Create Release
     needs: [nuget]
-    uses: dailydevops/pipelines/.github/workflows/step-dotnet-draft-release.yml@b4fccb95ccf938824b8dd9269d11aede45d7002c # 2.9.12
+    uses: dailydevops/pipelines/.github/workflows/step-dotnet-draft-release.yml@ea55bfe148d058d82c4b2ae6b80d99071a81b196 # 2.9.13
     with:
       solution-version: ${{ needs.nuget.outputs.version }}
       commitish: ${{ github.event.workflow_run.head_sha }}
