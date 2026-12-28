@@ -28,6 +28,7 @@ public class OpenSearchHealthCheckTests : HealthCheckTestBase
                 {
                     options.ConnectionStrings.Add(_database.GetConnectionString());
                     options.Mode = OpenSearchClientCreationMode.UsernameAndPassword;
+                    options.AllowInsecureCertificates = true;
                     options.Username = OpenSearchContainer.Username;
                     options.Password = OpenSearchContainer.Password;
                     options.Timeout = 10000;
@@ -66,6 +67,7 @@ public class OpenSearchHealthCheckTests : HealthCheckTestBase
                 {
                     options.ConnectionStrings.Add(_database.GetConnectionString());
                     options.Mode = OpenSearchClientCreationMode.UsernameAndPassword;
+                    options.AllowInsecureCertificates = true;
                     options.Username = OpenSearchContainer.Username;
                     options.Password = OpenSearchContainer.Password;
                     options.Timeout = 0;
@@ -89,6 +91,7 @@ public class OpenSearchHealthCheckTests : HealthCheckTestBase
                         _database.GetConnectionString()
                     },
                     { "HealthChecks:OpenSearch:TestContainerHealthy:Mode", "UsernameAndPassword" },
+                    { "HealthChecks:OpenSearch:TestContainerHealthy:AllowInsecureCertificates", "true" },
                     { "HealthChecks:OpenSearch:TestContainerHealthy:Username", OpenSearchContainer.Username },
                     { "HealthChecks:OpenSearch:TestContainerHealthy:Password", OpenSearchContainer.Password },
                     { "HealthChecks:OpenSearch:TestContainerHealthy:Timeout", "10000" },
@@ -112,6 +115,7 @@ public class OpenSearchHealthCheckTests : HealthCheckTestBase
                         _database.GetConnectionString()
                     },
                     { "HealthChecks:OpenSearch:TestContainerDegraded:Mode", "UsernameAndPassword" },
+                    { "HealthChecks:OpenSearch:TestContainerDegraded:AllowInsecureCertificates", "true" },
                     { "HealthChecks:OpenSearch:TestContainerDegraded:Username", OpenSearchContainer.Username },
                     { "HealthChecks:OpenSearch:TestContainerDegraded:Password", OpenSearchContainer.Password },
                     { "HealthChecks:OpenSearch:TestContainerDegraded:Timeout", "0" },

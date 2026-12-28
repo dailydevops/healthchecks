@@ -76,7 +76,10 @@ internal sealed partial class ElasticsearchHealthCheck : IDisposable
                 : new ElasticsearchClientSettings(new StaticNodePool(nodes));
 #pragma warning restore CA2000 // Dispose objects before losing scope
 
-        _ = settings.ServerCertificateValidationCallback(CertificateValidations.AllowAll);
+        if (options.AllowInsecureCertificates)
+        {
+            _ = settings.ServerCertificateValidationCallback(CertificateValidations.AllowAll);
+        }
 
         if (options.Username is not null && options.Password is not null)
         {

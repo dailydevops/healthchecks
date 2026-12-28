@@ -57,6 +57,18 @@ public sealed record OpenSearchOptions
     public string? Password { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the server certificate is accepted without any validation.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <see langword="false"/>.
+    /// <br/>
+    /// Enabling this option exposes the credentials to man-in-the-middle attacks. Use it for local development and tests only.
+    /// <br/>
+    /// This option is only used when <see cref="Mode"/> is set to <see cref="OpenSearchClientCreationMode.UsernameAndPassword"/>.
+    /// </remarks>
+    public bool AllowInsecureCertificates { get; set; }
+
+    /// <summary>
     /// The timeout to use when connecting and executing tasks against database.
     /// </summary>
     /// <remarks>
