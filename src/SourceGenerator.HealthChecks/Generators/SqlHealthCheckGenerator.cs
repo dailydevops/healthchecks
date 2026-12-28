@@ -10,6 +10,9 @@ using NetEvolve.CodeBuilder;
 [Generator(LanguageNames.CSharp)]
 internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
 {
+    private const string IsTimelyResponse =
+        "var isTimelyResponse = options.Timeout == global::System.Threading.Timeout.Infinite || options.Timeout >= Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds;";
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var toBeImplemented = context
@@ -49,7 +52,11 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
             .AppendLine("CancellationToken cancellationToken)");
         using (builder.Scope())
         {
-            _ = builder.AppendLine("ArgumentNullException.ThrowIfNull(options);").AppendLine();
+            _ = builder
+                .AppendLine("ArgumentNullException.ThrowIfNull(options);")
+                .AppendLine()
+                // The timeout covers connecting and executing, so the measurement starts before the connection is opened.
+                .AppendLine("var startTimestamp = Stopwatch.GetTimestamp();");
             if (candidate.AsyncImplementation)
             {
                 _ = builder.AppendLine(
@@ -73,8 +80,9 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
                                 "#pragma warning restore CA2100 // Review SQL queries for security vulnerabilities"
                             )
                             .AppendLine(
-                                "var (isTimelyResponse, _) = await command.ExecuteNonQueryAsync(cancellationToken).WithTimeoutAsync(options.Timeout, cancellationToken).ConfigureAwait(false);"
+                                "_ = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);"
                             )
+                            .AppendLine(IsTimelyResponse)
                             .AppendLine()
                             .HealthCheckState("isTimelyResponse");
                     }
@@ -91,11 +99,8 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
                     .AppendLine("#pragma warning disable CA2100 // Review SQL queries for security vulnerabilities")
                     .AppendLine("command.CommandText = options.Command;")
                     .AppendLine("#pragma warning restore CA2100 // Review SQL queries for security vulnerabilities")
-                    .AppendLine("var sw = Stopwatch.StartNew();")
                     .AppendLine("_ = command.ExecuteNonQuery();")
-                    .AppendLine(
-                        "var isTimelyResponse = options.Timeout == global::System.Threading.Timeout.Infinite || options.Timeout >= sw.Elapsed.TotalMilliseconds;"
-                    )
+                    .AppendLine(IsTimelyResponse)
                     .HealthCheckStateValueTask("isTimelyResponse");
             }
         }
