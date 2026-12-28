@@ -41,18 +41,21 @@ internal sealed partial class HttpHealthCheck
         }
 
         var (isTimelyResponse, response) = await httpClient
-            .SendAsync(request, cancellationToken)
+            .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
-        var statusCode = (int)response.StatusCode;
+        using (response)
+        {
+            var statusCode = (int)response.StatusCode;
 
-        return options.ExpectedHttpStatusCodes.Contains(statusCode)
-            ? HealthCheckState(isTimelyResponse, name)
-            : HealthCheckUnhealthy(
-                failureStatus,
-                name,
-                $"Unexpected status code {statusCode}. Expected: {string.Join(", ", options.ExpectedHttpStatusCodes)}"
-            );
+            return options.ExpectedHttpStatusCodes.Contains(statusCode)
+                ? HealthCheckState(isTimelyResponse, name)
+                : HealthCheckUnhealthy(
+                    failureStatus,
+                    name,
+                    $"Unexpected status code {statusCode}. Expected: {string.Join(", ", options.ExpectedHttpStatusCodes)}"
+                );
+        }
     }
 }

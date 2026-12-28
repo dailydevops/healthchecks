@@ -26,7 +26,7 @@ internal sealed partial class QuestDBHealthCheck
         using var request = new HttpRequestMessage(HttpMethod.Get, options.StatusUri);
 
         var (isTimelyResponse, response) = await httpClient
-            .SendAsync(request, cancellationToken)
+            .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
