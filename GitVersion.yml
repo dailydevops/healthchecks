@@ -1,5 +1,6 @@
-mode: ManualDeployment
-major-version-bump-message: "^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\\([^)\\n]*\\))?!:|\\nBREAKING[ -]CHANGE:\\s.+"
-minor-version-bump-message: "^(feat)(\\([^)\\n]*\\))?:"
-patch-version-bump-message: "^(build|chore|ci|docs|fix|perf|refactor|revert|style|test)(\\([^)\\n]*\\))?:"
+calculation:
+  major-version-bump-message: "^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\\([\\w\\s-,/\\\\]*\\))?(!:|:.*\\n\\n((.+\\n)+\\n)?BREAKING CHANGE:\\s.+)"
+  minor-version-bump-message: "^(feat)(\\([\\w\\s-,/\\\\]*\\))?:"
+  mode: ManualDeployment
+  patch-version-bump-message: "^(build|chore|ci|docs|fix|perf|refactor|revert|style|test)(\\([\\w\\s-,/\\\\]*\\))?:"
 workflow: TrunkBased/preview1
