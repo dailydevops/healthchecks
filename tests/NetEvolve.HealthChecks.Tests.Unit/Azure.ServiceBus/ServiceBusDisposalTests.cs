@@ -67,11 +67,14 @@ public sealed class ServiceBusDisposalTests
     }
 
     [Test]
-    public async Task Dispose_WhenClientsAreCached_ShouldDisposeClients()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Dispose_WhenClientsAreCached_ShouldDisposeClients(bool disposeFails)
     {
         // Arrange
         using var clientFactory = new ServiceBusClientFactory();
         await using var client = new TrackingServiceBusClient();
+        client.DisposeException = disposeFails ? new InvalidOperationException("Simulated failure.") : null;
 
         // There is no public seam to inject a client into the private cache.
         var clientsField = typeof(ServiceBusClientFactory).GetField(
@@ -83,8 +86,13 @@ public sealed class ServiceBusDisposalTests
 
         // Act
         ((IDisposable)clientFactory).Dispose();
+        client.DisposeException = null;
 
         // Assert
-        _ = await Assert.That(client.IsDisposed).IsTrue();
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(client.IsDisposed).IsTrue();
+            _ = await Assert.That(clients).IsEmpty();
+        }
     }
 }

@@ -1,5 +1,6 @@
 namespace NetEvolve.HealthChecks.Tests.Unit.Azure.ServiceBus;
 
+using System;
 using System.Threading.Tasks;
 using global::Azure.Messaging.ServiceBus;
 
@@ -8,6 +9,8 @@ internal sealed class TrackingServiceBusClient : ServiceBusClient
     public TrackingServiceBusReceiver Receiver { get; } = new TrackingServiceBusReceiver();
 
     public bool IsDisposed { get; private set; }
+
+    public Exception? DisposeException { get; set; }
 
     public override ServiceBusReceiver CreateReceiver(string queueName) => Receiver;
 
@@ -18,6 +21,6 @@ internal sealed class TrackingServiceBusClient : ServiceBusClient
 #pragma warning restore CA2215
     {
         IsDisposed = true;
-        return ValueTask.CompletedTask;
+        return DisposeException is null ? ValueTask.CompletedTask : ValueTask.FromException(DisposeException);
     }
 }
