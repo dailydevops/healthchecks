@@ -46,9 +46,9 @@ internal sealed partial class ElasticsearchHealthCheck : IDisposable
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        _ = await client.PingAsync(cancellationToken).ConfigureAwait(false);
+        var response = await client.PingAsync(cancellationToken).ConfigureAwait(false);
 
-        return true;
+        return response.IsValidResponse;
     }
 
     private ElasticsearchClient GetClient(string name, ElasticsearchOptions options, IServiceProvider serviceProvider)

@@ -13,6 +13,11 @@
       "matchPackageNames": ["Microsoft.Garnet"],
       "matchCurrentVersion": "2.2.2",
       "enabled": false
+    },
+    {
+      "description": "Elastic.Clients.Elasticsearch 9.6+ cannot connect on Linux with net8.0/net9.0, see https://github.com/elastic/elastic-transport-net/issues/366.",
+      "matchPackageNames": ["Elastic.Clients.Elasticsearch"],
+      "allowedVersions": "<9.6.0"
     }
   ]
 }
