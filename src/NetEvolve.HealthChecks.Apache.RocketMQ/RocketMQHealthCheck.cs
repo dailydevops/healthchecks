@@ -101,7 +101,7 @@ internal sealed partial class RocketMQHealthCheck : IAsyncDisposable, IDisposabl
             .Build()
             .ConfigureAwait(false);
 
-    public async ValueTask DisposeAsync()
+    async ValueTask IAsyncDisposable.DisposeAsync()
     {
         foreach (var name in _producers.Keys)
         {
@@ -122,6 +122,6 @@ internal sealed partial class RocketMQHealthCheck : IAsyncDisposable, IDisposabl
     }
 
 #pragma warning disable VSTHRD002 // Required for service providers which are disposed synchronously
-    public void Dispose() => DisposeAsync().AsTask().GetAwaiter().GetResult();
+    void IDisposable.Dispose() => ((IAsyncDisposable)this).DisposeAsync().AsTask().GetAwaiter().GetResult();
 #pragma warning restore VSTHRD002
 }
