@@ -28,10 +28,7 @@ internal sealed partial class NatsHealthCheck
             ? _serviceProvider.GetRequiredService<IConnection>()
             : _serviceProvider.GetRequiredKeyedService<IConnection>(options.KeyedService);
 
-        var (isTimelyResponse, isConnected) = await Task.Run(
-                () => connection.State == ConnState.CONNECTED,
-                cancellationToken
-            )
+        var (isTimelyResponse, isConnected) = await new ValueTask<bool>(connection.State == ConnState.CONNECTED)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
