@@ -35,7 +35,7 @@ permissions:
 jobs:
   all:
     name: Build & Tests
-    uses: dailydevops/pipelines/.github/workflows/build-dotnet-dynamic.yml@8b3699dc15f2098f9e43a2d92469d830299f140c # 2.10.0
+    uses: dailydevops/pipelines/.github/workflows/build-dotnet-dynamic.yml@60d52fbeab9064d20c54011b2ab1c0f2aba04500 # 2.11.0
     with:
       dotnetLogging: ${{ inputs.dotnet-logging }}
       dotnetVersion: ${{ vars.NE_DOTNET_TARGETFRAMEWORKS }}
