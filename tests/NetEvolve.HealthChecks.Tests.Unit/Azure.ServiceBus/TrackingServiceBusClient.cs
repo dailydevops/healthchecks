@@ -17,10 +17,16 @@ internal sealed class TrackingServiceBusClient : ServiceBusClient
     public override ServiceBusReceiver CreateReceiver(string topicName, string subscriptionName) => Receiver;
 
 #pragma warning disable CA2215 // The parameterless base constructor is for mocking only, there is nothing to dispose
-    public override ValueTask DisposeAsync()
+    public override async ValueTask DisposeAsync()
 #pragma warning restore CA2215
     {
+        // Completes asynchronously, so a caller which does not wait sees IsDisposed still unset.
+        await Task.Delay(100).ConfigureAwait(false);
         IsDisposed = true;
-        return DisposeException is null ? ValueTask.CompletedTask : ValueTask.FromException(DisposeException);
+
+        if (DisposeException is not null)
+        {
+            throw DisposeException;
+        }
     }
 }
