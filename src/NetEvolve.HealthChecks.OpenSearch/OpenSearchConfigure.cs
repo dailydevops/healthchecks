@@ -82,7 +82,7 @@ internal sealed class OpenSearchConfigure
     {
         const string creationModeName = nameof(OpenSearchClientCreationMode.UsernameAndPassword);
 
-        if (!options.ConnectionStrings.Any())
+        if (options.ConnectionStrings.Count == 0)
         {
             return Fail(
                 $"The connection strings list cannot be empty when using the `{creationModeName}` client creation mode."
