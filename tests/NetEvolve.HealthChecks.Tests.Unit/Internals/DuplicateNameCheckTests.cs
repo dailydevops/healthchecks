@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.HealthChecks.SQLite;
 
@@ -15,7 +16,10 @@ public sealed class DuplicateNameCheckTests
         // Arrange
         var services = new ServiceCollection();
         // An open generic service with a closed implementation lets `BuildServiceProvider` throw.
-        services.Add(ServiceDescriptor.Singleton(typeof(IList<>), typeof(List<string>)));
+        _ = ServiceCollectionDescriptorExtensions.Add(
+            services,
+            ServiceDescriptor.Singleton(typeof(IList<>), typeof(List<string>))
+        );
         var builder = services.AddHealthChecks();
 
         // Act
