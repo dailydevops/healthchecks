@@ -54,6 +54,8 @@ public sealed class ServiceBusDisposalTests
         CancellationToken cancellationToken = default
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         // Arrange
         await using var client = new TrackingServiceBusClient();
         client.Receiver.PeekIsSlow = true;

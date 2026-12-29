@@ -23,6 +23,8 @@ internal sealed class TrackingServiceBusReceiver : ServiceBusReceiver
 
     private static async Task<ServiceBusReceivedMessage> SlowPeekAsync(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken).ConfigureAwait(false);
         return null!;
     }
