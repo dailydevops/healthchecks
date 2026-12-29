@@ -14,9 +14,9 @@ using SourceGenerator.Attributes;
 /// Health check implementation for Apache RocketMQ, using the <c>RocketMQ.Client</c> package.
 /// </summary>
 [ConfigurableHealthCheck(typeof(RocketMQOptions))]
-internal sealed partial class RocketMQHealthCheck
+internal sealed partial class RocketMQHealthCheck : IAsyncDisposable, IDisposable
 {
-    private readonly ConcurrentDictionary<string, ClientConfig> _clientConfigs = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, Task<Producer>> _producers = new(StringComparer.OrdinalIgnoreCase);
 
     /// <inheritdoc />
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
@@ -28,9 +28,7 @@ internal sealed partial class RocketMQHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var clientConfig = _clientConfigs.GetOrAdd(name, _ => BuildClientConfig(options));
-
-        var (isTimelyResponse, sendReceipt) = await BuildAndSendAsync(clientConfig, options.Topic!, cancellationToken)
+        var (isTimelyResponse, sendReceipt) = await SendAsync(name, options, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
@@ -63,26 +61,67 @@ internal sealed partial class RocketMQHealthCheck
         return builder.Build();
     }
 
-    private static async Task<ISendReceipt?> BuildAndSendAsync(
-        ClientConfig clientConfig,
-        string topic,
+    private async Task<ISendReceipt?> SendAsync(
+        string name,
+        RocketMQOptions options,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var producer = await new Producer.Builder()
-            .SetClientConfig(clientConfig)
-            .SetTopics(topic)
-            .Build()
-            .WaitAsync(cancellationToken)
-            .ConfigureAwait(false);
+        // A cancelled probe stops waiting, the creation continues and is reused by the next one.
+        var producer = await GetProducerAsync(name, options).WaitAsync(cancellationToken).ConfigureAwait(false);
 
-        await using (producer.ConfigureAwait(false))
+        var message = new Message.Builder()
+            .SetTopic(options.Topic!)
+            .SetBody(Encoding.UTF8.GetBytes("healthcheck"))
+            .Build();
+
+        return await producer.Send(message).WaitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private Task<Producer> GetProducerAsync(string name, RocketMQOptions options)
+    {
+        lock (_producers)
         {
-            var message = new Message.Builder().SetTopic(topic).SetBody(Encoding.UTF8.GetBytes("healthcheck")).Build();
+            // A failed creation must not be reused.
+            if (!_producers.TryGetValue(name, out var producer) || producer.IsFaulted || producer.IsCanceled)
+            {
+                _producers[name] = producer = CreateProducerAsync(options);
+            }
 
-            return await producer.Send(message).WaitAsync(cancellationToken).ConfigureAwait(false);
+            return producer;
         }
     }
+
+    private static async Task<Producer> CreateProducerAsync(RocketMQOptions options) =>
+        await new Producer.Builder()
+            .SetClientConfig(BuildClientConfig(options))
+            .SetTopics(options.Topic!)
+            .Build()
+            .ConfigureAwait(false);
+
+    public async ValueTask DisposeAsync()
+    {
+        foreach (var name in _producers.Keys)
+        {
+            if (!_producers.TryRemove(name, out var producer))
+            {
+                continue;
+            }
+
+            try
+            {
+                await (await producer.ConfigureAwait(false)).DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception) when (producer.IsFaulted || producer.IsCanceled)
+            {
+                // The creation failed, so there is no producer to dispose.
+            }
+        }
+    }
+
+#pragma warning disable VSTHRD002 // Required for service providers which are disposed synchronously
+    public void Dispose() => DisposeAsync().AsTask().GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
 }
