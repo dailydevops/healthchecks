@@ -100,6 +100,7 @@ public abstract class ElasticsearchHealthCheckBaseTests : HealthCheckTestBase, I
             healthChecks => healthChecks.AddElasticsearch("TestContainerUsernameAndPasswordHealthy", options =>
                 {
                     options.Mode = ElasticsearchClientCreationMode.UsernameAndPassword;
+                    options.AllowInsecureCertificates = true;
                     options.Timeout = 10000;
                     options.Password = _container.Password;
                     options.Username = _container.Username;
