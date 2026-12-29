@@ -84,6 +84,7 @@
     <PackageVersion Include="Microsoft.Garnet" Version="2.2.2" Condition=" '$(TargetFramework)' != 'net10.0' " />
     <PackageVersion Include="Microsoft.Garnet" Version="2.2.14" Condition=" '$(TargetFramework)' == 'net10.0' " />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.HangDump" Version="2.5.3" />
     <PackageVersion Include="Milvus.Client" Version="3.0.3" />
     <PackageVersion Include="Minio" Version="7.0.0" />
     <PackageVersion Include="MongoDB.Driver" Version="3.14.2" />

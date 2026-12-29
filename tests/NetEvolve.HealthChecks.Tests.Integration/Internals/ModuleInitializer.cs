@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
+using DotNet.Testcontainers.Configurations;
 using VerifyTests;
 using VerifyTUnit;
 
@@ -19,6 +20,9 @@ internal static class ModuleInitializer
         Thread.CurrentThread.CurrentUICulture = cultureInfo;
         CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
         CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
+
+        // The default is one hour, a container that never gets ready would block the whole test run.
+        TestcontainersSettings.WaitStrategyTimeout = TimeSpan.FromMinutes(10);
 
         VerifierSettings.SortPropertiesAlphabetically();
         VerifierSettings.SortJsonObjects();
