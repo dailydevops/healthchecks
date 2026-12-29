@@ -24,65 +24,100 @@ internal sealed partial class SimpleNotificationServiceHealthCheck
 
         using var client = CreateClient(options);
 
-        var (isTimelyResponse, topic) = await client
-            .FindTopicAsync(options.TopicName)
-            .WithTimeoutAsync(options.Timeout, cancellationToken)
+        var (isTimelyTopic, topicArn) = await FindTopicArnAsync(client, options, cancellationToken)
             .ConfigureAwait(false);
 
-        if (string.IsNullOrWhiteSpace(topic?.TopicArn))
+        if (topicArn is null)
         {
             return HealthCheckUnhealthy(failureStatus, name, $"Topic `{options.TopicName}` not found.");
         }
 
-        var (isTimelyResponse2, subscriptions) = await GetSubscriptionsAsync(client, topic, options, cancellationToken)
+        var (isTimelySubscription, found) = await FindSubscriptionAsync(client, topicArn, options, cancellationToken)
             .ConfigureAwait(false);
-        var found = subscriptions.Any(x => x.EndsWith(options.Subscription!, StringComparison.Ordinal));
 
         if (!found)
         {
             return HealthCheckUnhealthy(failureStatus, name, $"Subscription `{options.Subscription}` not found.");
         }
 
-        return HealthCheckState(isTimelyResponse && isTimelyResponse2, name);
+        return HealthCheckState(isTimelyTopic && isTimelySubscription, name);
     }
 
-    private static async Task<(bool, List<string>)> GetSubscriptionsAsync(
-        AmazonSimpleNotificationServiceClient client,
-        Topic topic,
+    internal static async Task<(bool IsTimely, string? TopicArn)> FindTopicArnAsync(
+        IAmazonSimpleNotificationService client,
         SimpleNotificationServiceOptions options,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var (isValid, response) = await client
-            .ListSubscriptionsByTopicAsync(topic.TopicArn, cancellationToken)
-            .WithTimeoutAsync(options.Timeout, cancellationToken)
-            .ConfigureAwait(false);
+        var suffix = $":{options.TopicName}";
+        var request = new ListTopicsRequest();
+        var isTimely = true;
 
-        if (response.HttpStatusCode != HttpStatusCode.OK)
+        do
         {
-            throw new InvalidOperationException($"Invalid response from AWS: {response.HttpStatusCode}");
-        }
-
-        var subscriptions = response.Subscriptions.ConvertAll(x => x.SubscriptionArn);
-
-        while (!string.IsNullOrEmpty(response.NextToken))
-        {
-            (isValid, response) = await client
-                .ListSubscriptionsByTopicAsync(topic.TopicArn, response.NextToken, cancellationToken)
+            var (isTimelyPage, response) = await client
+                .ListTopicsAsync(request, cancellationToken)
                 .WithTimeoutAsync(options.Timeout, cancellationToken)
                 .ConfigureAwait(false);
+            ThrowIfNotOk(response.HttpStatusCode);
+            isTimely &= isTimelyPage;
 
-            if (response.HttpStatusCode != HttpStatusCode.OK)
+            var topic = response.Topics?.Find(x => x.TopicArn.EndsWith(suffix, StringComparison.Ordinal));
+            if (topic is not null)
             {
-                throw new InvalidOperationException($"Invalid response from AWS: {response.HttpStatusCode}");
+                return (isTimely, topic.TopicArn);
             }
 
-            subscriptions.AddRange(response.Subscriptions.Select(x => x.SubscriptionArn));
-        }
+            request.NextToken = response.NextToken;
+        } while (!string.IsNullOrEmpty(request.NextToken));
 
-        return (isValid, subscriptions);
+        return (isTimely, null);
+    }
+
+    internal static async Task<(bool IsTimely, bool Found)> FindSubscriptionAsync(
+        IAmazonSimpleNotificationService client,
+        string topicArn,
+        SimpleNotificationServiceOptions options,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var request = new ListSubscriptionsByTopicRequest { TopicArn = topicArn };
+        var isTimely = true;
+
+        do
+        {
+            var (isTimelyPage, response) = await client
+                .ListSubscriptionsByTopicAsync(request, cancellationToken)
+                .WithTimeoutAsync(options.Timeout, cancellationToken)
+                .ConfigureAwait(false);
+            ThrowIfNotOk(response.HttpStatusCode);
+            isTimely &= isTimelyPage;
+
+            if (
+                response.Subscriptions?.Exists(x =>
+                    x.SubscriptionArn.EndsWith(options.Subscription!, StringComparison.Ordinal)
+                ) == true
+            )
+            {
+                return (isTimely, true);
+            }
+
+            request.NextToken = response.NextToken;
+        } while (!string.IsNullOrEmpty(request.NextToken));
+
+        return (isTimely, false);
+    }
+
+    private static void ThrowIfNotOk(HttpStatusCode statusCode)
+    {
+        if (statusCode != HttpStatusCode.OK)
+        {
+            throw new InvalidOperationException($"Invalid response from AWS: {statusCode}");
+        }
     }
 
     private static AmazonSimpleNotificationServiceClient CreateClient(SimpleNotificationServiceOptions options)
