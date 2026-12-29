@@ -2,6 +2,7 @@
 
 using System.Threading;
 using System.Threading.Tasks;
+using global::Azure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
@@ -21,33 +22,20 @@ internal sealed partial class QueueClientAvailableHealthCheck
 
         var clientCreation = _serviceProvider.GetRequiredService<ClientCreation>();
         var queueClient = clientCreation.GetQueueServiceClient(name, options, _serviceProvider);
-
-        var (isTimelyResponse, result) = await queueClient
-            .GetQueuesAsync(cancellationToken: cancellationToken)
-            .AsPages(pageSizeHint: 1)
-            .GetAsyncEnumerator(cancellationToken)
-            .MoveNextAsync()
-            .WithTimeoutAsync(options.Timeout, cancellationToken)
-            .ConfigureAwait(false);
-
-        if (!result)
-        {
-            return HealthCheckUnhealthy(failureStatus, name, "Failed to list queues.");
-        }
-
         var queue = queueClient.GetQueueClient(options.QueueName);
 
-        var queueExists = await queue.ExistsAsync(cancellationToken).ConfigureAwait(false);
-        if (!queueExists)
+        try
+        {
+            var (isTimelyResponse, _) = await queue
+                .GetPropertiesAsync(cancellationToken: cancellationToken)
+                .WithTimeoutAsync(options.Timeout, cancellationToken)
+                .ConfigureAwait(false);
+
+            return HealthCheckState(isTimelyResponse, name);
+        }
+        catch (RequestFailedException ex) when (ex.Status == 404)
         {
             return HealthCheckUnhealthy(failureStatus, name, $"Queue `{options.QueueName}` does not exist.");
         }
-
-        (var queueInTime, _) = await queue
-            .GetPropertiesAsync(cancellationToken: cancellationToken)
-            .WithTimeoutAsync(options.Timeout, cancellationToken)
-            .ConfigureAwait(false);
-
-        return HealthCheckState(isTimelyResponse && queueInTime, name);
     }
 }
