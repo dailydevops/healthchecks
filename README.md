@@ -243,6 +243,11 @@ See [The future of .NET Standard](https://devblogs.microsoft.com/dotnet/the-futu
 
 - [NetEvolve.HealthPublishers](https://github.com/dailydevops/healthpublishers) - the sister repository, providing `IHealthCheckPublisher` implementations that publish the health reports produced by the checks in this repository.
 
+## Further reading
+
+- [Configuration-First Health Checks for Modern .NET](https://daily-devops.net/posts/netevolve-healthchecks/): why the packages are driven by configuration
+- [NetEvolve.HealthChecks 5.0: 27+ Targeted Probes, Zero Boilerplate](https://daily-devops.net/posts/healthchecks-5-0/): what changed in version 5.0
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
