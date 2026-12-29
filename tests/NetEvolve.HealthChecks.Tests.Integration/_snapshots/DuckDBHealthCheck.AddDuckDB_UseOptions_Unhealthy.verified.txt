@@ -4,11 +4,10 @@
       description: TestContainerUnhealthy: Unexpected error.,
       exception: {
         message:
-Catalog Error: Scalar Function with name `__postfix does not exist!
-Did you mean "!__postfix"?
+Binder Error: Referenced column "1" was not found because the FROM clause is missing
 
 LINE 1: SELECT 1 = `1`
-                     ^,
+                   ^^^,
         type: DuckDB.NET.Data.DuckDBException
       },
       name: TestContainerUnhealthy,
