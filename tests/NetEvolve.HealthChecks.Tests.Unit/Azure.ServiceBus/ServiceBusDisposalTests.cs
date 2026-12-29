@@ -32,27 +32,7 @@ public sealed class ServiceBusDisposalTests
         await using var client = new TrackingServiceBusClient();
         client.Receiver.PeekException = peekFails ? new InvalidOperationException("Simulated failure.") : null;
 
-        var services = new ServiceCollection();
-        _ = services
-            .AddLogging()
-            .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
-            .AddSingleton<ServiceBusClient>(client);
-        var builder = services.AddHealthChecks();
-        _ = useSubscription ? builder.AddAzureServiceBusSubscription("test", options =>
-            {
-                options.Mode = ClientCreationMode.ServiceProvider;
-                options.EnablePeekMode = true;
-                options.TopicName = "topic";
-                options.SubscriptionName = "subscription";
-                options.Timeout = Timeout.Infinite;
-            }) : builder.AddAzureServiceBusQueue("test", options =>
-            {
-                options.Mode = ClientCreationMode.ServiceProvider;
-                options.EnablePeekMode = true;
-                options.QueueName = "queue";
-                options.Timeout = Timeout.Infinite;
-            });
-        await using var serviceProvider = services.BuildServiceProvider();
+        await using var serviceProvider = BuildServiceProvider(client, useSubscription, Timeout.Infinite);
 
         // Act
         var report = await serviceProvider.GetRequiredService<HealthCheckService>().CheckHealthAsync(cancellationToken);
@@ -63,6 +43,30 @@ public sealed class ServiceBusDisposalTests
             _ = await Assert.That(report.Status).IsEqualTo(peekFails ? HealthStatus.Unhealthy : HealthStatus.Healthy);
             _ = await Assert.That(client.Receiver.IsDisposed).IsTrue();
             _ = await Assert.That(client.IsDisposed).IsFalse();
+        }
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CheckHealthAsync_WhenPeekModeTimesOut_ShouldDisposeReceiver(
+        bool useSubscription,
+        CancellationToken cancellationToken = default
+    )
+    {
+        // Arrange
+        await using var client = new TrackingServiceBusClient();
+        client.Receiver.PeekIsSlow = true;
+        await using var serviceProvider = BuildServiceProvider(client, useSubscription, 10);
+
+        // Act
+        var report = await serviceProvider.GetRequiredService<HealthCheckService>().CheckHealthAsync(cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(report.Status).IsEqualTo(HealthStatus.Degraded);
+            _ = await Assert.That(client.Receiver.IsDisposed).IsTrue();
         }
     }
 
@@ -94,5 +98,30 @@ public sealed class ServiceBusDisposalTests
             _ = await Assert.That(client.IsDisposed).IsTrue();
             _ = await Assert.That(clients).IsEmpty();
         }
+    }
+
+    private static ServiceProvider BuildServiceProvider(ServiceBusClient client, bool useSubscription, int timeout)
+    {
+        var services = new ServiceCollection();
+        _ = services
+            .AddLogging()
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
+            .AddSingleton<ServiceBusClient>(client);
+        var builder = services.AddHealthChecks();
+        _ = useSubscription ? builder.AddAzureServiceBusSubscription("test", options =>
+            {
+                options.Mode = ClientCreationMode.ServiceProvider;
+                options.EnablePeekMode = true;
+                options.TopicName = "topic";
+                options.SubscriptionName = "subscription";
+                options.Timeout = timeout;
+            }) : builder.AddAzureServiceBusQueue("test", options =>
+            {
+                options.Mode = ClientCreationMode.ServiceProvider;
+                options.EnablePeekMode = true;
+                options.QueueName = "queue";
+                options.Timeout = timeout;
+            });
+        return services.BuildServiceProvider();
     }
 }
