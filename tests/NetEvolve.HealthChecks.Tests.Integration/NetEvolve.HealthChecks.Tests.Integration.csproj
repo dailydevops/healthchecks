@@ -58,7 +58,7 @@
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="MongoDB.Driver" />
     <PackageReference Include="MQTTnet" />
-    <PackageReference Include="NATS.Client" />
+    <PackageReference Include="NATS.Net" />
     <PackageReference Include="MySql.Data" />
     <PackageReference Include="MySqlConnector" />
     <PackageReference Include="Neo4j.Driver" />
