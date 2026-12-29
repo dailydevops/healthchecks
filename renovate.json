@@ -18,6 +18,44 @@
       "description": "Elastic.Clients.Elasticsearch 9.6+ cannot connect on Linux with net8.0/net9.0, see https://github.com/elastic/elastic-transport-net/issues/366.",
       "matchPackageNames": ["Elastic.Clients.Elasticsearch"],
       "allowedVersions": "<9.6.0"
+    },
+    {
+      "description": "These packages no longer support net8.0/net9.0 with their next major version. The net8.0/net9.0 line stays below it, the net10.0 line is not affected.",
+      "matchPackageNames": ["Npgsql", "System.Text.Json"],
+      "matchCurrentVersion": "<11.0.0",
+      "allowedVersions": "<11.0.0"
+    },
+    {
+      "description": "Microsoft.Data.SqlClient 8+ throws PlatformNotSupportedException on net8.0/net9.0, that line stays on 7.x.",
+      "matchPackageNames": ["Microsoft.Data.SqlClient"],
+      "matchCurrentVersion": "<8.0.0",
+      "allowedVersions": "<8.0.0"
+    },
+    {
+      "description": "OpenTelemetry.Api 1.21+ requires System.Diagnostics.DiagnosticSource 11, which breaks HttpClient on net9.0.",
+      "matchPackageNames": ["OpenTelemetry.Api"],
+      "matchCurrentVersion": "<1.21.0",
+      "allowedVersions": "<1.21.0"
+    },
+    {
+      "description": "DotPulsar 6+ requires System.Diagnostics.DiagnosticSource 11 and System.Text.Json 11, which do not support net8.0/net9.0.",
+      "matchPackageNames": ["DotPulsar"],
+      "allowedVersions": "<6.0.0"
+    },
+    {
+      "description": "NetEvolve.Extensions.TUnit 4+ no longer targets net8.0/net9.0 and pulls in System.Diagnostics.DiagnosticSource 11.",
+      "matchPackageNames": ["NetEvolve.Extensions.TUnit"],
+      "allowedVersions": "<4.0.0"
+    },
+    {
+      "description": "The 11.x versions of these packages do not support net8.0/net9.0.",
+      "matchPackageNames": ["Microsoft.AspNetCore.TestHost", "Microsoft.Bcl.Cryptography", "Microsoft.Bcl.Memory", "Microsoft.Data.Sqlite", "Microsoft.Extensions.Http", "System.Data.Odbc", "System.Drawing.Common", "System.Security.Cryptography.Pkcs"],
+      "allowedVersions": "<11.0.0"
+    },
+    {
+      "description": "The source generator must not reference a newer Roslyn version than the compiler of the current .NET SDK (5.12 in 11.0.101). Raise the limit together with the SDK.",
+      "matchPackageNames": ["Microsoft.CodeAnalysis.Analyzers", "Microsoft.CodeAnalysis.CSharp"],
+      "allowedVersions": "<5.13.0"
     }
   ]
 }
