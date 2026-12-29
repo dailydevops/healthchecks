@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.HealthChecks.AWS.CloudWatch;
 
 using System;
+using System.Collections.Concurrent;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,9 +12,13 @@ using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
 [ConfigurableHealthCheck(typeof(CloudWatchOptions))]
-internal sealed partial class CloudWatchHealthCheck
+internal sealed partial class CloudWatchHealthCheck : IDisposable
 {
-    private static async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
+    private readonly ConcurrentDictionary<string, AmazonCloudWatchClient> _clients = new(
+        StringComparer.OrdinalIgnoreCase
+    );
+
+    private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
         HealthStatus failureStatus,
         CloudWatchOptions options,
@@ -22,7 +27,7 @@ internal sealed partial class CloudWatchHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var client = CreateClient(options);
+        var client = GetClient(name, options);
 
         var request = new DescribeAlarmsRequest { AlarmNames = [options.AlarmName] };
 
@@ -56,6 +61,25 @@ internal sealed partial class CloudWatchHealthCheck
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    private AmazonCloudWatchClient GetClient(string name, CloudWatchOptions options)
+    {
+        // GetOrAdd alone can run the factory concurrently and would leak the surplus client.
+        lock (_clients)
+        {
+            return _clients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
+    }
+
+    public void Dispose()
+    {
+        foreach (var client in _clients.Values)
+        {
+            client.Dispose();
+        }
+
+        _clients.Clear();
     }
 
     private static AmazonCloudWatchClient CreateClient(CloudWatchOptions options)
