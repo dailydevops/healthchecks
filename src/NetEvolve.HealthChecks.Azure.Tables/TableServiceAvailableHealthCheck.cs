@@ -23,7 +23,8 @@ internal sealed partial class TableServiceAvailableHealthCheck
         var tableClient = clientCreation.GetTableServiceClient(name, options, _serviceProvider);
 
         var (isTimelyResponse, result) = await tableClient
-            .QueryAsync(cancellationToken: cancellationToken)
+            .QueryAsync(maxPerPage: 1, cancellationToken: cancellationToken)
+            .AsPages()
             .GetAsyncEnumerator(cancellationToken)
             .MoveNextAsync()
             .WithTimeoutAsync(options.Timeout, cancellationToken)
