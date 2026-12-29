@@ -33,7 +33,9 @@ internal sealed class SelfSignedHttpsServer : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await _stop.CancelAsync();
+#pragma warning disable VSTHRD003 // The constructor of this instance started the task
         await _loop;
+#pragma warning restore VSTHRD003
         _listener.Dispose();
         _certificate.Dispose();
         _stop.Dispose();
