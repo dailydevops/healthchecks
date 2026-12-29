@@ -10,6 +10,8 @@
          Renew yearly: the end month may be at most 12 months ahead of the build date; builds fail after 2027-09. -->
     <Verify_SponsorshipExemption>OpenSource</Verify_SponsorshipExemption>
     <Verify_SponsorshipExemptionUntil>2027-09</Verify_SponsorshipExemptionUntil>
+    <!-- Ends a hanging test process and lists the tests which were still running. -->
+    <RunArguments>--hangdump --hangdump-timeout 15m --hangdump-type None</RunArguments>
   </PropertyGroup>
   <ItemGroup Label="Transitive Version Workaround">
     <!-- Related to https://github.com/dependabot/dependabot-core/issues/12493 -->
@@ -88,6 +90,7 @@
     <PackageReference Include="DuckDB.NET.Bindings.Full" />
     <PackageReference Include="Microsoft.Extensions.Azure" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
     <PackageReference Include="NetEvolve.Extensions.TUnit" />
     <PackageReference Include="PublicApiGenerator" />
     <PackageReference Include="Testcontainers" />

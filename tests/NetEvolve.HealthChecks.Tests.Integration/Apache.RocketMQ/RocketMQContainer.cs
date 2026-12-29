@@ -10,7 +10,9 @@ using Docker.DotNet.Models;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Networks;
+using Grpc.Core;
 using Microsoft.Extensions.Logging.Abstractions;
+using Org.Apache.Rocketmq;
 
 /// <summary>
 /// Provides a Testcontainers-based RocketMQ broker for integration testing.
@@ -32,11 +34,9 @@ public sealed class RocketMQContainer : IAsyncInitializer, IAsyncDisposable, IRo
     private const string TopicName = "health-check-topic";
     private const string ProxyConfigPath = "/home/rocketmq/rocketmq-5.3.1/conf/rmq-proxy.json";
 
-    // The proxy's gRPC port accepts TCP connections slightly before its TLS/gRPC listener is
-    // actually ready to serve requests (a JVM/Netty warm-up race), so the first real client
-    // connection right after the port opens can be reset mid-handshake. The RocketMQ client has
-    // no retry for this, so give the listener a moment to settle before running any test against it.
-    private static readonly TimeSpan ProxySettleDelay = TimeSpan.FromSeconds(10);
+    // Disposing a producer notifies the proxy in the background, without any way to wait for it. If the
+    // proxy stops meanwhile, the client throws on a thread pool thread and ends the test process.
+    private static readonly TimeSpan ClientTerminationDelay = TimeSpan.FromSeconds(5);
 
     private readonly INetwork _network = new NetworkBuilder().Build();
 
@@ -104,9 +104,11 @@ public sealed class RocketMQContainer : IAsyncInitializer, IAsyncDisposable, IRo
                     MaximumRetryCount = 10,
                 };
             })
+            // Docker accepts connections on the mapped port long before the proxy itself listens, so an
+            // open port is no proof of readiness. The proxy logs this message after its gRPC server started.
             .WithWaitStrategy(
                 Wait.ForUnixContainer()
-                    .UntilExternalTcpPortIsAvailable(grpcPort, strategy =>
+                    .UntilMessageIsLogged("rocketmq-proxy startup successfully", strategy =>
                         strategy.WithRetries(60).WithInterval(TimeSpan.FromSeconds(2))
                     )
             )
@@ -193,7 +195,28 @@ public sealed class RocketMQContainer : IAsyncInitializer, IAsyncDisposable, IRo
             }
         }
 
-        await Task.Delay(ProxySettleDelay).ConfigureAwait(false);
+        // The first requests to a freshly started proxy can exceed the request timeout of the client, which
+        // does not retry. Connect once like the health check does, before any test relies on it.
+        const int maxWarmUpAttempts = 20;
+        var clientConfig = new ClientConfig.Builder().SetEndpoints(Endpoint).Build();
+
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                var producer = await new Producer.Builder()
+                    .SetClientConfig(clientConfig)
+                    .SetTopics(TopicName)
+                    .Build()
+                    .ConfigureAwait(false);
+                await producer.DisposeAsync().ConfigureAwait(false);
+                return;
+            }
+            catch (RpcException) when (attempt < maxWarmUpAttempts)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+            }
+        }
     }
 
     private static int GetFreePort()
@@ -205,6 +228,7 @@ public sealed class RocketMQContainer : IAsyncInitializer, IAsyncDisposable, IRo
 
     public async ValueTask DisposeAsync()
     {
+        await Task.Delay(ClientTerminationDelay).ConfigureAwait(false);
         await _proxy.DisposeAsync().ConfigureAwait(false);
         await _broker.DisposeAsync().ConfigureAwait(false);
         await _nameServer.DisposeAsync().ConfigureAwait(false);

@@ -291,7 +291,7 @@ public sealed class RabbitMQHealthCheckTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Task.Delay(50, cancellationToken);
+        await Task.Delay(1000, cancellationToken);
         return channel;
     }
 }
