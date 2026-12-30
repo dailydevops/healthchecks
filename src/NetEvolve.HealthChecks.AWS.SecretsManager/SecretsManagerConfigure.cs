@@ -1,5 +1,6 @@
 ﻿namespace NetEvolve.HealthChecks.AWS.SecretsManager;
 
+using Amazon;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
@@ -15,6 +16,13 @@ internal sealed class SecretsManagerConfigure
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         _configuration.Bind($"HealthChecks:AWSSecretsManager:{name}", options);
+
+        // The binder cannot convert a string to a RegionEndpoint and skips the value.
+        var region = _configuration[$"HealthChecks:AWSSecretsManager:{name}:{nameof(options.RegionEndpoint)}"];
+        if (!string.IsNullOrWhiteSpace(region))
+        {
+            options.RegionEndpoint = RegionEndpoint.GetBySystemName(region);
+        }
     }
 
     public void Configure(SecretsManagerOptions options) => Configure(Options.DefaultName, options);

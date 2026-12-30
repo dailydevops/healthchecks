@@ -54,6 +54,7 @@ The configuration looks like this:
         "AWSEC2": {
             "<name>": {
                 "ServiceUrl": "<service-url>", // optional, for example https://ec2.eu-central-1.amazonaws.com
+                "RegionEndpoint": "<aws-region>", // optional, for example eu-central-1, uses default AWS region if neither ServiceUrl nor RegionEndpoint is specified
                 "AccessKey": "<access-key>", // optional, uses default AWS credentials if not specified
                 "SecretKey": "<secret-key>", // optional, uses default AWS credentials if not specified
                 "Timeout": "<timeout>" // optional, default is 100 milliseconds
@@ -84,7 +85,7 @@ builder.AddAWSEC2("<name>", options =>
 - If only `RegionEndpoint` is set, the health check uses the public AWS endpoint of that region.
 - If neither value is set, the health check uses the default region of the AWS SDK, for example from `AWS_REGION`.
 
-:warning: Earlier versions ignored `ServiceUrl` if `RegionEndpoint` was set as well. If you only want to use the region, remove any placeholder from `ServiceUrl`.
+:warning: Earlier versions ignored `ServiceUrl` if `RegionEndpoint` was set as well. If you only want to use the region, remove any placeholder from `ServiceUrl`. They also ignored `RegionEndpoint` in the configuration section, it takes effect now.
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 

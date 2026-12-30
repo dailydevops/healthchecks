@@ -47,6 +47,7 @@ The configuration looks like this:
         "AWSCloudWatch": {
             "<name>": {
                 "ServiceUrl": "<service-url>", // required if RegionEndpoint is not set, for example https://monitoring.eu-central-1.amazonaws.com
+                "RegionEndpoint": "<aws-region>", // required if ServiceUrl is not set, for example eu-central-1
                 "AccessKey": "<access-key>", // optional, uses default AWS credentials if not specified
                 "SecretKey": "<secret-key>", // optional, uses default AWS credentials if not specified
                 "AlarmName": "<alarm-name>", // required
@@ -79,7 +80,7 @@ builder.AddAWSCloudWatch("<name>", options =>
 - If only `RegionEndpoint` is set, the health check uses the public AWS endpoint of that region.
 - At least one of the two values is required.
 
-:warning: Earlier versions ignored `ServiceUrl` if `RegionEndpoint` was set as well. If you only want to use the region, remove any placeholder from `ServiceUrl`.
+:warning: Earlier versions ignored `ServiceUrl` if `RegionEndpoint` was set as well. If you only want to use the region, remove any placeholder from `ServiceUrl`. They also ignored `RegionEndpoint` in the configuration section, it takes effect now.
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 

@@ -1,5 +1,6 @@
 ﻿namespace NetEvolve.HealthChecks.AWS.S3;
 
+using Amazon;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
@@ -15,6 +16,13 @@ internal sealed class SimpleStorageServiceConfigure
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         _configuration.Bind($"HealthChecks:AWSS3:{name}", options);
+
+        // The binder cannot convert a string to a RegionEndpoint and skips the value.
+        var region = _configuration[$"HealthChecks:AWSS3:{name}:{nameof(options.RegionEndpoint)}"];
+        if (!string.IsNullOrWhiteSpace(region))
+        {
+            options.RegionEndpoint = RegionEndpoint.GetBySystemName(region);
+        }
     }
 
     public void Configure(SimpleStorageServiceOptions options) => Configure(Options.DefaultName, options);

@@ -1,5 +1,6 @@
 ﻿namespace NetEvolve.HealthChecks.AWS.Kinesis;
 
+using Amazon;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
@@ -13,6 +14,13 @@ internal sealed class KinesisConfigure : IConfigureNamedOptions<KinesisOptions>,
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         _configuration.Bind($"HealthChecks:AWSKinesis:{name}", options);
+
+        // The binder cannot convert a string to a RegionEndpoint and skips the value.
+        var region = _configuration[$"HealthChecks:AWSKinesis:{name}:{nameof(options.RegionEndpoint)}"];
+        if (!string.IsNullOrWhiteSpace(region))
+        {
+            options.RegionEndpoint = RegionEndpoint.GetBySystemName(region);
+        }
     }
 
     public void Configure(KinesisOptions options) => Configure(Options.DefaultName, options);

@@ -124,6 +124,26 @@ public sealed class ClientConfigurationTests
         }
     }
 
+    [Test]
+    [MethodDataSource(nameof(OptionsTypes))]
+    public async Task Configure_WhenRegionEndpointIsConfigured_BindsSystemName(Type optionsType)
+    {
+        ArgumentNullException.ThrowIfNull(optionsType);
+
+        // Act
+        var region = ConfigureRegionEndpoint(optionsType, "eu-central-1");
+        var emptyRegion = ConfigureRegionEndpoint(optionsType, "");
+        var missingRegion = ConfigureRegionEndpoint(optionsType, null);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(region).IsEqualTo(RegionEndpoint.EUCentral1);
+            _ = await Assert.That(emptyRegion).IsNull();
+            _ = await Assert.That(missingRegion).IsNull();
+        }
+    }
+
     private static object CreateOptions(Type optionsType, string? endpoint = null, RegionEndpoint? region = null)
     {
         var options = Activator.CreateInstance(optionsType)!;
@@ -180,6 +200,23 @@ public sealed class ClientConfigurationTests
                 .GetType()
                 .GetMethod("Validate", [typeof(string), options.GetType()])!
                 .Invoke(configure, [TestName, options])!;
+    }
+
+    private static object? ConfigureRegionEndpoint(Type optionsType, string? region)
+    {
+        // The section is named after the package, for example AWSCloudWatch.
+        var section = $"AWS{optionsType.Namespace![(optionsType.Namespace!.LastIndexOf('.') + 1)..]}";
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection([new($"HealthChecks:{section}:{TestName}:RegionEndpoint", region)])
+            .Build();
+        var configure = CreateConfigure(optionsType, configuration);
+        var options = Activator.CreateInstance(optionsType)!;
+        _ = configure
+            .GetType()
+            .GetMethod("Configure", [typeof(string), optionsType])!
+            .Invoke(configure, [TestName, options]);
+
+        return optionsType.GetProperty("RegionEndpoint")!.GetValue(options);
     }
 
     private static object CreateConfigure(Type optionsType, IConfiguration configuration) =>
