@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Net.Http;
 using System.Threading.Tasks;
 using global::OpenSearch.Client;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,7 +43,15 @@ internal sealed partial class OpenSearchHealthCheck
 
         var response = await client.PingAsync(ct: cancellationToken).ConfigureAwait(false);
 
-        return response.IsValid;
+        if (response.IsValid)
+        {
+            return true;
+        }
+
+        throw response.ApiCall.OriginalException
+            ?? new HttpRequestException(
+                $"The server answered with the HTTP status code {response.ApiCall.HttpStatusCode}."
+            );
     }
 
     private OpenSearchClient GetClient(string name, OpenSearchOptions options, IServiceProvider serviceProvider)

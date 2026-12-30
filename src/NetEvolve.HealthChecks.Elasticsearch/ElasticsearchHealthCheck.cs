@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Elastic.Clients.Elasticsearch;
 using Elastic.Transport;
@@ -49,7 +50,15 @@ internal sealed partial class ElasticsearchHealthCheck : IDisposable
         var response = await client.PingAsync(cancellationToken).ConfigureAwait(false);
 
         // The client accepts a 404 answer as valid, because it stands for a missing document in other requests.
-        return response.IsValidResponse && response.ApiCallDetails.HasSuccessfulStatusCode;
+        if (response.IsValidResponse && response.ApiCallDetails.HasSuccessfulStatusCode)
+        {
+            return true;
+        }
+
+        throw response.ApiCallDetails.OriginalException
+            ?? new HttpRequestException(
+                $"The server answered with the HTTP status code {response.ApiCallDetails.HttpStatusCode}."
+            );
     }
 
     private ElasticsearchClient GetClient(string name, ElasticsearchOptions options, IServiceProvider serviceProvider)

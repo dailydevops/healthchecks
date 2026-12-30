@@ -31,7 +31,7 @@ internal sealed partial class WeaviateHealthCheck
 
         if (!isReady)
         {
-            return HealthCheckUnhealthy(failureStatus, name, "The instance is not ready.");
+            return HealthCheckUnhealthy(failureStatus, name, "The instance is not reachable or not ready.");
         }
 
         return HealthCheckState(isTimelyResponse, name);

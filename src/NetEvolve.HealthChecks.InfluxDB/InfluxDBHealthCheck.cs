@@ -31,7 +31,7 @@ internal sealed partial class InfluxDBHealthCheck
 
         if (!result)
         {
-            return HealthCheckUnhealthy(failureStatus, name, "Command execution failed.");
+            return HealthCheckUnhealthy(failureStatus, name, "The InfluxDB instance is not reachable or not healthy.");
         }
 
         return HealthCheckState(isTimelyResponse, name);

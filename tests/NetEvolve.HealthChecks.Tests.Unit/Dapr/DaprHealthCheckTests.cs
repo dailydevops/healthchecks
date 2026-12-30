@@ -115,7 +115,7 @@ public sealed class DaprHealthCheckTests
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert
                 .That(result.Description)
-                .IsEqualTo($"{TestName}: {TestName} reported unhealthy status from Dapr sidecar.");
+                .IsEqualTo($"{TestName}: The Dapr sidecar is not reachable or not healthy.");
         }
     }
 
