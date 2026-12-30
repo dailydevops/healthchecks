@@ -1,0 +1,93 @@
+namespace NetEvolve.HealthChecks.Tests.Unit.Internals;
+
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using Grpc.Core;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
+using NetEvolve.HealthChecks.Http;
+
+public sealed class UnresponsiveServerTests
+{
+    private static readonly Dictionary<string, Action<IHealthChecksBuilder, Uri, Uri>> _packages = new(
+        StringComparer.Ordinal
+    )
+    {
+        ["Http"] = static (builder, server, grpcServer) =>
+            builder.AddHttp("Test", options => options.Uri = server.AbsoluteUri),
+    };
+
+    public static IEnumerable<string> GetPackages() => _packages.Keys;
+
+    [Test]
+    [MethodDataSource(nameof(GetPackages))]
+    public async Task CheckHealthAsync_WhenServerNeverAnswers_ShouldEndAtTheLimit(
+        string package,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        // The operating system accepts the connection, but nobody ever answers the request.
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var server = new Uri($"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}");
+
+        // This server speaks HTTP/2, so the keepalive of the gRPC clients succeeds although no call is ever answered.
+        await using var grpcServer = await LocalHttpServer.StartAsync(
+            WithholdResponseAsync,
+            cancellationToken,
+            HttpProtocols.Http2
+        );
+
+        var services = new ServiceCollection();
+        _ = services.AddLogging().AddHttpClient().AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        _packages[package](services.AddHealthChecks(), server, new Uri(grpcServer.GetAddress()));
+        await using var provider = services.BuildServiceProvider();
+
+        var registrations = provider.GetRequiredService<IOptions<HealthCheckServiceOptions>>().Value.Registrations;
+        var registration = await Assert.That(registrations).HasSingleItem();
+        var check = registration!.Factory(provider);
+        var timeProvider = new ShortLimitTimeProvider();
+        check
+            .GetType()
+            .GetProperty(nameof(TimeProvider), BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(check, timeProvider);
+
+        // Act
+        var result = await check
+            .CheckHealthAsync(new HealthCheckContext { Registration = registration }, cancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(timeProvider.Limit).IsEqualTo(TimeSpan.FromSeconds(30));
+            _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(result.Description).IsEqualTo("Test: No response within the limit of 30000 ms.");
+        }
+    }
+
+    private static async Task WithholdResponseAsync(HttpContext context)
+    {
+        // KurrentDB limits the discovery of the server features, but not the calls after it.
+        if (context.Request.Path.Value!.Contains("ServerFeatures", StringComparison.Ordinal))
+        {
+            context.Response.ContentType = "application/grpc";
+            context.Response.Headers["grpc-status"] = $"{(int)StatusCode.Unimplemented}";
+            return;
+        }
+
+        await Task.Delay(Timeout.InfiniteTimeSpan, context.RequestAborted);
+    }
+}

@@ -46,8 +46,12 @@ public sealed record HttpOptions
     public string? KeyedService { get; set; }
 
     /// <summary>
-    /// Timeout in milliseconds for the HTTP request. Default is 5000ms (5 seconds).
+    /// The time in milliseconds after which a successful response is reported as degraded. Default is 5000ms (5 seconds).
     /// </summary>
+    /// <remarks>
+    /// This is not the upper limit of the request. The health check stops waiting after 30 seconds, or after this timeout
+    /// if it is longer. The value -1 disables both.
+    /// </remarks>
     public int Timeout { get; set; } = 5000;
 
     /// <summary>
