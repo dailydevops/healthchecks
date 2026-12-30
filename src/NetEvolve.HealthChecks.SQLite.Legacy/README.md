@@ -18,6 +18,8 @@ dotnet add package NetEvolve.HealthChecks.SQLite.Legacy
 The health check is a liveness check. It checks if the SQLite database is available and if the database is online.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
+If the database file does not exist, the health check will return `Unhealthy` and does not create the file. In-memory databases are not affected.
+Only a URI file name with an explicit `mode=rwc` still creates the file.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.SQLite.Legacy` and add the health check to the service collection.

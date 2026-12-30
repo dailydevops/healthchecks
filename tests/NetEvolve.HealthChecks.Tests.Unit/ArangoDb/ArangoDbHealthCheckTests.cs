@@ -23,7 +23,7 @@ public sealed class ArangoDbHealthCheckTests
         // Arrange
         var serviceProvider = IServiceProvider.Mock();
         var optionsMonitor = IOptionsMonitor<ArangoDbOptions>.Mock();
-        var check = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
 
         // Act
         async Task Act() => _ = await check.CheckHealthAsync(null!, default);
@@ -43,7 +43,7 @@ public sealed class ArangoDbHealthCheckTests
         var serviceProvider = IServiceProvider.Mock();
         var optionsMonitor = IOptionsMonitor<ArangoDbOptions>.Mock();
 
-        var check = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, check, null, null),
@@ -72,7 +72,7 @@ public sealed class ArangoDbHealthCheckTests
         var serviceProvider = IServiceProvider.Mock();
         var optionsMonitor = IOptionsMonitor<ArangoDbOptions>.Mock();
 
-        var check = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, check, null, null),
@@ -119,7 +119,7 @@ public sealed class ArangoDbHealthCheckTests
 
         var serviceProvider = new ServiceCollection().AddKeyedSingleton(serviceKey, client).BuildServiceProvider();
 
-        var healthCheck = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
+        using var healthCheck = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, healthCheck, HealthStatus.Unhealthy, null),
@@ -165,7 +165,7 @@ public sealed class ArangoDbHealthCheckTests
 
         var serviceProvider = new ServiceCollection().AddSingleton(client).BuildServiceProvider();
 
-        var healthCheck = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
+        using var healthCheck = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, healthCheck, HealthStatus.Unhealthy, null),
@@ -211,7 +211,7 @@ public sealed class ArangoDbHealthCheckTests
 
         var serviceProvider = new ServiceCollection().AddSingleton(client).BuildServiceProvider();
 
-        var healthCheck = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
+        using var healthCheck = new ArangoDbHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, healthCheck, HealthStatus.Unhealthy, null),

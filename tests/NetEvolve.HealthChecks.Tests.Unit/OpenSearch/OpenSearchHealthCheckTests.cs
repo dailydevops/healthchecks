@@ -22,7 +22,7 @@ public sealed class OpenSearchHealthCheckTests
         // Arrange
         var serviceProvider = IServiceProvider.Mock();
         var optionsMonitor = IOptionsMonitor<OpenSearchOptions>.Mock();
-        var check = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
 
         // Act
         async Task Act() => _ = await check.CheckHealthAsync(null!, default);
@@ -42,7 +42,7 @@ public sealed class OpenSearchHealthCheckTests
         var serviceProvider = IServiceProvider.Mock();
         var optionsMonitor = IOptionsMonitor<OpenSearchOptions>.Mock();
 
-        var check = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, check, null, null),
@@ -71,7 +71,7 @@ public sealed class OpenSearchHealthCheckTests
         var serviceProvider = IServiceProvider.Mock();
         var optionsMonitor = IOptionsMonitor<OpenSearchOptions>.Mock();
 
-        var check = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, check, null, null),
@@ -121,7 +121,7 @@ public sealed class OpenSearchHealthCheckTests
 
         var serviceProvider = new ServiceCollection().AddKeyedSingleton(serviceKey, client).BuildServiceProvider();
 
-        var healthCheck = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
+        using var healthCheck = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, healthCheck, HealthStatus.Unhealthy, null),
@@ -170,7 +170,7 @@ public sealed class OpenSearchHealthCheckTests
 
         var serviceProvider = new ServiceCollection().AddSingleton(client).BuildServiceProvider();
 
-        var healthCheck = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
+        using var healthCheck = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, healthCheck, HealthStatus.Unhealthy, null),
@@ -219,7 +219,7 @@ public sealed class OpenSearchHealthCheckTests
 
         var serviceProvider = new ServiceCollection().AddSingleton(client).BuildServiceProvider();
 
-        var healthCheck = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
+        using var healthCheck = new OpenSearchHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, healthCheck, HealthStatus.Unhealthy, null),
@@ -240,7 +240,7 @@ public sealed class OpenSearchHealthCheckTests
     }
 
     [Test]
-    public async Task DefaultCommandAsync_WhenServerUnreachable_ShouldReturnFalse(
+    public async Task DefaultCommandAsync_WhenServerUnreachable_ShouldThrow(
         CancellationToken cancellationToken = default
     )
     {
@@ -249,8 +249,8 @@ public sealed class OpenSearchHealthCheckTests
         using var settings = new ConnectionSettings(new Uri("http://127.0.0.1:1"));
         var client = new OpenSearchClient(settings);
 
-        var result = await OpenSearchHealthCheck.DefaultCommandAsync(client, cancellationToken);
+        async Task Act() => _ = await OpenSearchHealthCheck.DefaultCommandAsync(client, cancellationToken);
 
-        _ = await Assert.That(result).IsFalse();
+        _ = await Assert.That(Act).ThrowsException();
     }
 }

@@ -18,6 +18,8 @@ The health check is a liveness check. It checks if the Elasticsearch Server is a
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
+In the mode `UsernameAndPassword`, a request is canceled 3 seconds after the configured timeout, or after 1 minute for an infinite timeout. The health check then uses the next node, and will return `Unhealthy` if no node responds.
+
 ### Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
 ```csharp

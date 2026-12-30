@@ -46,7 +46,7 @@ The configuration looks like this:
 {
   ..., // other configuration
   "HealthChecks": {
-    "Npgsql": {
+    "PostgreSql": {
       "<name>": {
         "ConnectionString": "<connection string>",
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
@@ -55,6 +55,7 @@ The configuration looks like this:
   }
 }
 ```
+The section `HealthChecks:Npgsql` is still supported. If both sections contain the same name, the values from `HealthChecks:PostgreSql` are used.
 
 #### Variant 2: Builder based
 The second approach is to use the builder based approach. This approach is recommended if you have only one PostgreSQL instance to check or dynamic programmatic values.
