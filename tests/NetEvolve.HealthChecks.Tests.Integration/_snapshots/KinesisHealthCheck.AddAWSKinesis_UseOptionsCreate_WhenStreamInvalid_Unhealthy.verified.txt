@@ -1,0 +1,25 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnhealthy: Unexpected error.,
+      exception: {
+        innerExceptions: [
+          {
+            message: Exception of type 'Amazon.Runtime.Internal.HttpErrorResponseException' was thrown.,
+            type: HttpErrorResponseException
+          }
+        ],
+        message: Stream invalid not found,
+        type: Amazon.Kinesis.Model.ResourceNotFoundException
+      },
+      name: TestContainerUnhealthy,
+      status: Unhealthy,
+      tags: [
+        aws,
+        kinesis,
+        messaging
+      ]
+    }
+  ],
+  status: Unhealthy
+}
