@@ -1,0 +1,14 @@
+﻿namespace NetEvolve.HealthChecks.OCI.Notifications
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddOCINotifications([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.OCI.Notifications.NotificationsOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class NotificationsOptions : System.IEquatable<NetEvolve.HealthChecks.OCI.Notifications.NotificationsOptions>
+    {
+        public NotificationsOptions() { }
+        public string? KeyedService { get; set; }
+        public int Timeout { get; set; }
+        public string? TopicId { get; set; }
+    }
+}

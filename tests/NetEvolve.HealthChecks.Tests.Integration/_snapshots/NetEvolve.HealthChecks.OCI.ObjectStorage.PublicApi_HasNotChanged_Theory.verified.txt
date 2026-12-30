@@ -1,0 +1,15 @@
+﻿namespace NetEvolve.HealthChecks.OCI.ObjectStorage
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddOCIObjectStorage([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.OCI.ObjectStorage.ObjectStorageOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class ObjectStorageOptions : System.IEquatable<NetEvolve.HealthChecks.OCI.ObjectStorage.ObjectStorageOptions>
+    {
+        public ObjectStorageOptions() { }
+        public string? BucketName { get; set; }
+        public string? KeyedService { get; set; }
+        public string? NamespaceName { get; set; }
+        public int Timeout { get; set; }
+    }
+}
