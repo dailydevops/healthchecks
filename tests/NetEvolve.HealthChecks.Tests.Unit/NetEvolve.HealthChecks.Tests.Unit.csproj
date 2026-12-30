@@ -81,6 +81,14 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Neo4j\NetEvolve.HealthChecks.Neo4j.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Npgsql.Devart\NetEvolve.HealthChecks.Npgsql.Devart.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Npgsql\NetEvolve.HealthChecks.Npgsql.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Functions\NetEvolve.HealthChecks.OCI.Functions.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.KeyManagement\NetEvolve.HealthChecks.OCI.KeyManagement.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.NoSQL\NetEvolve.HealthChecks.OCI.NoSQL.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Notifications\NetEvolve.HealthChecks.OCI.Notifications.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.ObjectStorage\NetEvolve.HealthChecks.OCI.ObjectStorage.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Queue\NetEvolve.HealthChecks.OCI.Queue.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Secrets\NetEvolve.HealthChecks.OCI.Secrets.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Streaming\NetEvolve.HealthChecks.OCI.Streaming.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Odbc\NetEvolve.HealthChecks.Odbc.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Ollama\NetEvolve.HealthChecks.Ollama.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OpenSearch\NetEvolve.HealthChecks.OpenSearch.csproj" />
@@ -93,7 +101,10 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.RavenDb\NetEvolve.HealthChecks.RavenDb.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Redis\NetEvolve.HealthChecks.Redis.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Redpanda\NetEvolve.HealthChecks.Redpanda.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SendGrid\NetEvolve.HealthChecks.SendGrid.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Seq\NetEvolve.HealthChecks.Seq.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Sftp\NetEvolve.HealthChecks.Sftp.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Smtp\NetEvolve.HealthChecks.Smtp.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Devart\NetEvolve.HealthChecks.SQLite.Devart.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Legacy\NetEvolve.HealthChecks.SQLite.Legacy.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite\NetEvolve.HealthChecks.SQLite.csproj" />
@@ -106,7 +117,9 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Kusto\NetEvolve.HealthChecks.Azure.Kusto.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.PubSub\NetEvolve.HealthChecks.GCP.PubSub.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.Solr\NetEvolve.HealthChecks.Apache.Solr.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Temporal\NetEvolve.HealthChecks.Temporal.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Typesense\NetEvolve.HealthChecks.Typesense.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Vault\NetEvolve.HealthChecks.Vault.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Weaviate\NetEvolve.HealthChecks.Weaviate.csproj" />
     <ProjectReference Include="..\..\src\SourceGenerator.Attributes\SourceGenerator.Attributes.csproj" />
     <ProjectReference Include="..\..\src\SourceGenerator.HealthChecks\SourceGenerator.HealthChecks.csproj" ReferenceOutputAssembly="false" OutputItemType="Analyzer" />

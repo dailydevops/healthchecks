@@ -1,0 +1,13 @@
+﻿namespace NetEvolve.HealthChecks.Vault
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddVault([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Vault.VaultOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class VaultOptions : System.IEquatable<NetEvolve.HealthChecks.Vault.VaultOptions>
+    {
+        public VaultOptions() { }
+        public string? KeyedService { get; set; }
+        public int Timeout { get; set; }
+    }
+}
