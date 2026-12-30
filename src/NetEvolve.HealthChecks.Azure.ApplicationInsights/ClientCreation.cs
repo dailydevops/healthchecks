@@ -41,7 +41,7 @@ internal sealed class ClientCreation : IDisposable
         {
             case ApplicationInsightsClientCreationMode.ConnectionString:
 #pragma warning disable CA2000 // Dispose objects before losing scope
-                var config = new TelemetryConfiguration();
+                var config = new TelemetryConfiguration { EnableLiveMetrics = false };
 #pragma warning restore CA2000 // Dispose objects before losing scope
                 if (!string.IsNullOrEmpty(options.ConnectionString))
                 {
@@ -52,7 +52,7 @@ internal sealed class ClientCreation : IDisposable
                 return new TelemetryClient(config);
             case ApplicationInsightsClientCreationMode.InstrumentationKey:
 #pragma warning disable CA2000 // Dispose objects before losing scope
-                var configWithKey = new TelemetryConfiguration();
+                var configWithKey = new TelemetryConfiguration { EnableLiveMetrics = false };
 #pragma warning restore CA2000 // Dispose objects before losing scope
                 if (!string.IsNullOrEmpty(options.InstrumentationKey))
                 {

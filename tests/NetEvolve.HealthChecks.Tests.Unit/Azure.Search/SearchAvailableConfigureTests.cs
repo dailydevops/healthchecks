@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.HealthChecks.Tests.Unit.Azure.Search;
 
 using System;
+using global::Azure;
 using global::Azure.Search.Documents;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -52,6 +53,33 @@ public sealed class SearchAvailableConfigureTests
         }
     }
 
+    [Test]
+    public async Task Validate_WhenModeServiceProviderWithoutIndexName_ShouldSucceed()
+    {
+        // Arrange
+        await using var serviceProvider = new ServiceCollection()
+            .AddSingleton(
+                new SearchClient(
+                    new Uri("https://unit-test.search.windows.net"),
+                    "test-index",
+                    new AzureKeyCredential("unit-test-key")
+                )
+            )
+            .BuildServiceProvider();
+        var configure = new SearchAvailableConfigure(new ConfigurationBuilder().Build(), serviceProvider);
+        var options = new SearchAvailableOptions { Mode = ClientCreationMode.ServiceProvider };
+
+        // Act
+        var result = configure.Validate("test", options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.FailureMessage).IsNull();
+            _ = await Assert.That(result.Succeeded).IsTrue();
+        }
+    }
+
     public static IEnumerable<Func<(bool, string?, string?, SearchAvailableOptions)>> GetValidateTestCases()
     {
         yield return () => (false, "The name cannot be null or whitespace.", null, null!);
@@ -92,6 +120,13 @@ public sealed class SearchAvailableConfigureTests
         yield return () =>
             (
                 false,
+                "The index name cannot be null or whitespace.",
+                "name",
+                new SearchAvailableOptions { Mode = ClientCreationMode.DefaultAzureCredentials }
+            );
+        yield return () =>
+            (
+                false,
                 "The service url cannot be null when using `DefaultAzureCredentials` mode.",
                 "name",
                 new SearchAvailableOptions { Mode = ClientCreationMode.DefaultAzureCredentials, IndexName = "test" }
@@ -122,6 +157,13 @@ public sealed class SearchAvailableConfigureTests
             );
 
         // Mode: AzureKeyCredential
+        yield return () =>
+            (
+                false,
+                "The index name cannot be null or whitespace.",
+                "name",
+                new SearchAvailableOptions { Mode = ClientCreationMode.AzureKeyCredential }
+            );
         yield return () =>
             (
                 false,

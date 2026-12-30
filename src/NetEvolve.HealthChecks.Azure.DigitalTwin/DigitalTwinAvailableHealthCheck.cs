@@ -28,16 +28,8 @@ internal sealed partial class DigitalTwinAvailableHealthCheck
 
         var client = GetClient(name, options);
 
-#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
-        await using var enumerator = client
-            .GetModelsAsync(cancellationToken: cancellationToken)
-            .AsPages(pageSizeHint: 1)
-            .GetAsyncEnumerator(cancellationToken);
-#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
-
         // An instance without any models still returns one empty page.
-        var (isTimelyResponse, result) = await enumerator
-            .MoveNextAsync()
+        var (isTimelyResponse, result) = await HasPageAsync(client, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
@@ -47,6 +39,21 @@ internal sealed partial class DigitalTwinAvailableHealthCheck
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    // Owns the enumerator, which must not be disposed before `MoveNextAsync` has completed.
+    private static async Task<bool> HasPageAsync(DigitalTwinsClient client, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
+        await using var enumerator = client
+            .GetModelsAsync(cancellationToken: cancellationToken)
+            .AsPages(pageSizeHint: 1)
+            .GetAsyncEnumerator(cancellationToken);
+#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
+
+        return await enumerator.MoveNextAsync().ConfigureAwait(false);
     }
 
     private DigitalTwinsClient GetClient(string name, DigitalTwinAvailableOptions options)

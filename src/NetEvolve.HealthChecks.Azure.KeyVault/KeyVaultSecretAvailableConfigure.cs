@@ -50,7 +50,7 @@ internal sealed class KeyVaultSecretAvailableConfigure
 
         return options.Mode switch
         {
-            KeyVaultClientCreationMode.ServiceProvider => ValidateModeServiceProvider(),
+            KeyVaultClientCreationMode.ServiceProvider => ValidateModeServiceProvider(options),
             KeyVaultClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             KeyVaultClientCreationMode.ClientSecretCredential => ValidateModeClientSecretCredential(options),
             _ => Fail($"The mode `{mode}` is not supported."),
@@ -116,9 +116,13 @@ internal sealed class KeyVaultSecretAvailableConfigure
         return Success;
     }
 
-    private ValidateOptionsResult ValidateModeServiceProvider()
+    private ValidateOptionsResult ValidateModeServiceProvider(KeyVaultSecretAvailableOptions options)
     {
-        if (_serviceProvider.GetService<SecretClient>() is null)
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
+            ? _serviceProvider.GetService<SecretClient>()
+            : _serviceProvider.GetKeyedService<SecretClient>(options.KeyedService);
+
+        if (client is null)
         {
             return Fail(
                 $"No service of type `{nameof(SecretClient)}` registered. Please execute `builder.AddAzureClients()`."

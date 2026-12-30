@@ -45,5 +45,8 @@ public sealed record SearchAvailableOptions
     /// <summary>
     /// Gets or sets the index name.
     /// </summary>
+    /// <remarks>
+    /// Not used when <see cref="Mode"/> is <see cref="ClientCreationMode.ServiceProvider"/>, because the registered <c>SearchClient</c> is already bound to an index.
+    /// </remarks>
     public string? IndexName { get; set; }
 }
