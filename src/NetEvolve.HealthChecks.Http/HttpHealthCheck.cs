@@ -21,9 +21,12 @@ internal sealed partial class HttpHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        // The root provider would keep every transient client until the application stops.
+        var scope = _serviceProvider.CreateAsyncScope();
+        await using var scopeDisposal = scope.ConfigureAwait(false);
         var httpClient = string.IsNullOrWhiteSpace(options.KeyedService)
-            ? _serviceProvider.GetRequiredService<HttpClient>()
-            : _serviceProvider.GetRequiredKeyedService<HttpClient>(options.KeyedService);
+            ? scope.ServiceProvider.GetRequiredService<HttpClient>()
+            : scope.ServiceProvider.GetRequiredKeyedService<HttpClient>(options.KeyedService);
         var httpMethod = new HttpMethod(options.HttpMethod);
 
         using var request = new HttpRequestMessage(httpMethod, options.Uri);
