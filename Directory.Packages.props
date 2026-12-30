@@ -195,8 +195,8 @@
     <PackageVersion Include="Testcontainers.Temporal" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.Vault" Version="4.17.0" />
     <PackageVersion Include="TngTech.ArchUnitNET.TUnit" Version="0.13.5" />
-    <PackageVersion Include="TUnit" Version="1.95.10" />
-    <PackageVersion Include="TUnit.Mocks" Version="1.95.10" />
+    <PackageVersion Include="TUnit" Version="1.96.0" />
+    <PackageVersion Include="TUnit.Mocks" Version="1.96.0" />
     <PackageVersion Include="VaultSharp" Version="1.17.5.1" />
     <PackageVersion Include="Verify.TUnit" Version="33.9.4" />
   </ItemGroup>
