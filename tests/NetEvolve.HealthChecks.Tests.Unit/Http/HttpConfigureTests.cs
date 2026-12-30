@@ -3,8 +3,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.Http;
 
@@ -117,5 +120,32 @@ public sealed class HttpConfigureTests
 
         // Assert
         _ = Assert.Throws<ArgumentException>("name", Act);
+    }
+
+    [Test]
+    [Arguments(null, "200,204")]
+    [Arguments("401", "401,204")]
+    public async Task Configure_WithExpectedHttpStatusCodes_ReplacesDefault(string? configured, string expected)
+    {
+        // Arrange
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["HealthChecks:Http:Test:Uri"] = "http://localhost/health",
+                    ["HealthChecks:Http:Test:ExpectedHttpStatusCodes:0"] = configured,
+                }.Where(x => x.Value is not null)
+            )
+            .Build();
+        var services = new ServiceCollection();
+        _ = services.AddSingleton<IConfiguration>(configuration);
+        _ = services.AddHealthChecks().AddHttp("Test", options => options.ExpectedHttpStatusCodes.Add(204));
+        await using var provider = services.BuildServiceProvider();
+
+        // Act
+        var options = provider.GetRequiredService<IOptionsMonitor<HttpOptions>>().Get("Test");
+
+        // Assert
+        _ = await Assert.That(string.Join(",", options.ExpectedHttpStatusCodes)).IsEqualTo(expected);
     }
 }

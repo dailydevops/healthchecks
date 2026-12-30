@@ -53,7 +53,7 @@ The configuration looks like this:
             "<name>": {
                 "Uri": "<endpoint-uri>", // required
                 "HttpMethod": "<http-method>", // optional, default is "GET"
-                "ExpectedHttpStatusCodes": [200, 201], // optional, default is [200]
+                "ExpectedHttpStatusCodes": [200, 201], // optional, replaces the default [200]
                 "Headers": { // optional, default is empty
                     "Authorization": "Bearer <token>",
                     "User-Agent": "HealthCheck/1.0"
@@ -79,7 +79,8 @@ builder.AddHttp("<name>", options =>
 {
     options.Uri = "<endpoint-uri>"; // required
     options.HttpMethod = "<http-method>"; // optional, default is "GET"
-    options.ExpectedHttpStatusCodes = [200, 201]; // optional, default is [200]
+    options.ExpectedHttpStatusCodes.Clear(); // optional, removes the default 200
+    options.ExpectedHttpStatusCodes.Add(204); // optional, default is [200]
     options.Headers["Authorization"] = "Bearer <token>"; // optional
     options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
     options.Timeout = 3000; // optional, default is 5000 milliseconds

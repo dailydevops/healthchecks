@@ -23,6 +23,9 @@ public sealed record HttpOptions
     /// <summary>
     /// Expected HTTP status codes that indicate a healthy response. Default is 200.
     /// </summary>
+    /// <remarks>
+    /// Status codes from the configuration replace the default. In code, use <c>Clear</c> to remove the default before adding others.
+    /// </remarks>
     public IList<int> ExpectedHttpStatusCodes { get; } = [200];
 
     /// <summary>
