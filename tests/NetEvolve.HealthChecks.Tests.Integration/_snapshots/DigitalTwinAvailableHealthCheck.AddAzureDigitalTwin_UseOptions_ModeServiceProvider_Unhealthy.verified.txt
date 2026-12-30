@@ -1,0 +1,19 @@
+﻿{
+  results: [
+    {
+      description: DigitalTwinServiceProviderUnhealthy: Unexpected error.,
+      exception: {
+        message: No service of type `DigitalTwinsClient` registered.,
+        type: Microsoft.Extensions.Options.OptionsValidationException
+      },
+      name: DigitalTwinServiceProviderUnhealthy,
+      status: Unhealthy,
+      tags: [
+        azure,
+        digitaltwin,
+        iot
+      ]
+    }
+  ],
+  status: Unhealthy
+}
