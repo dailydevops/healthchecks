@@ -8,6 +8,8 @@ The main purpose is to check if the PostgreSQL database is available and if the 
 
 :bulb: This package is available for .NET 8.0 and later.
 
+:information_source: This package is not covered by integration tests, because the Devart driver requires a license.
+
 ## Installation
 To use this package, you need to add the package to your project. You can do this by using the NuGet package manager or by using the dotnet CLI.
 ```powershell
