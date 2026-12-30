@@ -13,6 +13,7 @@ This bundle package provides health checks for various GCP (Google Cloud Platfor
 - [Google Cloud Bigtable](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.Bigtable/)
 - [Google Cloud Firestore](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.Firestore/)
 - [Google Cloud Pub/Sub](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.PubSub/)
+- [Google Cloud Secret Manager](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.SecretManager/)
 - [Google Cloud Storage](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.Storage/)
 
 ## Installation
