@@ -74,13 +74,13 @@ builder.AddApplicationInsightsAvailability("<name>", options =>
     options.ConnectionString = "<connection-string>";
     options.Mode = ApplicationInsightsClientCreationMode.ConnectionString;
     ...
-    options.Timeout = "<timeout>";
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
 ### Client Creation Modes
 
-The health check supports different modes for creating the Application Insights TelemetryClient:
+The health check supports different modes for creating the Application Insights TelemetryClient. Live metrics are disabled for clients that the health check creates, use `ConfigureConfiguration` to enable them:
 
 #### ConnectionString
 

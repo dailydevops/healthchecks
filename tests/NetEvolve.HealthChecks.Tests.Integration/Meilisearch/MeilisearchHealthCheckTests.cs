@@ -52,6 +52,29 @@ public class MeilisearchHealthCheckTests : HealthCheckTestBase
         );
 
     [Test]
+    public async Task AddMeilisearch_UseOptionsWithKeyedService_Healthy(
+        CancellationToken cancellationToken = default
+    ) =>
+        await RunAndVerify(
+            healthChecks =>
+            {
+                _ = healthChecks.AddMeilisearch("TestContainerKeyedHealthy", options =>
+                {
+                    options.KeyedService = "meilisearch-test";
+                    options.Mode = MeilisearchClientCreationMode.ServiceProvider;
+                    options.Timeout = 10000; // Set a reasonable timeout
+                });
+            },
+            HealthStatus.Healthy,
+            // Only the keyed client is registered, so that a fallback to the client without a key fails.
+            serviceBuilder: services =>
+                services.AddKeyedSingleton("meilisearch-test", (_, _) =>
+                    new global::Meilisearch.MeilisearchClient(_database.Host)
+                ),
+            cancellationToken: cancellationToken
+        );
+
+    [Test]
     public async Task AddMeilisearch_UseOptions_Degraded(CancellationToken cancellationToken = default) =>
         await RunAndVerify(
             healthChecks =>

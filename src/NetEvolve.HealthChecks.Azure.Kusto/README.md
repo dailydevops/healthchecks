@@ -16,6 +16,8 @@ dotnet add package NetEvolve.HealthChecks.Azure.Kusto
 ## Health Check - Azure Kusto Availability
 The health check is a liveness check. It will check that the Azure Kusto cluster is reachable and that the client can connect to it. If the cluster needs longer than the configured timeout to respond, the health check will return `Degraded`. If the cluster is not reachable, the health check will return `Unhealthy`.
 
+The health check executes the query `print 1`, so the identity needs permission to query the database.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Azure.Kusto` and add the health check to the service collection.
 ```csharp
@@ -44,7 +46,7 @@ The configuration looks like this:
     "AzureKusto": {
       "<name>": {
         "ConnectionString": "<connection-string>", // required (or ClusterUri)
-        "DatabaseName": "<database-name>", // optional
+        "DatabaseName": "<database-name>", // optional, default is the database of the connection string
         ..., // other configuration
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
@@ -63,7 +65,7 @@ builder.AddKustoAvailability("<name>", options =>
     options.ConnectionString = "<connection-string>";
     options.DatabaseName = "<database-name>";
     ...
-    options.Timeout = "<timeout>";
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

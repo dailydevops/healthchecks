@@ -47,7 +47,7 @@ The configuration looks like this:
     "QuestDB": {
       "<name>": {
         "StatusUri": "<http-api-uri>", // uri to the db api to run the status request against
-        "Timeout": <timeout> // optional, default is 100 milliseconds
+        "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
   }
@@ -62,7 +62,7 @@ var builder = services.AddHealthChecks();
 builder.AddQuestDB("<name>", options =>
 {
     options.StatusUri = "<http-api-uri>"; // uri to the db api to run the status request against
-    options.Timeout = <timeout>; // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

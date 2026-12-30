@@ -1,5 +1,6 @@
 ﻿namespace NetEvolve.HealthChecks.Azure.EventHubs;
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,16 @@ internal sealed partial class EventHubsHealthCheck
 
         var clientFactory = _serviceProvider.GetRequiredService<EventHubsClientFactory>();
         var client = clientFactory.GetClient(name, options, _serviceProvider);
+
+        // A registered client is bound to one event hub, which can differ from the configured one.
+        if (!string.Equals(client.EventHubName, options.EventHubName, StringComparison.OrdinalIgnoreCase))
+        {
+            return HealthCheckUnhealthy(
+                failureStatus,
+                name,
+                $"The registered client is bound to the event hub '{client.EventHubName}', but '{options.EventHubName}' is configured."
+            );
+        }
 
         var (isTimelyResponse, hub) = await client
             .GetEventHubPropertiesAsync(cancellationToken: cancellationToken)

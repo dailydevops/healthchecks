@@ -9,6 +9,8 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.Apache.Solr;
+using NetEvolve.HealthChecks.Tests.Unit.Internals;
+using SolrNet.Exceptions;
 using TUnit.Mocks;
 
 [TestGroup($"{nameof(Apache)}.{nameof(Solr)}")]
@@ -119,5 +121,31 @@ public sealed class SolrHealthCheckTests
 
         // Assert
         _ = await Assert.That(ReferenceEquals(completed, probe)).IsTrue();
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenConnectionIsRefused_ShouldReturnUnhealthy(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var endpoint = new RefusedEndpoint();
+
+        // Act
+        var entry = await HealthCheckRunner.RunAsync(healthChecks => healthChecks.AddSolr(TestName, options =>
+                {
+                    options.CreationMode = ClientCreationMode.Create;
+                    options.BaseUrl = $"{endpoint.Address}/solr/core";
+                    options.Timeout = 10_000;
+                }), cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(entry.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(entry.Exception).IsTypeOf<SolrConnectionException>();
+        }
     }
 }

@@ -6,7 +6,7 @@
 public sealed record EventHubsOptions
 {
     /// <summary>
-    /// Gets or sets the client creation mode. Default is <see cref="ClientCreationMode.ServiceProvider"/>.
+    /// Gets or sets the client creation mode. This value is required.
     /// </summary>
     public ClientCreationMode? Mode { get; set; }
 
@@ -23,6 +23,9 @@ public sealed record EventHubsOptions
     /// <summary>
     /// Gets or sets the name of the Event Hub to check.
     /// </summary>
+    /// <remarks>
+    /// When <see cref="Mode"/> is <see cref="ClientCreationMode.ServiceProvider"/>, the name must match the Event Hub of the registered <c>EventHubProducerClient</c>, ignoring case.
+    /// </remarks>
     public string? EventHubName { get; set; }
 
     /// <summary>

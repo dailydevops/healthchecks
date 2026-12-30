@@ -28,7 +28,7 @@ public sealed record SearchAvailableOptions
     public string? ApiKey { get; set; }
 
     /// <summary>
-    /// Gets or sets the mode to create the client.
+    /// Gets or sets the mode to create the client. This value is required.
     /// </summary>
     public ClientCreationMode? Mode { get; set; }
 
@@ -45,5 +45,8 @@ public sealed record SearchAvailableOptions
     /// <summary>
     /// Gets or sets the index name.
     /// </summary>
+    /// <remarks>
+    /// Not used when <see cref="Mode"/> is <see cref="ClientCreationMode.ServiceProvider"/>, because the registered <c>SearchClient</c> is already bound to an index.
+    /// </remarks>
     public string? IndexName { get; set; }
 }

@@ -23,7 +23,7 @@ public sealed record QueueClientAvailableOptions : IQueueOptions
     public string? ConnectionString { get; set; }
 
     /// <summary>
-    /// Gets or sets the mode to create the client.
+    /// Gets or sets the mode to create the client. This value is required.
     /// </summary>
     public QueueClientCreationMode? Mode { get; set; }
 
