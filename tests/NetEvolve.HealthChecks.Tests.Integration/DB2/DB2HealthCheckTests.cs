@@ -8,12 +8,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.DB2;
-using TUnit.Core.Enums;
 
 [ClassDataSource<DB2Database>(Shared = SharedType.PerClass)]
 [TestGroup(nameof(DB2))]
 [TestGroup("Z02TestGroup")]
-[RunOn(OS.Windows)]
 public class DB2HealthCheckTests : HealthCheckTestBase
 {
     private readonly DB2Database _database;
@@ -26,8 +24,10 @@ public class DB2HealthCheckTests : HealthCheckTestBase
             healthChecks =>
             {
                 _ = healthChecks.AddDB2("TestContainerHealthy", options =>
-                    options.ConnectionString = _database.ConnectionString
-                );
+                {
+                    options.ConnectionString = _database.ConnectionString;
+                    options.Timeout = 10000; // The first connection is slow
+                });
             },
             HealthStatus.Healthy,
             cancellationToken: cancellationToken
@@ -74,6 +74,7 @@ public class DB2HealthCheckTests : HealthCheckTestBase
                 var values = new Dictionary<string, string?>(StringComparer.Ordinal)
                 {
                     { "HealthChecks:DB2:TestContainerHealthy:ConnectionString", _database.ConnectionString },
+                    { "HealthChecks:DB2:TestContainerHealthy:Timeout", "10000" },
                 };
                 _ = config.AddInMemoryCollection(values);
             },
