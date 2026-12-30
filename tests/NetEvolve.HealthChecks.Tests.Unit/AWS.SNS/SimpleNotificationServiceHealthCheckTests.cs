@@ -71,6 +71,68 @@ public sealed class SimpleNotificationServiceHealthCheckTests
         }
     }
 
+    [Test]
+    public async Task FindTopicArnAsync_WhenFirstPageIsEmpty_ShouldReturnTopicOfNextPage(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var client = new StaticClient(HttpStatusCode.OK);
+        var options = new SimpleNotificationServiceOptions { TopicName = "topic", Timeout = Timeout.Infinite };
+
+        // Act
+        var (_, topicArn) = await SimpleNotificationServiceHealthCheck.FindTopicArnAsync(
+            client,
+            options,
+            cancellationToken
+        );
+
+        // Assert
+        _ = await Assert.That(topicArn).IsEqualTo("arn:topic");
+    }
+
+    [Test]
+    public async Task FindTopicArnAsync_WhenStatusCodeIsNotOk_ShouldThrow(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var client = new StaticClient(HttpStatusCode.ServiceUnavailable);
+        var options = new SimpleNotificationServiceOptions { TopicName = "topic", Timeout = Timeout.Infinite };
+
+        // Act
+        async Task Act() =>
+            _ = await SimpleNotificationServiceHealthCheck.FindTopicArnAsync(client, options, cancellationToken);
+
+        // Assert
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(Act);
+    }
+
+    [Test]
+    public async Task FindSubscriptionAsync_WhenTopicHasNoSubscriptions_ShouldReturnFalse(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var client = new StaticClient(HttpStatusCode.OK);
+        var options = new SimpleNotificationServiceOptions { Subscription = "first", Timeout = Timeout.Infinite };
+
+        // Act
+        var (_, found) = await SimpleNotificationServiceHealthCheck.FindSubscriptionAsync(
+            client,
+            "topic",
+            options,
+            cancellationToken
+        );
+
+        // Assert
+        _ = await Assert.That(found).IsFalse();
+    }
+
     // Returns two pages, only the first one is delayed.
     private sealed class PagedClient(TimeSpan firstPageDelay)
         : AmazonSimpleNotificationServiceClient(new AnonymousAWSCredentials(), RegionEndpoint.EUWest1)
@@ -96,6 +158,39 @@ public sealed class SimpleNotificationServiceHealthCheckTests
                 NextToken = isFirstPage ? "next" : null,
                 Subscriptions = [new Subscription { SubscriptionArn = isFirstPage ? "arn:first" : "arn:second" }],
             };
+        }
+    }
+
+    // The first page of topics and the subscriptions are empty, the SDK returns null for empty lists.
+    private sealed class StaticClient(HttpStatusCode statusCode)
+        : AmazonSimpleNotificationServiceClient(new AnonymousAWSCredentials(), RegionEndpoint.EUWest1)
+    {
+        public override Task<ListTopicsResponse> ListTopicsAsync(
+            ListTopicsRequest request,
+            CancellationToken cancellationToken = default
+        )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult(
+                request.NextToken is null
+                    ? new ListTopicsResponse { HttpStatusCode = statusCode, NextToken = "next" }
+                    : new ListTopicsResponse
+                    {
+                        HttpStatusCode = statusCode,
+                        Topics = [new Topic { TopicArn = "arn:topic" }],
+                    }
+            );
+        }
+
+        public override Task<ListSubscriptionsByTopicResponse> ListSubscriptionsByTopicAsync(
+            ListSubscriptionsByTopicRequest request,
+            CancellationToken cancellationToken = default
+        )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult(new ListSubscriptionsByTopicResponse { HttpStatusCode = statusCode });
         }
     }
 }
