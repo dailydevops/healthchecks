@@ -61,11 +61,13 @@ public class CouchDbHealthCheckTests : HealthCheckTestBase
                 _ = healthChecks.AddCouchDb("TestContainerUnhealthy", options =>
                 {
                     options.ConnectionString = "http://invalid:5984";
-                    options.Timeout = 100;
+                    options.DatabaseName = "db";
+                    options.Timeout = 10000;
                 });
 #pragma warning restore S5332 // Using clear-text protocols is insecure
             },
             HealthStatus.Unhealthy,
+            clearJToken: RemoveMessages,
             cancellationToken: cancellationToken
         );
 
@@ -142,4 +144,13 @@ public class CouchDbHealthCheckTests : HealthCheckTestBase
             },
             cancellationToken: cancellationToken
         );
+
+    // The messages of name resolution errors differ between operating systems.
+    private static Argon.JToken? RemoveMessages(Argon.JToken? token)
+    {
+        var exception = token?["results"]?[0]?["exception"];
+        exception?["message"]?.Parent?.Remove();
+        exception?["innerExceptions"]?.Parent?.Remove();
+        return token;
+    }
 }

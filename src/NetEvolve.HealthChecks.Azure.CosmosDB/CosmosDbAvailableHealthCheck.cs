@@ -2,6 +2,7 @@ namespace NetEvolve.HealthChecks.Azure.CosmosDB;
 
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Azure.Core;
@@ -37,7 +38,7 @@ internal sealed partial class CosmosDbAvailableHealthCheck : IDisposable
 
         if (!result)
         {
-            return HealthCheckUnhealthy(failureStatus, name, "CosmosDB is not available.");
+            return HealthCheckUnhealthy(failureStatus, name, $"Database `{options.DatabaseId}` does not exist.");
         }
 
         return HealthCheckState(isValid, name);
@@ -57,12 +58,12 @@ internal sealed partial class CosmosDbAvailableHealthCheck : IDisposable
         {
             try
             {
-                var database = client.GetDatabase(options.DatabaseId);
-                var response = await database.ReadAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
-
-                return response.StatusCode == System.Net.HttpStatusCode.OK;
+                _ = await client
+                    .GetDatabase(options.DatabaseId)
+                    .ReadAsync(cancellationToken: cancellationToken)
+                    .ConfigureAwait(false);
             }
-            catch
+            catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
             {
                 return false;
             }

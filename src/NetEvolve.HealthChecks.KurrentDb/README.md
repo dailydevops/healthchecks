@@ -18,6 +18,8 @@ The health check is a liveness check. It checks if the KurrentDb is available an
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
+The health check reads from the ordinary stream `netevolve-healthchecks`, which does not have to exist. The user of the client needs no administrator rights, only the right to read ordinary streams.
+
 ### Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
 ```csharp

@@ -16,7 +16,7 @@ dotnet add package NetEvolve.HealthChecks.Redis
 
 ## Health Check - Redis Liveness
 The health check is a liveness check. It will check that the Redis is reachable and that the client can connect to it.
-If the cluster needs longer than the configured timeout to respond, the health check will return `Degraded`.
+If the cluster needs longer than the configured timeout to respond, the health check will return `Degraded`. The time to establish the connection is included.
 If the cluster is not reachable, the health check will return `Unhealthy`.
 
 ### Usage

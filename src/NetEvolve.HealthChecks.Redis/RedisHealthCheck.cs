@@ -30,16 +30,27 @@ internal sealed partial class RedisHealthCheck : IDisposable
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var connection = await GetConnectionAsync(name, options, _serviceProvider, cancellationToken)
-            .ConfigureAwait(false);
-
-        var (isTimelyResponse, _) = await connection
-            .GetDatabase()
-            .PingAsync()
+        var (isTimelyResponse, _) = await ConnectAndPingAsync(name, options, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    private async Task<TimeSpan> ConnectAndPingAsync(
+        string name,
+        RedisOptions options,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // The token only ends the wait, the shared connect continues for the next probe.
+        var connection = await GetConnectionAsync(name, options, _serviceProvider, cancellationToken)
+            .WaitAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return await connection.GetDatabase().PingAsync().ConfigureAwait(false);
     }
 
     private Task<IConnectionMultiplexer> GetConnectionAsync(

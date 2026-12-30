@@ -19,6 +19,8 @@ The health check is a liveness check. It checks if the LiteDB database is availa
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
+The database is always opened read-only. The health check neither creates nor upgrades a database file, and it works while the application keeps the database open. Use the same `Connection` type (`direct` or `shared`) as the application.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.LiteDB` and add the health check to the service collection.
 ```csharp

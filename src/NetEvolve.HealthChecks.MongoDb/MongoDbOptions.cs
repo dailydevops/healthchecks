@@ -8,11 +8,11 @@ using MongoDB.Driver;
 public sealed record MongoDbOptions
 {
     /// <summary>
-    /// Gets or sets the key used to resolve the <c>IConnection</c> from the service provider.
+    /// Gets or sets the key used to resolve the <c>MongoClient</c> or <c>IMongoClient</c> from the service provider.
     /// </summary>
     /// <remarks>
-    /// When specified, the health check will resolve the <c>IConnection</c> using <c>IServiceProvider.GetRequiredKeyedService</c>.
-    /// When null or empty, the health check will resolve the <c>IConnection</c> using <c>IServiceProvider.GetRequiredService</c>.
+    /// When specified, the health check will resolve the <c>MongoClient</c> or <c>IMongoClient</c> using <c>IServiceProvider.GetRequiredKeyedService</c>.
+    /// When null or empty, the health check will resolve the <c>MongoClient</c> or <c>IMongoClient</c> using <c>IServiceProvider.GetRequiredService</c>.
     /// </remarks>
     public string? KeyedService { get; set; }
 
