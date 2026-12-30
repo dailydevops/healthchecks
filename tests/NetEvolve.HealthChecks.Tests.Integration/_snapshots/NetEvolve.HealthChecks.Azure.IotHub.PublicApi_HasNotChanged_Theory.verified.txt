@@ -1,0 +1,22 @@
+﻿namespace NetEvolve.HealthChecks.Azure.IotHub
+{
+    public enum ClientCreationMode
+    {
+        ServiceProvider = 0,
+        DefaultAzureCredentials = 1,
+        ConnectionString = 2,
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddAzureIotHub([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Azure.IotHub.IotHubAvailableOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class IotHubAvailableOptions : System.IEquatable<NetEvolve.HealthChecks.Azure.IotHub.IotHubAvailableOptions>
+    {
+        public IotHubAvailableOptions() { }
+        public string? ConnectionString { get; set; }
+        public string? HostName { get; set; }
+        public string? KeyedService { get; set; }
+        public NetEvolve.HealthChecks.Azure.IotHub.ClientCreationMode? Mode { get; set; }
+        public int Timeout { get; set; }
+    }
+}

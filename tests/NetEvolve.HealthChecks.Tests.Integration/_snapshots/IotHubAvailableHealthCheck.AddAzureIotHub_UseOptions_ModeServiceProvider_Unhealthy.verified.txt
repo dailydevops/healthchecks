@@ -1,0 +1,19 @@
+﻿{
+  results: [
+    {
+      description: IotHubServiceProviderUnhealthy: Unexpected error.,
+      exception: {
+        message: No service of type `ServiceClient` registered.,
+        type: Microsoft.Extensions.Options.OptionsValidationException
+      },
+      name: IotHubServiceProviderUnhealthy,
+      status: Unhealthy,
+      tags: [
+        azure,
+        iothub,
+        iot
+      ]
+    }
+  ],
+  status: Unhealthy
+}
