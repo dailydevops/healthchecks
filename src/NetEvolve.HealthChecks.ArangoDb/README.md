@@ -69,7 +69,7 @@ builder.AddArangoDb("<name>", options =>
     options.TransportAddress = "<transport_address>"; // Required when Mode set to 'ArangoDbClientCreationMode.Internal'
     options.Username = "<username>"; // Used when Mode set to 'ArangoDbClientCreationMode.Internal' and required when Password is set
     options.Password = "<password>"; // Used when Mode set to 'ArangoDbClientCreationMode.Internal' and required when Username is set
-    options.Timeout = <timeout>; // Optional, defaults to 100 milliseconds
+    options.Timeout = 100; // Optional, defaults to 100 milliseconds
 });
 ```
 

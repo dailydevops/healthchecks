@@ -25,6 +25,8 @@ using NetEvolve.HealthChecks.Dapr;
 ```
 Therefore, you can use two different approaches.
 
+The health check uses the `DaprClient` that is registered in the service collection. Set `KeyedService` if it is registered with a service key.
+
 ### Parameters
 - `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration-based approach.
 - `tags`: The tags for the health check. The tag `dapr` is always used as default and combined with the user input. You can provide additional tags to group or filter the health checks.
@@ -43,6 +45,7 @@ The configuration looks like this:
   ..., // other configuration
   "HealthChecks": {
     "DaprSidecar": {
+      "KeyedService": "<key>", // optional, must be given if you want to access a keyed service
       "Timeout": "<timeout>" // optional, default is 100 milliseconds
     }
   }
@@ -56,7 +59,8 @@ var builder = services.AddHealthChecks();
 
 builder.AddDapr(options =>
 {
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

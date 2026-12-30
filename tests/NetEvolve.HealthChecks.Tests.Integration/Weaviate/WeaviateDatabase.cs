@@ -11,7 +11,7 @@ using TUnit.Core.Interfaces;
 public sealed class WeaviateDatabase : IAsyncInitializer, IAsyncDisposable
 {
     private readonly WeaviateContainer _container = new WeaviateBuilder(
-        /*dockerimage*/"semitechnologies/weaviate:1.26.14"
+        /*dockerimage*/"semitechnologies/weaviate:1.38.26"
     )
         .WithLogger(NullLogger.Instance)
         .Build();

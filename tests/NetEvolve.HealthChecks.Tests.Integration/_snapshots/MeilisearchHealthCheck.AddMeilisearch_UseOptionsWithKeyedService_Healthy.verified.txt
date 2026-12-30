@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerKeyedHealthy: Healthy,
+      name: TestContainerKeyedHealthy,
+      status: Healthy,
+      tags: [
+        meilisearch,
+        search
+      ]
+    }
+  ],
+  status: Healthy
+}

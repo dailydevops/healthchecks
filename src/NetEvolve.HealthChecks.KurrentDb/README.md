@@ -27,6 +27,8 @@ using NetEvolve.HealthChecks.KurrentDb;
 ```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
+The health check uses the `KurrentDBClient` that is registered in the service collection. Set `KeyedService` if it is registered with a service key.
+
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
 - `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration based approach.
@@ -47,6 +49,7 @@ The configuration looks like this:
   "HealthChecks": {
     "KurrentDb": {
       "<name>": {
+        "KeyedService": "<key>", // optional, must be given if you want to access a keyed service
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -61,6 +64,7 @@ var builder = services.AddHealthChecks();
 
 builder.AddKurrentDb("<name>", options =>
 {
+    options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```

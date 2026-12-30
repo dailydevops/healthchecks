@@ -3,10 +3,13 @@ namespace NetEvolve.HealthChecks.Tests.Unit.Temporal;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.Temporal;
+using NetEvolve.HealthChecks.Tests.Unit.Internals;
+using Temporalio.Client;
 using TUnit.Mocks;
 
 [TestGroup(nameof(Temporal))]
@@ -81,6 +84,34 @@ public sealed class TemporalHealthCheckTests
         {
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: Missing configuration.");
+        }
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenConnectionIsRefused_ShouldReturnUnhealthy(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var endpoint = new RefusedEndpoint();
+        var client = TemporalClient.CreateLazy(new TemporalClientConnectOptions($"127.0.0.1:{endpoint.Port}"));
+
+        // Act
+        var entry = await HealthCheckRunner.RunAsync(
+            healthChecks =>
+                healthChecks
+                    .AddTemporal(TestName, options => options.Timeout = 10_000)
+                    .Services.AddSingleton<ITemporalClient>(client),
+            cancellationToken
+        );
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(entry.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(entry.Exception?.Message).Contains("Connection failed", StringComparison.Ordinal);
         }
     }
 }

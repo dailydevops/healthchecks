@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: ServiceBusTopicConnectionStringDegraded: Degraded,
+      name: ServiceBusTopicConnectionStringDegraded,
+      status: Degraded,
+      tags: [
+        azure,
+        servicebus,
+        messaging
+      ]
+    }
+  ],
+  status: Degraded
+}

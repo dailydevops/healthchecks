@@ -61,7 +61,7 @@ builder.AddRabbitMQ("<name>", options =>
 {
         options.KeyedService = "<name>"; // optional, must be given if you want to access a keyed service
         ...
-        options.Timeout = "<timeout>";
+        options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

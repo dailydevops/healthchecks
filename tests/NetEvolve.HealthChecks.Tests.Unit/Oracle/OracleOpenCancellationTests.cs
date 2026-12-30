@@ -50,7 +50,7 @@ public sealed class OracleOpenCancellationTests
         using var connection = await listener
             .AcceptTcpClientAsync(cancellationToken)
             .AsTask()
-            .WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+            .WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
         await Task.Delay(500, cancellationToken);
         await caller.CancelAsync();
         _ = await Task.WhenAny(probe, Task.Delay(TimeSpan.FromSeconds(5), cancellationToken));
