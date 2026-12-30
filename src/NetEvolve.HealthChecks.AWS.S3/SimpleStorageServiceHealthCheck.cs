@@ -1,5 +1,7 @@
 ﻿namespace NetEvolve.HealthChecks.AWS.S3;
 
+using System;
+using System.Collections.Concurrent;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,9 +12,11 @@ using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
 [ConfigurableHealthCheck(typeof(SimpleStorageServiceOptions))]
-internal sealed partial class SimpleStorageServiceHealthCheck
+internal sealed partial class SimpleStorageServiceHealthCheck : IDisposable
 {
-    private static async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
+    private readonly ConcurrentDictionary<string, AmazonS3Client> _clients = new(StringComparer.OrdinalIgnoreCase);
+
+    private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
         HealthStatus failureStatus,
         SimpleStorageServiceOptions options,
@@ -21,7 +25,7 @@ internal sealed partial class SimpleStorageServiceHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var client = CreateClient(options);
+        var client = GetClient(name, options);
 
         var (isTimelyResponse, response) = await client
             .ListObjectsV2Async(
@@ -41,6 +45,25 @@ internal sealed partial class SimpleStorageServiceHealthCheck
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    private AmazonS3Client GetClient(string name, SimpleStorageServiceOptions options)
+    {
+        // GetOrAdd alone can run the factory concurrently and would leak the surplus client.
+        lock (_clients)
+        {
+            return _clients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
+    }
+
+    public void Dispose()
+    {
+        foreach (var client in _clients.Values)
+        {
+            client.Dispose();
+        }
+
+        _clients.Clear();
     }
 
     private static AmazonS3Client CreateClient(SimpleStorageServiceOptions options)

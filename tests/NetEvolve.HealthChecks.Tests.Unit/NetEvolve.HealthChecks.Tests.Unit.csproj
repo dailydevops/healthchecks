@@ -14,7 +14,7 @@
     <PackageReference Include="KurrentDB.Client" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="Minio" />
-    <PackageReference Include="NATS.Client" />
+    <PackageReference Include="NATS.Net" />
     <PackageReference Include="NetEvolve.Extensions.TUnit" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="TUnit.Mocks" />

@@ -20,7 +20,7 @@ public sealed class ElasticComputeCloudHealthCheckTests
         // Arrange
         var optionsMonitor = IOptionsMonitor<ElasticComputeCloudOptions>.Mock();
         var serviceProvider = IServiceProvider.Mock();
-        var check = new ElasticComputeCloudHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new ElasticComputeCloudHealthCheck(serviceProvider, optionsMonitor);
 
         // Act
         async Task Act() => _ = await check.CheckHealthAsync(null!, default);
@@ -39,7 +39,7 @@ public sealed class ElasticComputeCloudHealthCheckTests
         // Arrange
         var optionsMonitor = IOptionsMonitor<ElasticComputeCloudOptions>.Mock();
         var serviceProvider = IServiceProvider.Mock();
-        var check = new ElasticComputeCloudHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new ElasticComputeCloudHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, check, null, null),
@@ -67,7 +67,7 @@ public sealed class ElasticComputeCloudHealthCheckTests
         // Arrange
         var optionsMonitor = IOptionsMonitor<ElasticComputeCloudOptions>.Mock();
         var serviceProvider = IServiceProvider.Mock();
-        var check = new ElasticComputeCloudHealthCheck(serviceProvider, optionsMonitor);
+        using var check = new ElasticComputeCloudHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, check, null, null),

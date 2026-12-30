@@ -164,7 +164,7 @@ public abstract class HealthCheckTestBase
 
     private static void WriteData(Utf8JsonWriter writer, IReadOnlyDictionary<string, object> data)
     {
-        if (!data.Any())
+        if (data.Count == 0)
         {
             return;
         }

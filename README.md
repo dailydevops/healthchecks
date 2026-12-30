@@ -137,7 +137,7 @@ The following table lists all currently available NuGet packages. For more detai
 | [NetEvolve.HealthChecks.MySql](https://www.nuget.org/packages/NetEvolve.HealthChecks.MySql/) <br/><small>Contains HealthChecks for MySql, based on the nuget package `MySql.Data`.</small> | [![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.MySql?logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/NetEvolve.HealthChecks.MySql/#readme-body-tab) |
 | [NetEvolve.HealthChecks.MySql.Connector](https://www.nuget.org/packages/NetEvolve.HealthChecks.MySql.Connector/) <br/><small>Contains HealthChecks for MySql, based on the nuget package `MySqlConnector`.</small> | [![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.MySql.Connector?logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/NetEvolve.HealthChecks.MySql.Connector/#readme-body-tab) |
 | [NetEvolve.HealthChecks.MySql.Devart](https://www.nuget.org/packages/NetEvolve.HealthChecks.MySql.Devart/) <br/><small>Contains HealthChecks for MySql, based on the nuget package `Devart.Data.MySql`.</small> | [![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.MySql.Devart?logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/NetEvolve.HealthChecks.MySql.Devart/#readme-body-tab) |
-| [NetEvolve.HealthChecks.NATS](https://www.nuget.org/packages/NetEvolve.HealthChecks.NATS/) <br/><small>Contains HealthChecks for NATS, based on the nuget package `NATS.Client`.</small> | [![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.NATS?logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/NetEvolve.HealthChecks.NATS/#readme-body-tab) |
+| [NetEvolve.HealthChecks.NATS](https://www.nuget.org/packages/NetEvolve.HealthChecks.NATS/) <br/><small>Contains HealthChecks for NATS, based on the nuget package `NATS.Net`.</small> | [![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.NATS?logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/NetEvolve.HealthChecks.NATS/#readme-body-tab) |
 | [NetEvolve.HealthChecks.Neo4j](https://www.nuget.org/packages/NetEvolve.HealthChecks.Neo4j/) <br/><small>Contains HealthChecks for Neo4j, based on the nuget package `Neo4j.Driver`.</small> | [![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.Neo4j?logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/NetEvolve.HealthChecks.Neo4j/#readme-body-tab) |
 | [NetEvolve.HealthChecks.Npgsql](https://www.nuget.org/packages/NetEvolve.HealthChecks.Npgsql/) <br/><small>Contains HealthChecks for PostgreSQL, based on the nuget package `Npgsql`.</small> | [![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.Npgsql?logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/NetEvolve.HealthChecks.Npgsql/#readme-body-tab) |
 | [NetEvolve.HealthChecks.Npgsql.Devart](https://www.nuget.org/packages/NetEvolve.HealthChecks.Npgsql.Devart/) <br/><small>Contains HealthChecks for PostgreSQL, based on the nuget package `Devart.Data.PostgreSql`.</small> | [![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.Npgsql.Devart?logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/NetEvolve.HealthChecks.Npgsql.Devart/#readme-body-tab) |
@@ -242,6 +242,11 @@ See [The future of .NET Standard](https://devblogs.microsoft.com/dotnet/the-futu
 ## Related projects
 
 - [NetEvolve.HealthPublishers](https://github.com/dailydevops/healthpublishers) - the sister repository, providing `IHealthCheckPublisher` implementations that publish the health reports produced by the checks in this repository.
+
+## Further reading
+
+- [Configuration-First Health Checks for Modern .NET](https://daily-devops.net/posts/netevolve-healthchecks/): why the packages are driven by configuration
+- [NetEvolve.HealthChecks 5.0: 27+ Targeted Probes, Zero Boilerplate](https://daily-devops.net/posts/healthchecks-5-0/): what changed in version 5.0
 
 ## License
 

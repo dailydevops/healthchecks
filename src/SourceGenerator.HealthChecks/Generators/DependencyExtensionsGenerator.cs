@@ -32,7 +32,6 @@ internal sealed class DependencyExtensionsGenerator : IIncrementalGenerator
             .AppendLine(';')
             .AppendLine()
             .AppendLine("using System;")
-            .AppendLine("using System.Collections.Generic;")
             .AppendLine("using System.Diagnostics.CodeAnalysis;")
             .AppendLine("using System.Linq;")
             .AppendLine("using Microsoft.Extensions.DependencyInjection;")
@@ -63,15 +62,34 @@ internal sealed class DependencyExtensionsGenerator : IIncrementalGenerator
             {
                 _ = builder
                     .AppendLine("ArgumentNullException.ThrowIfNull(builder);")
-                    .AppendLine("var serviceProvider = builder.Services.BuildServiceProvider();")
-                    .AppendLine("using var scope = serviceProvider.CreateScope();")
-                    .AppendLine(
-                        "var options = scope.ServiceProvider.GetRequiredService<IOptions<HealthCheckServiceOptions>>();"
-                    );
+                    .AppendLine("var options = new HealthCheckServiceOptions();");
 
                 using (
                     builder.ScopeLine(
-                        "if (options?.Value?.Registrations is ICollection<HealthCheckRegistration> registrations && registrations.Any(IsNameAlreadyUsedForServiceType))"
+                        "foreach (var configureOptions in builder.Services.Where(x => !x.IsKeyedService && x.ServiceType == typeof(IConfigureOptions<HealthCheckServiceOptions>)).Select(x => x.ImplementationInstance).OfType<IConfigureOptions<HealthCheckServiceOptions>>())"
+                    )
+                )
+                {
+                    _ = builder.AppendLine("configureOptions.Configure(options);");
+                }
+
+                _ = builder.AppendLine(
+                    "var registrations = options.Registrations.Where(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).ToArray();"
+                );
+
+                using (builder.ScopeLine("if (registrations.Length == 0)"))
+                {
+                    _ = builder.AppendLine("return;");
+                }
+
+                // Building a service provider is expensive, it is only required to compare the types.
+                _ = builder
+                    .AppendLine("using var serviceProvider = builder.Services.BuildServiceProvider();")
+                    .AppendLine("using var scope = serviceProvider.CreateScope();");
+
+                using (
+                    builder.ScopeLine(
+                        "if (registrations.Any(x => x.Factory(scope.ServiceProvider).GetType() == typeof(T)))"
                     )
                 )
                 {
@@ -79,14 +97,6 @@ internal sealed class DependencyExtensionsGenerator : IIncrementalGenerator
                         "throw new ArgumentException($\"Name `{name}` already in use.\", nameof(name), null);"
                     );
                 }
-
-                _ = builder
-                    .AppendLine("[ExcludeFromCodeCoverage]")
-                    .AppendLine("bool IsNameAlreadyUsedForServiceType(HealthCheckRegistration registration) =>")
-                    .Indent()
-                    .AppendLine("registration.Name.Equals(name, StringComparison.OrdinalIgnoreCase)")
-                    .Indent()
-                    .AppendLine("&& registration.Factory(scope.ServiceProvider).GetType() == typeof(T);");
             }
         }
 
