@@ -1,11 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>$(_ProjectTargetFrameworks)</TargetFrameworks>
-    <Description>Contains HealthChecks for QuestDB, based on the nuget package `net-questdb-client`.</Description>
+    <Description>Contains HealthChecks for QuestDB, based on `HttpClient`.</Description>
     <PackageTags>$(PackageTags);questdb</PackageTags>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="net-questdb-client" />
     <PackageReference Include="NetEvolve.Extensions.Tasks" />
   </ItemGroup>
   <ItemGroup>

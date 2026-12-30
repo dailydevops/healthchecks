@@ -19,11 +19,9 @@
     <File Path="GitVersion.yml" />
     <File Path="global.json" />
     <File Path="LICENSE" />
-    <File Path="new-project.ps1" />
     <File Path="nuget.config" />
     <File Path="README.md" />
     <File Path="renovate.json" />
-    <File Path="update-solution.ps1" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/NetEvolve.HealthChecks.Apache.ActiveMq/NetEvolve.HealthChecks.Apache.ActiveMq.csproj" />
