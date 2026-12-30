@@ -99,6 +99,7 @@ internal static class HealthCheckArchitecture
             typeof(Qdrant.QdrantHealthCheck).Assembly,
             typeof(QuestDB.QuestDBHealthCheck).Assembly,
             typeof(Seq.SeqHealthCheck).Assembly,
+            typeof(Smtp.SmtpHealthCheck).Assembly,
             typeof(SQLite.SQLiteHealthCheck).Assembly,
             typeof(SQLite.Devart.SQLiteDevartHealthCheck).Assembly,
             typeof(SQLite.Legacy.SQLiteLegacyHealthCheck).Assembly,
