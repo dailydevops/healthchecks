@@ -3,6 +3,11 @@ namespace NetEvolve.HealthChecks.Tests.Unit.GCP.PubSub;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Google.Api.Gax;
+using Google.Api.Gax.Grpc;
+using Google.Api.Gax.ResourceNames;
+using Google.Cloud.PubSub.V1;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NetEvolve.Extensions.TUnit;
@@ -81,6 +86,66 @@ public sealed class PubSubHealthCheckTests
         {
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: Missing configuration.");
+        }
+    }
+
+    [Test]
+    [Arguments(0, HealthStatus.Unhealthy)]
+    [Arguments(1, HealthStatus.Healthy)]
+    public async Task CheckHealthAsync_WhenResponseContainsItems_ShouldReturnExpectedStatus(
+        int count,
+        HealthStatus expected,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var services = new ServiceCollection();
+        _ = services.AddSingleton<PublisherServiceApiClient>(new StaticPublisherServiceApiClient(count));
+        _ = services.Configure<PubSubOptions>(TestName, options =>
+        {
+            options.Timeout = Timeout.Infinite;
+            options.ProjectName = "test";
+        });
+        await using var serviceProvider = services.BuildServiceProvider();
+        var check = new PubSubHealthCheck(
+            serviceProvider,
+            serviceProvider.GetRequiredService<IOptionsMonitor<PubSubOptions>>()
+        );
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, null, null),
+        };
+
+        // Act
+        var result = await check.CheckHealthAsync(context, cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Status).IsEqualTo(expected);
+            _ = await Assert.That(result.Exception).IsNull();
+        }
+    }
+
+    private sealed class StaticPublisherServiceApiClient(int count) : PublisherServiceApiClient
+    {
+        public override PagedAsyncEnumerable<ListTopicsResponse, Topic> ListTopicsAsync(
+            ProjectName project,
+            string pageToken = null!,
+            int? pageSize = null,
+            CallSettings callSettings = null!
+        ) => new StaticPages(count);
+    }
+
+    private sealed class StaticPages(int count) : PagedAsyncEnumerable<ListTopicsResponse, Topic>
+    {
+        public override Task<Page<Topic>> ReadPageAsync(int pageSize, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult(new Page<Topic>(new Topic[count], string.Empty));
         }
     }
 }
