@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.MySql;
@@ -134,4 +135,48 @@ public class MySqlHealthCheckTests : HealthCheckTestBase
             },
             cancellationToken: cancellationToken
         );
+
+    [Test]
+    public async Task AddMySql_WhenServerFreezes_ShouldReturnUnhealthy(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange, the database of the class is shared and must not be paused
+        await using var database = new MySqlDatabase();
+        await database.InitializeAsync();
+        var services = new ServiceCollection();
+        _ = services.AddLogging().AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        _ = services
+            .AddHealthChecks()
+            .AddMySql("TestContainerFrozen", options =>
+            {
+                options.ConnectionString =
+                    $"{database.ConnectionString.TrimEnd(';')};Pooling=true;Connection Timeout=5";
+                options.Timeout = 5000;
+            });
+        await using var provider = services.BuildServiceProvider();
+        var service = provider.GetRequiredService<HealthCheckService>();
+        var before = await service.CheckHealthAsync(cancellationToken);
+
+        // Act, the pooled connection is still open, but the server does not answer anymore
+        await database.PauseAsync(cancellationToken);
+        HealthReport frozen;
+        try
+        {
+            frozen = await service
+                .CheckHealthAsync(cancellationToken)
+                .WaitAsync(TimeSpan.FromSeconds(20), cancellationToken);
+        }
+        finally
+        {
+            await database.UnpauseAsync(CancellationToken.None);
+        }
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(before.Status).IsEqualTo(HealthStatus.Healthy);
+            _ = await Assert.That(frozen.Status).IsEqualTo(HealthStatus.Unhealthy);
+        }
+    }
 }

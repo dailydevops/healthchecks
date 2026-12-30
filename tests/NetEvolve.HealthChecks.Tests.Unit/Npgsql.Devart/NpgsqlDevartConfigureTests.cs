@@ -1,6 +1,7 @@
 namespace NetEvolve.HealthChecks.Tests.Unit.Npgsql.Devart;
 
 using System;
+using System.Collections.Generic;
 using Microsoft.Extensions.Configuration;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.Npgsql.Devart;
@@ -166,5 +167,50 @@ public sealed class NpgsqlDevartConfigureTests
 
         // Assert
         _ = Assert.Throws<ArgumentException>("name", Act);
+    }
+
+    [Test]
+    public async Task Configure_WhenSectionOfNpgsqlPackageIsUsed_ShouldBindOptions(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["HealthChecks:PostgreSql:Test:ConnectionString"] = "Host=localhost;Database=test",
+            ["HealthChecks:PostgreSql:Test:Timeout"] = "2500",
+        };
+        var configure = new NpgsqlDevartConfigure(new ConfigurationBuilder().AddInMemoryCollection(values).Build());
+        var options = new NpgsqlDevartOptions();
+
+        // Act
+        configure.Configure("Test", options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(options.ConnectionString).IsEqualTo("Host=localhost;Database=test");
+            _ = await Assert.That(options.Timeout).IsEqualTo(2500);
+        }
+    }
+
+    [Test]
+    public async Task Configure_WhenOwnSectionIsUsed_ShouldBindOptions()
+    {
+        // Arrange
+        var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["HealthChecks:Npgsql:Test:ConnectionString"] = "Host=localhost;Database=test",
+        };
+        var configure = new NpgsqlDevartConfigure(new ConfigurationBuilder().AddInMemoryCollection(values).Build());
+        var options = new NpgsqlDevartOptions();
+
+        // Act
+        configure.Configure("Test", options);
+
+        // Assert
+        _ = await Assert.That(options.ConnectionString).IsEqualTo("Host=localhost;Database=test");
     }
 }

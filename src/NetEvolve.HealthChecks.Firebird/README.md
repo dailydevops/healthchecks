@@ -17,6 +17,7 @@ dotnet add package NetEvolve.HealthChecks.Firebird
 The health check is a liveness check. It checks if the Firebird Server is available and if the database is online.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
+If the server does not answer, the health check will return `Unhealthy` after the `Connection Timeout` of the connection string, or after the configured timeout if that is longer. A `Connection Timeout` of `0` disables this limit.
 
 ### Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.

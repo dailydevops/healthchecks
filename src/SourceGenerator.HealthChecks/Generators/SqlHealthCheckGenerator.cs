@@ -37,6 +37,8 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
 
     private static void GenerateSqlCode(CSharpCodeBuilder builder, Candidate candidate)
     {
+        var connectionType = $"global::{candidate.ConnectionTypeNamespace}.{candidate.ConnectionTypeName}";
+
         _ = builder
             .Append("private ")
             .AppendIf(candidate.AsyncImplementation, "async ")
@@ -59,41 +61,33 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
                 .AppendLine("var startTimestamp = Stopwatch.GetTimestamp();");
             if (candidate.AsyncImplementation)
             {
-                _ = builder.AppendLine(
-                    $"var connection = new global::{candidate.ConnectionTypeNamespace}.{candidate.ConnectionTypeName}(options.ConnectionString);"
-                );
-
-                using (builder.ScopeLine("await using (connection.ConfigureAwait(false))"))
-                {
-                    _ = builder
-                        .AppendLine("await connection.OpenAsync(cancellationToken).ConfigureAwait(false);")
-                        .AppendLine("var command = connection.CreateCommand();");
-
-                    using (builder.ScopeLine("await using (command.ConfigureAwait(false))"))
-                    {
-                        _ = builder
-                            .AppendLine(
-                                "#pragma warning disable CA2100 // Review SQL queries for security vulnerabilities"
-                            )
-                            .AppendLine("command.CommandText = options.Command;")
-                            .AppendLine(
-                                "#pragma warning restore CA2100 // Review SQL queries for security vulnerabilities"
-                            )
-                            .AppendLine(
-                                "_ = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);"
-                            )
-                            .AppendLine(IsTimelyResponse)
-                            .AppendLine()
-                            .HealthCheckState("isTimelyResponse");
-                    }
-                }
+                // Not every driver limits the wait or observes the token, so the check stops waiting on its own.
+                // A response slower than the configured timeout is still degraded, therefore the longer value applies.
+                _ = builder
+                    .AppendLine("var connectionString = options.ConnectionString!;")
+                    .AppendLine("PrepareConnectionString(ref connectionString);")
+                    .AppendLine($"var connection = new {connectionType}(connectionString);")
+                    .AppendLine("var limit = connection.ConnectionTimeout > 0")
+                    .Indent()
+                    .AppendLine(
+                        "? TimeSpan.FromMilliseconds(Math.Min(Math.Max(connection.ConnectionTimeout * 1000L, options.Timeout), int.MaxValue))"
+                    )
+                    .Indent()
+                    .AppendLine(": global::System.Threading.Timeout.InfiniteTimeSpan;")
+                    .AppendLine()
+                    .AppendLine(
+                        "var execution = Task.Run(() => ExecuteCommandAsync(connection, startTimestamp, name, failureStatus, options, cancellationToken), CancellationToken.None);"
+                    )
+                    // An abandoned execution usually fails later, nobody else observes that exception.
+                    .AppendLine(
+                        "_ = execution.ContinueWith(static task => _ = task.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);"
+                    )
+                    .AppendLine("return await execution.WaitAsync(limit, cancellationToken).ConfigureAwait(false);");
             }
             else
             {
                 _ = builder
-                    .AppendLine(
-                        $"using var connection = new global::{candidate.ConnectionTypeNamespace}.{candidate.ConnectionTypeName}(options.ConnectionString);"
-                    )
+                    .AppendLine($"using var connection = new {connectionType}(options.ConnectionString);")
                     .AppendLine("connection.Open();")
                     .AppendLine("using var command = connection.CreateCommand();")
                     .AppendLine("#pragma warning disable CA2100 // Review SQL queries for security vulnerabilities")
@@ -102,6 +96,44 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
                     .AppendLine("_ = command.ExecuteNonQuery();")
                     .AppendLine(IsTimelyResponse)
                     .HealthCheckStateValueTask("isTimelyResponse");
+            }
+        }
+
+        if (candidate.AsyncImplementation)
+        {
+            GenerateExecuteCommand(builder, connectionType, candidate.OptionsTypeName);
+        }
+    }
+
+    private static void GenerateExecuteCommand(CSharpCodeBuilder builder, string connectionType, string optionsType)
+    {
+        _ = builder
+            .AppendLine()
+            .AppendLine("static partial void PrepareConnectionString(ref string connectionString);")
+            .AppendLine()
+            // Owns the connection, so disposing a stuck connection does not block the check.
+            .Append("private static async Task<HealthCheckResult> ExecuteCommandAsync(")
+            .Append(connectionType)
+            .Append(" connection, long startTimestamp, string name, HealthStatus failureStatus, ")
+            .Append(optionsType)
+            .AppendLine(" options, CancellationToken cancellationToken)");
+        using (builder.Scope())
+        using (builder.ScopeLine("await using (connection.ConfigureAwait(false))"))
+        {
+            _ = builder
+                .AppendLine("await connection.OpenAsync(cancellationToken).ConfigureAwait(false);")
+                .AppendLine("var command = connection.CreateCommand();");
+
+            using (builder.ScopeLine("await using (command.ConfigureAwait(false))"))
+            {
+                _ = builder
+                    .AppendLine("#pragma warning disable CA2100 // Review SQL queries for security vulnerabilities")
+                    .AppendLine("command.CommandText = options.Command;")
+                    .AppendLine("#pragma warning restore CA2100 // Review SQL queries for security vulnerabilities")
+                    .AppendLine("_ = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);")
+                    .AppendLine(IsTimelyResponse)
+                    .AppendLine()
+                    .HealthCheckState("isTimelyResponse");
             }
         }
     }
