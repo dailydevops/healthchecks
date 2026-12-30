@@ -1,5 +1,8 @@
 ﻿namespace NetEvolve.HealthChecks.Tests.Unit.Minio;
 
+using System;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Minio;
@@ -138,6 +141,62 @@ public class MinioHealthCheckTests
         {
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Healthy);
             _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: Healthy");
+        }
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenServerAnswersUnexpectedStatus_ShouldReportStatus(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var handler = new ServiceUnavailableHandler();
+        using var httpClient = new HttpClient(handler);
+#pragma warning disable CA2000 // Every call returns the same instance
+        using var client = new MinioClient()
+            .WithEndpoint("127.0.0.1:9000")
+            .WithCredentials("test", "test")
+            .WithHttpClient(httpClient)
+            .Build();
+#pragma warning restore CA2000
+
+        var optionsMonitor = IOptionsMonitor<MinioOptions>.Mock();
+        _ = optionsMonitor.Get(TestName).Returns(new MinioOptions { BucketName = "test-bucket", Timeout = 10_000 });
+        await using var serviceProvider = new ServiceCollection()
+            .AddSingleton<IMinioClient>(client)
+            .BuildServiceProvider();
+        var healthCheck = new MinioHealthCheck(serviceProvider, optionsMonitor);
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, healthCheck, HealthStatus.Unhealthy, null),
+        };
+
+        // Act
+        var result = await healthCheck.CheckHealthAsync(context, cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(result.Exception).IsTypeOf<InvalidOperationException>();
+            _ = await Assert.That(result.Exception!.Message).Contains("unexpected HTTP status");
+        }
+    }
+
+    private sealed class ServiceUnavailableHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult(
+                new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { RequestMessage = request }
+            );
         }
     }
 }

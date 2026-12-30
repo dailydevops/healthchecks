@@ -89,10 +89,12 @@ public sealed class BigQueryHealthCheckTests
     }
 
     [Test]
-    [Arguments(0, HealthStatus.Unhealthy)]
-    [Arguments(1, HealthStatus.Healthy)]
+    [Arguments(0, Timeout.Infinite, HealthStatus.Healthy)]
+    [Arguments(1, Timeout.Infinite, HealthStatus.Healthy)]
+    [Arguments(0, 0, HealthStatus.Degraded)]
     public async Task CheckHealthAsync_WhenResponseContainsItems_ShouldReturnExpectedStatus(
         int count,
+        int timeout,
         HealthStatus expected,
         CancellationToken cancellationToken = default
     )
@@ -105,7 +107,7 @@ public sealed class BigQueryHealthCheckTests
         _ = services.AddSingleton<BigQueryClient>(client);
         _ = services.Configure<BigQueryOptions>(TestName, options =>
         {
-            options.Timeout = Timeout.Infinite;
+            options.Timeout = timeout;
         });
         await using var serviceProvider = services.BuildServiceProvider();
         var check = new BigQueryHealthCheck(

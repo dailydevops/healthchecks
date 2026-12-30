@@ -1,5 +1,6 @@
 namespace NetEvolve.HealthChecks.Minio;
 
+using System;
 using System.Threading.Tasks;
 using global::Minio;
 using global::Minio.DataModel.Args;
@@ -47,6 +48,17 @@ internal sealed partial class MinioHealthCheck
         cancellationToken.ThrowIfCancellationRequested();
 
         var bucketExistsArgs = new BucketExistsArgs().WithBucket(bucketName);
-        return await client.BucketExistsAsync(bucketExistsArgs, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await client.BucketExistsAsync(bucketExistsArgs, cancellationToken).ConfigureAwait(false);
+        }
+        catch (NullReferenceException ex)
+        {
+            // The client throws null for an error status without a body that it does not know, for example 503.
+            throw new InvalidOperationException(
+                "The server answered the bucket request with an unexpected HTTP status.",
+                ex
+            );
+        }
     }
 }

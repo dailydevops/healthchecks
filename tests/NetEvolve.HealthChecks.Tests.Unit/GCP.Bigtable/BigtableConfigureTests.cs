@@ -35,6 +35,8 @@ public sealed class BigtableConfigureTests
                 {
                     { "HealthChecks:GCP:Bigtable:Test:Timeout", "5000" },
                     { "HealthChecks:GCP:Bigtable:Test:KeyedService", "my-bigtable" },
+                    { "HealthChecks:GCP:Bigtable:Test:ProjectName", "test-project" },
+                    { "HealthChecks:GCP:Bigtable:Test:InstanceId", "test-instance" },
                 }
             )
             .Build();
@@ -50,6 +52,8 @@ public sealed class BigtableConfigureTests
         {
             _ = await Assert.That(options.Timeout).IsEqualTo(5000);
             _ = await Assert.That(options.KeyedService).IsEqualTo("my-bigtable");
+            _ = await Assert.That(options.ProjectName).IsEqualTo("test-project");
+            _ = await Assert.That(options.InstanceId).IsEqualTo("test-instance");
         }
     }
 
@@ -94,7 +98,12 @@ public sealed class BigtableConfigureTests
         // Arrange
         var config = new ConfigurationBuilder().Build();
         var configure = new BigtableOptionsConfigure(config);
-        var options = new BigtableOptions { Timeout = -2 };
+        var options = new BigtableOptions
+        {
+            ProjectName = "test-project",
+            InstanceId = "test-instance",
+            Timeout = -2,
+        };
 
         // Act
         var result = configure.Validate("Test", options);
@@ -113,13 +122,42 @@ public sealed class BigtableConfigureTests
         // Arrange
         var config = new ConfigurationBuilder().Build();
         var configure = new BigtableOptionsConfigure(config);
-        var options = new BigtableOptions { Timeout = 1000 };
+        var options = new BigtableOptions
+        {
+            ProjectName = "test-project",
+            InstanceId = "test-instance",
+            Timeout = 1000,
+        };
 
         // Act
         var result = configure.Validate("Test", options);
 
         // Assert
         _ = await Assert.That(result.Succeeded).IsTrue();
+    }
+
+    [Test]
+    [Arguments(null, "test-instance", "The GCP project name must be provided.")]
+    [Arguments("test-project", null, "The Bigtable instance ID must be provided.")]
+    public async Task Validate_WhenRequiredValueMissing_ReturnsFailure(
+        string? projectName,
+        string? instanceId,
+        string expected
+    )
+    {
+        // Arrange
+        var configure = new BigtableOptionsConfigure(new ConfigurationBuilder().Build());
+        var options = new BigtableOptions { ProjectName = projectName, InstanceId = instanceId };
+
+        // Act
+        var result = configure.Validate("Test", options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Failed).IsTrue();
+            _ = await Assert.That(result.FailureMessage).IsEqualTo(expected);
+        }
     }
 
     [Test]
