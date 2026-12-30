@@ -31,7 +31,12 @@ internal sealed partial class MilvusHealthCheck
 
         if (!response.IsHealthy)
         {
-            return HealthCheckUnhealthy(failureStatus, name, response.ErrorMsg);
+            // The server can report its reasons in a list that the client does not expose.
+            var message = string.IsNullOrWhiteSpace(response.ErrorMsg)
+                ? "The Milvus instance reports that it is not healthy."
+                : response.ErrorMsg;
+
+            return HealthCheckUnhealthy(failureStatus, name, message);
         }
 
         return HealthCheckState(isTimelyResponse, name);
