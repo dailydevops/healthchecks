@@ -65,10 +65,10 @@ var builder = services.AddHealthChecks();
 
 builder.AddAzureEventHubs("<name>", options =>
 {
-    options.ConnectionString = "<connection-string>";
-    options.Mode = ClientCreationMode.ServiceProvider; // or DefaultAzureCredentials or ConnectionString
-    options.EventHubName = "<event-hub-name>";
-    options.Timeout = TimeSpan.FromMilliseconds(100); // optional, default is 100 milliseconds
+    options.Mode = ClientCreationMode.ConnectionString; // required, or ServiceProvider or DefaultAzureCredentials
+    options.ConnectionString = "<connection-string>"; // required when Mode is ConnectionString
+    options.EventHubName = "<event-hub-name>"; // required
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

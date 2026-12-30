@@ -10,7 +10,7 @@ using global::Azure.Storage.Queues;
 public enum QueueClientCreationMode
 {
     /// <summary>
-    /// The default mode. The <see cref="QueueServiceClient"/> is loading the preregistered instance from the <see cref="IServiceProvider"/>.
+    /// The <see cref="QueueServiceClient"/> is loading the preregistered instance from the <see cref="IServiceProvider"/>.
     /// </summary>
     ServiceProvider = 0,
 

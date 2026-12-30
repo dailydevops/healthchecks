@@ -9,7 +9,7 @@ using global::Azure.Messaging.EventHubs.Producer;
 public enum ClientCreationMode
 {
     /// <summary>
-    /// The default mode. The <see cref="EventHubProducerClient"/> is loading the preregistered instance from the <see cref="IServiceProvider"/>.
+    /// The <see cref="EventHubProducerClient"/> is loading the preregistered instance from the <see cref="IServiceProvider"/>.
     /// </summary>
     ServiceProvider = 0,
 

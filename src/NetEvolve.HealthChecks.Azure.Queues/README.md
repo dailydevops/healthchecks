@@ -14,7 +14,7 @@ dotnet add package NetEvolve.HealthChecks.Azure.Queues
 ```
 
 ## Health Check - Azure Queue Client Availability
-The health check is a liveness check. It will check that the Azure Queue Service is reachable and that the client can connect to it. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable, the health check will return `Unhealthy`.
+The health check is a liveness check. It will check that the Azure Queue Service is reachable and that the queue exists. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable or the queue does not exist, the health check will return `Unhealthy`.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Azure.Queues` and add the health check to the service collection.
@@ -22,6 +22,9 @@ After adding the package, you need to import the namespace `NetEvolve.HealthChec
 using NetEvolve.HealthChecks.Azure.Queues;
 ```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
+
+### Client creation
+In the mode `ServiceProvider`, the health check uses the `QueueServiceClient` that is registered in the service collection. Set `KeyedService` if it is registered with a service key. In the mode `AzureSasCredential`, `ServiceUri` must contain the SAS token.
 
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
@@ -43,9 +46,13 @@ The configuration looks like this:
   "HealthChecks": {
     "AzureQueueClient": {
       "<name>": {
-        "ConnectionString": "<connection-string>", // required
+        "Mode": "<client-creation-mode>", // required, either `ServiceProvider`, `DefaultAzureCredentials`, `ConnectionString`, `SharedKey` or `AzureSasCredential`
+        "KeyedService": "<key>", // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
+        "ConnectionString": "<connection-string>", // required when `Mode` is `ConnectionString`
+        "ServiceUri": "<service-uri>", // required when `Mode` is `DefaultAzureCredentials`, `SharedKey` or `AzureSasCredential`
+        "AccountName": "<account-name>", // required when `Mode` is `SharedKey`
+        "AccountKey": "<account-key>", // required when `Mode` is `SharedKey`
         "QueueName": "<queue-name>", // required
-        ..., // other configuration
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -60,10 +67,56 @@ var builder = services.AddHealthChecks();
 
 builder.AddQueueClientAvailability("<name>", options =>
 {
-    options.ConnectionString = "<connection-string>";
-    options.QueueName = "<queue-name>";
-    ...
-    options.Timeout = "<timeout>";
+    options.Mode = QueueClientCreationMode.ConnectionString; // required
+    options.ConnectionString = "<connection-string>"; // required when `Mode` is `ConnectionString`
+    options.QueueName = "<queue-name>"; // required
+    options.Timeout = 100; // optional, default is 100 milliseconds
+});
+```
+
+## Health Check - Azure Queue Service Availability
+The health check is a liveness check. It lists the queues of the storage account to check that the Azure Queue Service is reachable. It does not check a specific queue. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable, the health check will return `Unhealthy`.
+
+The parameters are the same as for the queue.
+
+### Variant 1: Configuration based
+The first one is to use the configuration based approach. Therefore, you have to add the configuration section `HealthChecks:AzureQueueService` to your `appsettings.json` file.
+```csharp
+var builder = services.AddHealthChecks();
+
+builder.AddQueueServiceAvailability("<name>");
+```
+
+The configuration looks like this:
+```json
+{
+  ..., // other configuration
+  "HealthChecks": {
+    "AzureQueueService": {
+      "<name>": {
+        "Mode": "<client-creation-mode>", // required, either `ServiceProvider`, `DefaultAzureCredentials`, `ConnectionString`, `SharedKey` or `AzureSasCredential`
+        "KeyedService": "<key>", // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
+        "ConnectionString": "<connection-string>", // required when `Mode` is `ConnectionString`
+        "ServiceUri": "<service-uri>", // required when `Mode` is `DefaultAzureCredentials`, `SharedKey` or `AzureSasCredential`
+        "AccountName": "<account-name>", // required when `Mode` is `SharedKey`
+        "AccountKey": "<account-key>", // required when `Mode` is `SharedKey`
+        "Timeout": "<timeout>" // optional, default is 100 milliseconds
+      }
+    }
+  }
+}
+```
+
+### Variant 2: Options based
+The second one is to use the options based approach. Therefore, you have to create an instance of `QueueServiceAvailableOptions` and provide the configuration.
+```csharp
+var builder = services.AddHealthChecks();
+
+builder.AddQueueServiceAvailability("<name>", options =>
+{
+    options.Mode = QueueClientCreationMode.ConnectionString; // required
+    options.ConnectionString = "<connection-string>"; // required when `Mode` is `ConnectionString`
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

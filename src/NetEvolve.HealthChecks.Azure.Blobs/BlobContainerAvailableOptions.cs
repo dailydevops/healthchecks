@@ -14,7 +14,7 @@ public sealed record BlobContainerAvailableOptions : IBlobOptions
     public string? ConnectionString { get; set; }
 
     /// <summary>
-    /// Gets or sets the mode to create the client.
+    /// Gets or sets the mode to create the client. This value is required.
     /// </summary>
     public BlobClientCreationMode? Mode { get; set; }
 

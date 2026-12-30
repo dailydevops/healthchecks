@@ -20,7 +20,7 @@ public sealed record NoSQLOptions
     public string? TableNameOrId { get; set; }
 
     /// <summary>
-    /// Gets or sets the OCID of the compartment that contains the table. It is required if <see cref="TableNameOrId"/> is a name.
+    /// Gets or sets the OCID of the compartment that contains the table. It is often needed if <see cref="TableNameOrId"/> is a name.
     /// </summary>
     public string? CompartmentId { get; set; }
 

@@ -65,14 +65,14 @@ var builder = services.AddHealthChecks();
 
 builder.AddTableClientAvailability("<name>", options =>
 {
-    options.KeyedService = "<service-key>";           // optional, used when multiple clients are registered
+    options.KeyedService = "<service-key>";           // optional, used when multiple clients are registered and `Mode` is `ServiceProvider`
     options.ConnectionString = "<connection-string>"; // required when `Mode` is `ConnectionString`
-    options.Mode = "<client-creation-mode>";          // required to specify the client creation mode
-    options.ServiceUri = "<service-uri>",             // required when `Mode` is `DefaultAzureCredentials`, `SharedKey` or `AzureSasCredential`
+    options.Mode = TableClientCreationMode.SharedKey; // required to specify the client creation mode
+    options.ServiceUri = new Uri("<service-uri>");    // required when `Mode` is `DefaultAzureCredentials`, `SharedKey` or `AzureSasCredential`
     options.TableName = "<table-name>";               // required
-    options.AccountName = "<account-name>",           // required when `Mode` is `SharedKey`
-    options.AccountKey = "<account-key>",             // required when `Mode` is `SharedKey`
-    options.Timeout = "<timeout>"                     // optional, default is 100 milliseconds
+    options.AccountName = "<account-name>";           // required when `Mode` is `SharedKey`
+    options.AccountKey = "<account-key>";             // required when `Mode` is `SharedKey`
+    options.Timeout = 100;                            // optional, default is 100 milliseconds
 });
 ```
 
@@ -128,13 +128,13 @@ var builder = services.AddHealthChecks();
 
 builder.AddTableServiceAvailability("<name>", options =>
 {
-    options.KeyedService = "<service-key>";           // optional, used when multiple clients are registered
+    options.KeyedService = "<service-key>";           // optional, used when multiple clients are registered and `Mode` is `ServiceProvider`
     options.ConnectionString = "<connection-string>"; // required when `Mode` is `ConnectionString`
-    options.Mode = "<client-creation-mode>";          // required to specify the client creation mode
-    options.ServiceUri = "<service-uri>",             // required when `Mode` is `DefaultAzureCredentials`, `SharedKey` or `AzureSasCredential`
-    options.AccountName = "<account-name>",           // required when `Mode` is `SharedKey`
-    options.AccountKey = "<account-key>",             // required when `Mode` is `SharedKey`
-    options.Timeout = "<timeout>"                     // optional, default is 100 milliseconds
+    options.Mode = TableClientCreationMode.SharedKey; // required to specify the client creation mode
+    options.ServiceUri = new Uri("<service-uri>");    // required when `Mode` is `DefaultAzureCredentials`, `SharedKey` or `AzureSasCredential`
+    options.AccountName = "<account-name>";           // required when `Mode` is `SharedKey`
+    options.AccountKey = "<account-key>";             // required when `Mode` is `SharedKey`
+    options.Timeout = 100;                            // optional, default is 100 milliseconds
 });
 ```
 
