@@ -55,6 +55,7 @@ internal sealed class TableServiceAvailableConfigure
             TableClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             TableClientCreationMode.SharedKey => ValidateModeSharedKey(options),
             TableClientCreationMode.AzureSasCredential => ValidateModeAzureSasCredential(options),
+            null => Fail("The client creation mode cannot be null."),
             _ => Fail($"The mode `{mode}` is not supported."),
         };
     }

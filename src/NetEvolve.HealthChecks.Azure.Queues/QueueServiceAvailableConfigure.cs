@@ -55,6 +55,7 @@ internal sealed class QueueServiceAvailableConfigure
             QueueClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             QueueClientCreationMode.SharedKey => ValidateModeSharedKey(options),
             QueueClientCreationMode.AzureSasCredential => ValidateModeAzureSasCredential(options),
+            null => Fail("The client creation mode cannot be null."),
             _ => Fail($"The mode `{mode}` is not supported."),
         };
     }

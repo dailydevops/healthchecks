@@ -66,6 +66,8 @@ public sealed class QueueServiceAvailableConfigureTests
                 new QueueServiceAvailableOptions { Timeout = -2 }
             );
         yield return () =>
+            (false, "The client creation mode cannot be null.", "name", new QueueServiceAvailableOptions());
+        yield return () =>
             (
                 false,
                 "The mode `13` is not supported.",

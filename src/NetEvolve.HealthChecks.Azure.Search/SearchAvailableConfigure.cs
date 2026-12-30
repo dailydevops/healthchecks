@@ -59,6 +59,7 @@ internal sealed class SearchAvailableConfigure
             ClientCreationMode.ServiceProvider => ValidateModeServiceProvider(options),
             ClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             ClientCreationMode.AzureKeyCredential => ValidateModeAzureKeyCredential(options),
+            null => Fail("The client creation mode cannot be null."),
             _ => Fail($"The mode `{mode}` is not supported."),
         };
     }

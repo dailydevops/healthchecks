@@ -53,6 +53,7 @@ internal sealed class KeyVaultSecretAvailableConfigure
             KeyVaultClientCreationMode.ServiceProvider => ValidateModeServiceProvider(options),
             KeyVaultClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             KeyVaultClientCreationMode.ClientSecretCredential => ValidateModeClientSecretCredential(options),
+            null => Fail("The client creation mode cannot be null."),
             _ => Fail($"The mode `{mode}` is not supported."),
         };
     }

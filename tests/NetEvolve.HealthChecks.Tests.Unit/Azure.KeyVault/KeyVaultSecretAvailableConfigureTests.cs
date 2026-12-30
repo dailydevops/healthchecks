@@ -64,7 +64,8 @@ public sealed class KeyVaultSecretAvailableConfigureTests
                 "name",
                 new KeyVaultSecretAvailableOptions { Timeout = -2 }
             );
-        yield return () => (false, "The mode `` is not supported.", "name", new KeyVaultSecretAvailableOptions());
+        yield return () =>
+            (false, "The client creation mode cannot be null.", "name", new KeyVaultSecretAvailableOptions());
         yield return () =>
             (
                 false,
