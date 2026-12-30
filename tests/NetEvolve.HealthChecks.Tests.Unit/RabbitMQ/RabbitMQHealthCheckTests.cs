@@ -289,6 +289,66 @@ public sealed class RabbitMQHealthCheckTests
         "CA2025:Do not pass 'IDisposable' instances into unawaited tasks",
         Justification = "As designed."
     )]
+    public async Task CheckHealthAsync_WhenCanceledWhileChannelOpens_DisposesTheChannel(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var openOk = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var disposed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var mockChannel = IChannel.Mock();
+        _ = mockChannel.IsOpen.Returns(true);
+        _ = mockChannel.DisposeAsync().Callback(() => disposed.TrySetResult());
+        var mockConnection = IConnection.Mock();
+        // Like the client, a canceled call never hands out the channel.
+        _ = mockConnection
+            .CreateChannelAsync(Any(), Any())
+            .ReturnsAsync(
+                (CreateChannelOptions? _, CancellationToken token) => OpenChannelAsync(mockChannel, openOk, token)
+            );
+
+        var optionsMonitor = IOptionsMonitor<RabbitMQOptions>.Mock();
+        _ = optionsMonitor.Get(TestName).Returns(new RabbitMQOptions { Timeout = 10_000 });
+        await using var serviceProvider = new ServiceCollection()
+            .AddSingleton<IConnection>(mockConnection)
+            .BuildServiceProvider();
+        var healthCheck = new RabbitMQHealthCheck(serviceProvider, optionsMonitor);
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, healthCheck, HealthStatus.Unhealthy, null),
+        };
+        using var probe = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+        // Act
+        var canceled = healthCheck.CheckHealthAsync(context, probe.Token);
+        await probe.CancelAsync();
+        _ = await Assert
+            .That(async () => await canceled.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken))
+            .Throws<OperationCanceledException>();
+        var next = healthCheck.CheckHealthAsync(context, cancellationToken);
+        _ = openOk.TrySetResult();
+
+        // Assert
+        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+        var result = await next.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+        _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Healthy);
+        mockConnection.CreateChannelAsync(Any(), Any()).WasCalled(Times.Once);
+        mockChannel.DisposeAsync().WasCalled(Times.Once);
+
+        // A completed creation is not reused.
+        _ = await healthCheck.CheckHealthAsync(context, cancellationToken);
+        mockConnection.CreateChannelAsync(Any(), Any()).WasCalled(Times.Exactly(2));
+        mockChannel.DisposeAsync().WasCalled(Times.Exactly(2));
+    }
+
+    [Test]
+    [SuppressMessage(
+        "Reliability",
+        "CA2025:Do not pass 'IDisposable' instances into unawaited tasks",
+        Justification = "As designed."
+    )]
     public async Task AddRabbitMQ_WhenOnlyClientIsRegistered_ShouldBeHealthy(
         CancellationToken cancellationToken = default
     )
@@ -317,6 +377,18 @@ public sealed class RabbitMQHealthCheckTests
 
         // Assert
         _ = await Assert.That(report.Entries[TestName].Description).IsEqualTo($"{TestName}: Healthy");
+    }
+
+    private static async Task<IChannel> OpenChannelAsync(
+        IChannel channel,
+        TaskCompletionSource openOk,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await openOk.Task.WaitAsync(cancellationToken);
+        return channel;
     }
 
     // Genuinely delays before completing, so the created channel task stays pending long

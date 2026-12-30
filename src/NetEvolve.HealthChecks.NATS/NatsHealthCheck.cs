@@ -1,5 +1,6 @@
 ﻿namespace NetEvolve.HealthChecks.NATS;
 
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using global::NATS.Client.Core;
@@ -14,6 +15,9 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(NatsOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class NatsHealthCheck
 {
+    // With `RetryOnInitialConnect` a connect call only ends with a connection. So probes share the pending one.
+    private static readonly ConditionalWeakTable<INatsConnection, Task> _connects = [];
+
     /// <inheritdoc />
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
@@ -44,16 +48,46 @@ internal sealed partial class NatsHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (connection.ConnectionState == NatsConnectionState.Closed)
+        if (connection.ConnectionState is NatsConnectionState.Closed or NatsConnectionState.Connecting)
         {
-            // The client connects on first use. With `RetryOnInitialConnect` it would try that forever.
-            await connection
-                .ConnectAsync()
-                .AsTask()
-                .WaitAsync(connection.Opts.ConnectTimeout, cancellationToken)
-                .ConfigureAwait(false);
+            // The client connects on first use. While it is connecting, the call waits for the running attempt.
+            await ConnectAsync(connection, cancellationToken).ConfigureAwait(false);
         }
 
-        return connection.ConnectionState == NatsConnectionState.Open;
+        if (connection.ConnectionState != NatsConnectionState.Open)
+        {
+            return false;
+        }
+
+        // The state is only known locally. The client itself does not limit the wait for the response to a ping.
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(connection.Opts.CommandTimeout);
+        _ = await connection.PingAsync(limit.Token).ConfigureAwait(false);
+
+        return true;
+    }
+
+    private static async Task ConnectAsync(INatsConnection connection, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        Task? connect;
+        lock (_connects)
+        {
+            if (!_connects.TryGetValue(connection, out connect) || connect.IsCompleted)
+            {
+                connect = connection.ConnectAsync().AsTask();
+                // Nobody else observes the failure if every probe stopped waiting.
+                _ = connect.ContinueWith(
+                    static task => _ = task.Exception,
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default
+                );
+                _connects.AddOrUpdate(connection, connect);
+            }
+        }
+
+        await connect.WaitAsync(connection.Opts.ConnectTimeout, cancellationToken).ConfigureAwait(false);
     }
 }
