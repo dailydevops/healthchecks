@@ -19,6 +19,9 @@ The health check is a liveness check. It will check that the CloudWatch service 
 If the service needs longer than the configured timeout to respond, the health check will return `Degraded`.
 If the service is not reachable, or the configured alarm does not exist, the health check will return `Unhealthy`.
 
+The alarm can be a metric alarm or a composite alarm. A composite alarm is requested only if no metric alarm with this name exists. AWS returns composite alarms only if the `cloudwatch:DescribeAlarms` permission is scoped to `*`.
+The timeout applies to each of the two requests.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.AWS.CloudWatch` and add the health check to the service collection.
 ```csharp

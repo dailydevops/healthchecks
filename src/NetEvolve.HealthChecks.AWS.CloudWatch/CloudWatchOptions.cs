@@ -14,7 +14,7 @@ public sealed record CloudWatchOptions
     public string? AccessKey { get; set; }
 
     /// <summary>
-    /// Gets or sets the name of the CloudWatch alarm to check.
+    /// Gets or sets the name of the metric alarm or composite alarm to check.
     /// </summary>
     public string? AlarmName { get; set; }
 

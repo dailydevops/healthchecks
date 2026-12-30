@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,38 +30,44 @@ internal sealed partial class CloudWatchHealthCheck : IDisposable
 
         var client = GetClient(name, options);
 
-        var request = new DescribeAlarmsRequest { AlarmNames = [options.AlarmName] };
+        var isTimely = true;
 
-        var (isTimelyResponse, response) = await client
-            .DescribeAlarmsAsync(request, cancellationToken)
-            .WithTimeoutAsync(options.Timeout, cancellationToken)
-            .ConfigureAwait(false);
-
-        if (response.HttpStatusCode != HttpStatusCode.OK)
+        // Without types, the service returns only metric alarms. Composite alarms need a permission that is scoped
+        // to all resources, so they are requested only if there is no metric alarm.
+        foreach (var alarmTypes in (List<string>?[])[null, [AlarmType.CompositeAlarm.Value]])
         {
-            return HealthCheckUnhealthy(
-                failureStatus,
-                name,
-                $"Unexpected HTTP status code: {response.HttpStatusCode}."
-            );
+            var request = new DescribeAlarmsRequest { AlarmNames = [options.AlarmName], AlarmTypes = alarmTypes };
+
+            var (isTimelyResponse, response) = await client
+                .DescribeAlarmsAsync(request, cancellationToken)
+                .WithTimeoutAsync(options.Timeout, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (response.HttpStatusCode != HttpStatusCode.OK)
+            {
+                return HealthCheckUnhealthy(
+                    failureStatus,
+                    name,
+                    $"Unexpected HTTP status code: {response.HttpStatusCode}."
+                );
+            }
+
+            isTimely &= isTimelyResponse;
+
+            if (
+                response.MetricAlarms?.Exists(x =>
+                    string.Equals(x.AlarmName, options.AlarmName, StringComparison.Ordinal)
+                ) == true
+                || response.CompositeAlarms?.Exists(x =>
+                    string.Equals(x.AlarmName, options.AlarmName, StringComparison.Ordinal)
+                ) == true
+            )
+            {
+                return HealthCheckState(isTimely, name);
+            }
         }
 
-        var metricAlarmFound = response.MetricAlarms?.Exists(x =>
-            string.Equals(x.AlarmName, options.AlarmName, StringComparison.Ordinal)
-        )
-            ?? false;
-        var compositeAlarmFound = response.CompositeAlarms?.Exists(x =>
-            string.Equals(x.AlarmName, options.AlarmName, StringComparison.Ordinal)
-        )
-            ?? false;
-        var found = metricAlarmFound || compositeAlarmFound;
-
-        if (!found)
-        {
-            return HealthCheckUnhealthy(failureStatus, name, $"Alarm `{options.AlarmName}` not found.");
-        }
-
-        return HealthCheckState(isTimelyResponse, name);
+        return HealthCheckUnhealthy(failureStatus, name, $"Alarm `{options.AlarmName}` not found.");
     }
 
     private AmazonCloudWatchClient GetClient(string name, CloudWatchOptions options)
