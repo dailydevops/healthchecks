@@ -65,6 +65,8 @@ public sealed class BlobServiceAvailableConfigureTests
                 new BlobServiceAvailableOptions { Timeout = -2 }
             );
         yield return () =>
+            (false, "The client creation mode cannot be null.", "name", new BlobServiceAvailableOptions());
+        yield return () =>
             (
                 false,
                 "The mode `13` is not supported.",

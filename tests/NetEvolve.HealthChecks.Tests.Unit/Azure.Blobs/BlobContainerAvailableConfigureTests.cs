@@ -68,6 +68,13 @@ public sealed class BlobContainerAvailableConfigureTests
         yield return () =>
             (
                 false,
+                "The client creation mode cannot be null.",
+                "name",
+                new BlobContainerAvailableOptions { ContainerName = "test" }
+            );
+        yield return () =>
+            (
+                false,
                 "The mode `13` is not supported.",
                 "name",
                 new BlobContainerAvailableOptions { Mode = (BlobClientCreationMode)13, ContainerName = "test" }

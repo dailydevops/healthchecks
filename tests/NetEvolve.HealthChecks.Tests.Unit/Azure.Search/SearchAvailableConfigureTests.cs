@@ -102,6 +102,13 @@ public sealed class SearchAvailableConfigureTests
         yield return () =>
             (
                 false,
+                "The client creation mode cannot be null.",
+                "name",
+                new SearchAvailableOptions { IndexName = "test" }
+            );
+        yield return () =>
+            (
+                false,
                 "The mode `13` is not supported.",
                 "name",
                 new SearchAvailableOptions { Mode = (ClientCreationMode)13, IndexName = "test" }

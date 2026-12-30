@@ -60,6 +60,7 @@ internal sealed class BlobContainerAvailableConfigure
             BlobClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             BlobClientCreationMode.SharedKey => ValidateModeSharedKey(options),
             BlobClientCreationMode.AzureSasCredential => ValidateModeAzureSasCredential(options),
+            null => Fail("The client creation mode cannot be null."),
             _ => Fail($"The mode `{mode}` is not supported."),
         };
     }

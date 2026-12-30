@@ -78,6 +78,13 @@ public sealed class TableClientAvailableConfigureTests
                 "name",
                 new TableClientAvailableOptions { TableName = "\t" }
             );
+        yield return () =>
+            (
+                false,
+                "The client creation mode cannot be null.",
+                "name",
+                new TableClientAvailableOptions { TableName = "test" }
+            );
 
         // Mode: ServiceProvider
         yield return () =>
