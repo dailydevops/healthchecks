@@ -17,7 +17,7 @@ dotnet add package NetEvolve.HealthChecks.Smtp
 The health check is a liveness check. It connects to the mail server, authenticates if a user name is configured, and sends `NOOP`. The check never sends a mail.
 If the operation needs longer than the configured timeout, the health check will return `Degraded`.
 If the server is unreachable, its certificate is not trusted or the credentials are rejected, the health check will return `Unhealthy`, even if the failure arrives after the configured timeout.
-A server that stops answering is reported as `Unhealthy` after 30 seconds, or after the configured timeout if it is longer.
+A server that stops answering is reported as `Unhealthy` after 30 seconds, or after the configured timeout if it is longer. Unlike in other health checks, this limit also applies if `Timeout` is `-1`.
 
 ## Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
