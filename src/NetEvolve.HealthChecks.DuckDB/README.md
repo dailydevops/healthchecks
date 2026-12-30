@@ -14,6 +14,11 @@ To use this package, you need to add the package to your project. You can do thi
 dotnet add package NetEvolve.HealthChecks.DuckDB
 ```
 
+> **Warning**
+This package does not contain the native DuckDB library, and neither does `DuckDB.NET.Data`. Without the library, the health check always returns `Unhealthy`. You have to add one of the following packages to your project, unless it already references one of them:
+- [DuckDB.NET.Bindings.Full](https://www.nuget.org/packages/DuckDB.NET.Bindings.Full/)
+- [DuckDB.NET.Data.Full](https://www.nuget.org/packages/DuckDB.NET.Data.Full/)
+
 ## Health Check - DuckDB Liveness
 The health check is a liveness check. It checks if the DuckDB database is available and if the database is online.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
@@ -63,7 +68,7 @@ var builder = services.AddHealthChecks();
 builder.AddDuckDB("<name>", options =>
 {
     options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
