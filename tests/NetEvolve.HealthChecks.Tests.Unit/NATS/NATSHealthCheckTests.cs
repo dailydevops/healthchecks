@@ -290,6 +290,58 @@ public sealed class NATSHealthCheckTests
         _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
     }
 
+    [Test]
+    public async Task CheckHealthAsync_WhenConnectIsStillPending_DoesNotStartAnotherConnect(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        // Without `RunContinuationsAsynchronously`, the connect call is completed as soon as `TrySetException` returns.
+        var pending = new TaskCompletionSource();
+        var mockConnection = INatsConnection.Mock();
+        // With `RetryOnInitialConnect`, the client is `Closed` between two attempts while `ConnectAsync` keeps running.
+        _ = mockConnection.ConnectionState.Returns(NatsConnectionState.Closed);
+        _ = mockConnection.Opts.Returns(NatsOpts.Default with { ConnectTimeout = TimeSpan.FromMilliseconds(100) });
+        _ = mockConnection.ConnectAsync().ReturnsAsync(() => new ValueTask(pending.Task.WaitAsync(cancellationToken)));
+
+        // Act
+        var results = await Task.WhenAll(
+            CheckAsync(mockConnection, timeout: 5000, cancellationToken),
+            CheckAsync(mockConnection, timeout: 5000, cancellationToken)
+        );
+        _ = await CheckAsync(mockConnection, timeout: 5000, cancellationToken);
+
+        // Assert
+        _ = await Assert.That(results.Select(result => result.Status)).ContainsOnly(s => s == HealthStatus.Unhealthy);
+        mockConnection.ConnectAsync().WasCalled(Times.Once);
+
+        // A completed call is not reused.
+        _ = pending.TrySetException(new InvalidOperationException("Connect failed"));
+        _ = await CheckAsync(mockConnection, timeout: 5000, cancellationToken);
+        mockConnection.ConnectAsync().WasCalled(Times.Exactly(2));
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenConnectIsInProgress_WaitsForIt(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var state = NatsConnectionState.Connecting;
+        var mockConnection = INatsConnection.Mock();
+        _ = mockConnection.ConnectionState.Returns(() => state);
+        _ = mockConnection.Opts.Returns(NatsOpts.Default);
+        _ = mockConnection.ConnectAsync().Callback(() => state = NatsConnectionState.Open);
+
+        // Act
+        var result = await CheckAsync(mockConnection, timeout: 5000, cancellationToken);
+
+        // Assert
+        _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Healthy);
+    }
+
     private static async Task<HealthCheckResult> CheckAsync(
         INatsConnection connection,
         int timeout,
