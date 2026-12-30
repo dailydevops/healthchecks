@@ -46,8 +46,11 @@ public sealed record SimpleNotificationServiceOptions
     public int Timeout { get; set; } = 100;
 
     /// <summary>
-    /// Gets or sets the subscription identifier for the SNS topic.
+    /// Gets or sets the subscription of the SNS topic to check. Required.
     /// </summary>
+    /// <remarks>
+    /// The value is compared with the end of the subscription ARN, so it can be the complete ARN or its last part.
+    /// </remarks>
     public string? Subscription { get; set; }
 
     /// <summary>

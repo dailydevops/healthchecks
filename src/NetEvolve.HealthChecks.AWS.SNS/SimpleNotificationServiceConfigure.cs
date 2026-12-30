@@ -51,6 +51,11 @@ internal sealed class SimpleNotificationServiceConfigure
             return ValidateOptionsResult.Fail("The topic name cannot be null or whitespace.");
         }
 
+        if (string.IsNullOrWhiteSpace(options.Subscription))
+        {
+            return ValidateOptionsResult.Fail("The subscription cannot be null or whitespace.");
+        }
+
         if (string.IsNullOrWhiteSpace(options.ServiceUrl) && options.RegionEndpoint is null)
         {
             return ValidateOptionsResult.Fail("The service URL or the region endpoint must be set.");

@@ -17,7 +17,12 @@ public sealed class SimpleNotificationServiceConfigureTests
     public async Task Validate_WhenNameIsNullOrWhiteSpace_ReturnsFail(string? name)
     {
         var configure = CreateConfigure();
-        var options = new SimpleNotificationServiceOptions { TopicName = "topic", ServiceUrl = "url" };
+        var options = new SimpleNotificationServiceOptions
+        {
+            TopicName = "topic",
+            Subscription = "subscription",
+            ServiceUrl = "url",
+        };
         var result = configure.Validate(name, options);
 
         _ = await Assert.That(result.Failed).IsTrue();
@@ -37,7 +42,12 @@ public sealed class SimpleNotificationServiceConfigureTests
     public async Task Validate_WhenTopicNameIsNullOrWhiteSpace_ReturnsFail(string? topicName)
     {
         var configure = CreateConfigure();
-        var options = new SimpleNotificationServiceOptions { ServiceUrl = "url", TopicName = topicName };
+        var options = new SimpleNotificationServiceOptions
+        {
+            ServiceUrl = "url",
+            TopicName = topicName,
+            Subscription = "subscription",
+        };
         var result = configure.Validate("Test", options);
 
         _ = await Assert.That(result.Failed).IsTrue();
@@ -45,10 +55,31 @@ public sealed class SimpleNotificationServiceConfigureTests
 
     [Test]
     [MethodDataSource(typeof(DataSource), nameof(DataSource.NullOrWhitespaces))]
+    public async Task Validate_WhenSubscriptionIsNullOrWhiteSpace_ReturnsFail(string? subscription)
+    {
+        var configure = CreateConfigure();
+        var options = new SimpleNotificationServiceOptions
+        {
+            ServiceUrl = "url",
+            TopicName = "topic",
+            Subscription = subscription,
+        };
+        var result = configure.Validate("Test", options);
+
+        _ = await Assert.That(result.FailureMessage).IsEqualTo("The subscription cannot be null or whitespace.");
+    }
+
+    [Test]
+    [MethodDataSource(typeof(DataSource), nameof(DataSource.NullOrWhitespaces))]
     public async Task Validate_WhenServiceUrlIsNullOrWhiteSpace_ReturnsFail(string? service)
     {
         var configure = CreateConfigure();
-        var options = new SimpleNotificationServiceOptions { TopicName = "topic", ServiceUrl = service };
+        var options = new SimpleNotificationServiceOptions
+        {
+            TopicName = "topic",
+            Subscription = "subscription",
+            ServiceUrl = service,
+        };
         var result = configure.Validate("Test", options);
 
         _ = await Assert.That(result.Failed).IsTrue();
@@ -61,6 +92,7 @@ public sealed class SimpleNotificationServiceConfigureTests
         var options = new SimpleNotificationServiceOptions
         {
             TopicName = "topic",
+            Subscription = "subscription",
             ServiceUrl = "url",
             Mode = CreationMode.BasicAuthentication,
             AccessKey = "access",
@@ -78,6 +110,7 @@ public sealed class SimpleNotificationServiceConfigureTests
         var options = new SimpleNotificationServiceOptions
         {
             TopicName = "topic",
+            Subscription = "subscription",
             ServiceUrl = "url",
             Mode = null,
             AccessKey = null,
@@ -159,6 +192,7 @@ public sealed class SimpleNotificationServiceConfigureTests
         var options = new SimpleNotificationServiceOptions
         {
             TopicName = "topic",
+            Subscription = "subscription",
             ServiceUrl = "url",
             Timeout = timeout,
         };
@@ -184,6 +218,7 @@ public sealed class SimpleNotificationServiceConfigureTests
         var options = new SimpleNotificationServiceOptions
         {
             TopicName = "topic",
+            Subscription = "subscription",
             ServiceUrl = "url",
             Timeout = timeout,
         };
@@ -206,6 +241,7 @@ public sealed class SimpleNotificationServiceConfigureTests
         var options = new SimpleNotificationServiceOptions
         {
             TopicName = "topic",
+            Subscription = "subscription",
             ServiceUrl = "url",
             Mode = CreationMode.BasicAuthentication,
             AccessKey = accessKey,
@@ -233,6 +269,7 @@ public sealed class SimpleNotificationServiceConfigureTests
         var options = new SimpleNotificationServiceOptions
         {
             TopicName = "topic",
+            Subscription = "subscription",
             ServiceUrl = "url",
             Mode = CreationMode.BasicAuthentication,
             AccessKey = "access",

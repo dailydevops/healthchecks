@@ -17,7 +17,9 @@ dotnet add package NetEvolve.HealthChecks.AWS.SNS
 ## Health Check - AWS SNS Liveness
 The health check is a liveness check. It will check that the SNS service is reachable and that the client can connect to it.
 If the service needs longer than the configured timeout to respond, the health check will return `Degraded`.
-If the service is not reachable, the health check will return `Unhealthy`.
+If the service is not reachable, or the configured topic or subscription does not exist, the health check will return `Unhealthy`.
+
+:warning: `Subscription` is required. Earlier versions accepted an empty value, which matched any subscription of the topic.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.AWS.SNS` and add the health check to the service collection.
@@ -51,7 +53,8 @@ The configuration looks like this:
                 "Mode": "BasicAuthentication", // optional, uses the default AWS credentials if not specified
                 "AccessKey": "<access-key>", // required for BasicAuthentication
                 "SecretKey": "<secret-key>", // required for BasicAuthentication
-                "TopicArn": "<topic-arn>", // required
+                "TopicName": "<topic-name>", // required
+                "Subscription": "<subscription>", // required, the subscription ARN or its last part
                 "Timeout": "<timeout>" // optional, default is 100 milliseconds
             }
         }
@@ -66,7 +69,8 @@ var builder = services.AddHealthChecks();
 
 builder.AddSimpleNotificationService("<name>", options =>
 {
-        options.TopicArn = "<topic-arn>"; // required
+        options.TopicName = "<topic-name>"; // required
+        options.Subscription = "<subscription>"; // required, the subscription ARN or its last part
         options.ServiceUrl = "<service-url>"; // required if RegionEndpoint is not set, for example https://sns.eu-central-1.amazonaws.com
         options.RegionEndpoint = RegionEndpoint.EUCentral1; // required if ServiceUrl is not set
         options.Mode = CreationMode.BasicAuthentication; // optional, uses the default AWS credentials if not specified
