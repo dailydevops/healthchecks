@@ -179,7 +179,6 @@ public class InfluxDBHealthCheckTests : HealthCheckTestBase, IAsyncInitializer, 
                 };
                 _ = config.AddInMemoryCollection(values);
             },
-            serviceBuilder: services => services.AddSingleton<IInfluxDBClient>(_client),
             cancellationToken: cancellationToken
         );
 

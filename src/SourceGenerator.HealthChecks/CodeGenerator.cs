@@ -50,7 +50,8 @@ internal static class CodeGenerator
                     includeServiceProvider,
                     "private readonly IServiceProvider _serviceProvider = serviceProvider;"
                 )
-                .AppendLine(
+                .AppendLineIf(
+                    !acceptDefaultConfiguration,
                     $"private readonly {candidate.OptionsTypeNamespace}.{candidate.OptionsTypeName} _defaultConfiguration = new {candidate.OptionsTypeNamespace}.{candidate.OptionsTypeName}();"
                 )
                 .AppendLine()
@@ -79,24 +80,35 @@ internal static class CodeGenerator
                 {
                     _ = cb.AppendLine("var options = _optionsMonitor.Get(name);");
 
-                    if (!acceptDefaultConfiguration)
+                    using (
+                        cb.ScopeLine(
+                            acceptDefaultConfiguration
+                                ? "if (options is null)"
+                                : "if (options?.Equals(_defaultConfiguration) != false)"
+                        )
+                    )
                     {
-                        using (cb.ScopeLine("if (options?.Equals(_defaultConfiguration) != false)"))
-                        {
-                            _ = cb.HealthCheckUnhealthy("Missing configuration.");
-                        }
+                        _ = cb.HealthCheckUnhealthy("Missing configuration.");
                     }
 
+                    // Not every client accepts a token, so a canceled check has to stop waiting on its own.
                     _ = cb.AppendLine()
                         .AppendLine(
-                            "return await ExecuteHealthCheckAsync(name, failureStatus, options, cancellationToken).ConfigureAwait(false);"
+                            "return await ExecuteHealthCheckAsync(name, failureStatus, options, cancellationToken).AsTask().WaitAsync(cancellationToken).ConfigureAwait(false);"
                         );
+                }
+                // The health check service tells a caller cancellation and an expired registration timeout apart.
+                using (
+                    cb.ScopeLine("catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)")
+                )
+                {
+                    _ = cb.AppendLine("throw;");
                 }
                 if (withWin32ExceptionHandling)
                 {
                     using (cb.ScopeLine("catch (Exception wex) when (wex.InnerException is Win32Exception)"))
                     {
-                        _ = cb.HealthCheckUnhealthy("Unexpected Win32 exception");
+                        _ = cb.HealthCheckUnhealthy("Unexpected Win32 exception", "wex");
                     }
                 }
                 using (cb.ScopeLine("catch (Exception ex)"))

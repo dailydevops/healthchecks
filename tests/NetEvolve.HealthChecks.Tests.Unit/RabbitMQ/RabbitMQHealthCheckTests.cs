@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using global::RabbitMQ.Client;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
@@ -280,6 +281,42 @@ public sealed class RabbitMQHealthCheckTests
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Degraded);
             _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: Degraded", StringComparison.Ordinal);
         }
+    }
+
+    [Test]
+    [SuppressMessage(
+        "Reliability",
+        "CA2025:Do not pass 'IDisposable' instances into unawaited tasks",
+        Justification = "As designed."
+    )]
+    public async Task AddRabbitMQ_WhenOnlyClientIsRegistered_ShouldBeHealthy(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var mockChannel = IChannel.Mock();
+        _ = mockChannel.IsOpen.Returns(true);
+        var mockConnection = IConnection.Mock();
+        _ = mockConnection.CreateChannelAsync(Any(), Any()).Returns(mockChannel);
+
+        var services = new ServiceCollection();
+        _ = services
+            .AddLogging()
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
+            .AddSingleton<IConnection>(mockConnection);
+        _ = services.AddHealthChecks().AddRabbitMQ(TestName);
+        await using var provider = services.BuildServiceProvider();
+
+        // Act
+        var report = await provider
+            .GetRequiredService<HealthCheckService>()
+            .CheckHealthAsync(cancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
+
+        // Assert
+        _ = await Assert.That(report.Entries[TestName].Description).IsEqualTo($"{TestName}: Healthy");
     }
 
     // Genuinely delays before completing, so the created channel task stays pending long

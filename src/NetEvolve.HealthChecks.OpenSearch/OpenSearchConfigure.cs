@@ -64,7 +64,7 @@ internal sealed class OpenSearchConfigure
 
     private ValidateOptionsResult ValidateCreationModeServiceProvider(OpenSearchOptions options)
     {
-        var client = options.KeyedService is null
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
             ? _serviceProvider.GetService<OpenSearchClient>()
             : _serviceProvider.GetKeyedService<OpenSearchClient>(options.KeyedService);
 

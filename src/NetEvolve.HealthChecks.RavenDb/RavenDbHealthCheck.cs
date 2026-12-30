@@ -8,7 +8,7 @@ using Raven.Client.Documents;
 using Raven.Client.ServerWide.Operations;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(RavenDbOptions))]
+[ConfigurableHealthCheck(typeof(RavenDbOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class RavenDbHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

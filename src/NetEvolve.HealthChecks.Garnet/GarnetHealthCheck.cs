@@ -13,7 +13,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(GarnetOptions))]
+[ConfigurableHealthCheck(typeof(GarnetOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class GarnetHealthCheck : IDisposable
 {
     private readonly ConcurrentDictionary<string, GarnetClient> _clients = new(StringComparer.OrdinalIgnoreCase);

@@ -64,7 +64,7 @@ internal sealed class ElasticsearchConfigure
 
     private ValidateOptionsResult ValidateCreationModeServiceProvider(ElasticsearchOptions options)
     {
-        var client = options.KeyedService is null
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
             ? _serviceProvider.GetService<ElasticsearchClient>()
             : _serviceProvider.GetKeyedService<ElasticsearchClient>(options.KeyedService);
 

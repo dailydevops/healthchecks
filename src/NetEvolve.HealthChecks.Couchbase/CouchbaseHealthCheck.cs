@@ -8,7 +8,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(CouchbaseOptions))]
+[ConfigurableHealthCheck(typeof(CouchbaseOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class CouchbaseHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
