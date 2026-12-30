@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: ServiceBusSubscriptionServiceProviderDegraded: Degraded,
+      name: ServiceBusSubscriptionServiceProviderDegraded,
+      status: Degraded,
+      tags: [
+        azure,
+        servicebus,
+        messaging
+      ]
+    }
+  ],
+  status: Degraded
+}

@@ -23,7 +23,7 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
 
     public ServiceBusSubscriptionHealthCheckTests(ServiceBusContainer container) => _container = container;
 
-    [Test, Skip("Unsupported Client. See https://github.com/Azure/azure-service-bus-emulator-installer/issues/17")]
+    [Test]
     public async Task AddAzureServiceBusSubscription_UseOptions_ModeServiceProvider_Healthy(
         CancellationToken cancellationToken = default
     ) =>
@@ -45,13 +45,13 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
             serviceBuilder: services =>
             {
                 services.AddAzureClients(clients =>
-                    _ = clients.AddServiceBusAdministrationClient(_container.ConnectionString)
+                    _ = clients.AddServiceBusAdministrationClient(_container.HttpConnectionString)
                 );
             },
             cancellationToken: cancellationToken
         );
 
-    [Test, Skip("Unsupported Client. See https://github.com/Azure/azure-service-bus-emulator-installer/issues/17")]
+    [Test]
     public async Task AddAzureServiceBusSubscription_UseOptions_WithKeyedService_Healthy(
         CancellationToken cancellationToken = default
     ) =>
@@ -71,7 +71,7 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
             serviceBuilder: services =>
             {
                 services.AddAzureClients(clients =>
-                    _ = clients.AddServiceBusAdministrationClient(_container.ConnectionString)
+                    _ = clients.AddServiceBusAdministrationClient(_container.HttpConnectionString)
                 );
                 _ = services.AddKeyedSingleton("test-key", (serviceProvider, _) =>
                     serviceProvider.GetRequiredService<ServiceBusAdministrationClient>()
@@ -137,7 +137,7 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
             cancellationToken: cancellationToken
         );
 
-    [Test, Skip("Unsupported Client. See https://github.com/Azure/azure-service-bus-emulator-installer/issues/17")]
+    [Test]
     public async Task AddAzureServiceBusSubscription_UseOptions_ModeConnectionString_Healthy(
         CancellationToken cancellationToken = default
     ) =>
@@ -149,7 +149,7 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
                     options =>
                     {
                         options.Mode = ClientCreationMode.ConnectionString;
-                        options.ConnectionString = _container.ConnectionString;
+                        options.ConnectionString = _container.HttpConnectionString;
                         options.TopicName = ServiceBusContainer.TopicName;
                         options.SubscriptionName = ServiceBusContainer.SubscriptionName;
                         options.Timeout = 10000; // Set a reasonable timeout
@@ -184,7 +184,7 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
             cancellationToken: cancellationToken
         );
 
-    [Test, Skip("Unsupported Client. See https://github.com/Azure/azure-service-bus-emulator-installer/issues/17")]
+    [Test]
     public async Task AddAzureServiceBusSubscription_UseOptions_ModeServiceProvider_SubscriptionNotExists_Unhealthy(
         CancellationToken cancellationToken = default
     ) =>
@@ -205,13 +205,14 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
             serviceBuilder: services =>
             {
                 services.AddAzureClients(clients =>
-                    _ = clients.AddServiceBusAdministrationClient(_container.ConnectionString)
+                    _ = clients.AddServiceBusAdministrationClient(_container.HttpConnectionString)
                 );
             },
+            clearJToken: ServiceBusContainer.RemoveResponseDetails,
             cancellationToken: cancellationToken
         );
 
-    [Test, Skip("Unsupported Client. See https://github.com/Azure/azure-service-bus-emulator-installer/issues/17")]
+    [Test]
     public async Task AddAzureServiceBusSubscription_UseOptions_ModeServiceProvider_TopicNotExists_Unhealthy(
         CancellationToken cancellationToken = default
     ) =>
@@ -232,9 +233,10 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
             serviceBuilder: services =>
             {
                 services.AddAzureClients(clients =>
-                    _ = clients.AddServiceBusAdministrationClient(_container.ConnectionString)
+                    _ = clients.AddServiceBusAdministrationClient(_container.HttpConnectionString)
                 );
             },
+            clearJToken: ServiceBusContainer.RemoveResponseDetails,
             cancellationToken: cancellationToken
         );
 
@@ -262,7 +264,7 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
             cancellationToken: cancellationToken
         );
 
-    [Test, Skip("Unsupported Client. See https://github.com/Azure/azure-service-bus-emulator-installer/issues/17")]
+    [Test]
     public async Task AddAzureServiceBusSubscription_UseOptions_ModeServiceProvider_Timeout_Degraded(
         CancellationToken cancellationToken = default
     ) =>
@@ -284,7 +286,7 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
             serviceBuilder: services =>
             {
                 services.AddAzureClients(clients =>
-                    _ = clients.AddServiceBusAdministrationClient(_container.ConnectionString)
+                    _ = clients.AddServiceBusAdministrationClient(_container.HttpConnectionString)
                 );
             },
             cancellationToken: cancellationToken
@@ -317,7 +319,7 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
 
     // Configuration-based tests
 
-    [Test, Skip("Unsupported Client. See https://github.com/Azure/azure-service-bus-emulator-installer/issues/17")]
+    [Test]
     public async Task AddAzureServiceBusSubscription_UseConfiguration_EnablePeekMode_Healthy(
         CancellationToken cancellationToken = default
     ) =>
@@ -391,7 +393,7 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
             cancellationToken: cancellationToken
         );
 
-    [Test, Skip("Unsupported Client. See https://github.com/Azure/azure-service-bus-emulator-installer/issues/17")]
+    [Test]
     public async Task AddAzureServiceBusSubscription_UseConfiguration_EnablePeekMode_SubscriptionNotExists_Unhealthy(
         CancellationToken cancellationToken = default
     ) =>
@@ -422,10 +424,16 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
                 };
                 _ = config.AddInMemoryCollection(values);
             },
+            // The emulator closes the connection with a message that does not name the missing subscription.
+            clearJToken: token =>
+            {
+                token?["results"]?[0]?["exception"]?["message"]?.Parent?.Remove();
+                return token;
+            },
             cancellationToken: cancellationToken
         );
 
-    [Test, Skip("Unsupported Client. See https://github.com/Azure/azure-service-bus-emulator-installer/issues/17")]
+    [Test]
     public async Task AddAzureServiceBusSubscription_UseConfiguration_EnablePeekMode_TopicNotExists_Unhealthy(
         CancellationToken cancellationToken = default
     ) =>
