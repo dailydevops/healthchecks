@@ -81,7 +81,6 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
         );
 
     [Test]
-    [SkipOnFailure]
     public async Task AddAzureServiceBusSubscription_UseOptions_EnablePeekModeServiceProvider_Healthy(
         CancellationToken cancellationToken = default
     ) =>
@@ -107,7 +106,6 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
         );
 
     [Test]
-    [SkipOnFailure]
     public async Task AddAzureServiceBusSubscription_UseOptions_EnablePeekModeKeyedService_Healthy(
         CancellationToken cancellationToken = default
     ) =>
