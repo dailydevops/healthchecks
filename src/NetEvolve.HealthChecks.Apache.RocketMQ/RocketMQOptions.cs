@@ -26,6 +26,9 @@ public sealed record RocketMQOptions
     /// Gets or sets the access key for authenticating with the RocketMQ broker.
     /// Returns <see langword="null"/> if the value is null, empty, or whitespace.
     /// </summary>
+    /// <remarks>
+    /// Must be set together with <see cref="AccessSecret"/>.
+    /// </remarks>
     public string? AccessKey
     {
         get
@@ -44,6 +47,9 @@ public sealed record RocketMQOptions
     /// Gets or sets the access secret for authenticating with the RocketMQ broker.
     /// Returns <see langword="null"/> if the value is null, empty, or whitespace.
     /// </summary>
+    /// <remarks>
+    /// Must be set together with <see cref="AccessKey"/>.
+    /// </remarks>
     public string? AccessSecret
     {
         get

@@ -194,4 +194,40 @@ public sealed class RocketMQConfigureTests
             _ = await Assert.That(options.Timeout).IsEqualTo(200);
         }
     }
+
+    [Test]
+    [Arguments("synthetic-key", null, false)]
+    [Arguments("synthetic-key", " ", false)]
+    [Arguments(null, "synthetic-secret", false)]
+    [Arguments("", "synthetic-secret", false)]
+    [Arguments("synthetic-key", "synthetic-secret", true)]
+    [Arguments(null, null, true)]
+    public async Task Validate_WithCredentials_SucceedsOnlyForBothOrNone(
+        string? accessKey,
+        string? accessSecret,
+        bool expected
+    )
+    {
+        // Arrange
+        var configure = new RocketMQConfigure(new ConfigurationBuilder().Build());
+        var options = new RocketMQOptions
+        {
+            Endpoint = "127.0.0.1:8081",
+            Topic = "test-topic",
+            AccessKey = accessKey,
+            AccessSecret = accessSecret,
+        };
+
+        // Act
+        var result = configure.Validate("Test", options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Succeeded).IsEqualTo(expected);
+            _ = await Assert
+                .That(result.FailureMessage)
+                .IsEqualTo(expected ? null : "The access key and the access secret must be set together.");
+        }
+    }
 }
