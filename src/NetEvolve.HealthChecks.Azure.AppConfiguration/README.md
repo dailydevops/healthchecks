@@ -18,6 +18,8 @@ The health check is a liveness check. It requests a single configuration setting
 If the operation needs longer than the configured timeout, the health check will return `Degraded`.
 If the setting does not exist or the store cannot be accessed, the health check will return `Unhealthy`.
 
+:warning: Every execution sends a request that counts against the [request quota](https://learn.microsoft.com/azure/azure-app-configuration/faq#are-there-any-limits-on-the-number-of-requests-made-to-app-configuration) of the store. A store in the Free tier allows 1,000 requests per day and then rejects all requests until midnight UTC, including those of your application. Use a longer interval for such a store and take the number of instances into account. For health check publishers, set `HealthCheckRegistration.Period`. For external probes that call a health endpoint, change the interval of the caller.
+
 ## Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
 ```csharp

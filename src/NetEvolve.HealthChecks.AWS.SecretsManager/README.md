@@ -67,7 +67,7 @@ var builder = services.AddHealthChecks();
 builder.AddAWSSecretsManager("<name>", options =>
 {
     options.ServiceUrl = "<service-url>"; // required if RegionEndpoint is not set, for example https://secretsmanager.eu-central-1.amazonaws.com
-    options.RegionEndpoint = RegionEndpoint.EUCentral1; // required if ServiceUrl is not set
+    options.RegionEndpoint = Amazon.RegionEndpoint.EUCentral1; // required if ServiceUrl is not set
     options.SecretName = "<secret-name>"; // required
     options.Mode = CreationMode.BasicAuthentication; // optional, uses the default AWS credentials if not specified
     options.AccessKey = "<access-key>"; // required for BasicAuthentication

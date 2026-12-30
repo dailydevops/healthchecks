@@ -14,7 +14,7 @@ public sealed record ElasticComputeCloudOptions
     public string? AccessKey { get; set; }
 
     /// <summary>
-    /// Gets or sets the name of the EC2 instance to check.
+    /// Gets or sets the name of the EC2 key pair to look up. This value is required.
     /// </summary>
     public string? KeyName { get; set; }
 

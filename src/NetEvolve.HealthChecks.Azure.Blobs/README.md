@@ -23,6 +23,9 @@ using NetEvolve.HealthChecks.Azure.Blobs;
 ```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
+### Client creation
+In the mode `ServiceProvider`, the health check uses the `BlobServiceClient` that is registered in the service collection. In the mode `AzureSasCredential`, `ServiceUri` must contain the SAS token.
+
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
 - `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration based approach.
@@ -66,6 +69,51 @@ builder.AddBlobContainerAvailability("<name>", options =>
     options.Mode = BlobClientCreationMode.ConnectionString; // required
     options.ConnectionString = "<connection-string>"; // required when `Mode` is `ConnectionString`
     options.ContainerName = "<container-name>"; // required
+    options.Timeout = 100; // optional, default is 100 milliseconds
+});
+```
+
+## Health Check - Azure Blob Service Availability
+The health check is a liveness check. It lists the containers of the storage account to check that the Azure Blob Service is reachable. It does not check a specific container. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable, the health check will return `Unhealthy`.
+
+The parameters are the same as for the container.
+
+### Variant 1: Configuration based
+The first one is to use the configuration based approach. Therefore, you have to add the configuration section `HealthChecks:AzureBlob` to your `appsettings.json` file.
+```csharp
+var builder = services.AddHealthChecks();
+
+builder.AddBlobServiceAvailability("<name>");
+```
+
+The configuration looks like this:
+```json
+{
+  ..., // other configuration
+  "HealthChecks": {
+    "AzureBlob": {
+      "<name>": {
+        "Mode": "<client-creation-mode>", // required, either `ServiceProvider`, `DefaultAzureCredentials`, `ConnectionString`, `SharedKey` or `AzureSasCredential`
+        "ConnectionString": "<connection-string>", // required when `Mode` is `ConnectionString`
+        "ServiceUri": "<service-uri>", // required when `Mode` is `DefaultAzureCredentials`, `SharedKey` or `AzureSasCredential`
+        "AccountName": "<account-name>", // required when `Mode` is `SharedKey`
+        "AccountKey": "<account-key>", // required when `Mode` is `SharedKey`
+        "Timeout": "<timeout>" // optional, default is 100 milliseconds
+      }
+    }
+  }
+}
+```
+
+### Variant 2: Options based
+The second one is to use the options based approach. Therefore, you have to create an instance of `BlobServiceAvailableOptions` and provide the configuration.
+```csharp
+var builder = services.AddHealthChecks();
+
+builder.AddBlobServiceAvailability("<name>", options =>
+{
+    options.Mode = BlobClientCreationMode.ConnectionString; // required
+    options.ConnectionString = "<connection-string>"; // required when `Mode` is `ConnectionString`
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```

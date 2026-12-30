@@ -49,7 +49,7 @@ The configuration looks like this:
     "OCI:NoSQL": {
       "<name>": {
         "TableNameOrId": "<table-name-or-ocid>", // required
-        "CompartmentId": "<compartment-ocid>", // optional, required if `TableNameOrId` is a name
+        "CompartmentId": "<compartment-ocid>", // optional, often needed if `TableNameOrId` is a name
         "KeyedService": "<key>", // optional, used when multiple clients are registered
         "Timeout": 100 // optional, timeout in milliseconds, default is 100 milliseconds
       }
@@ -66,7 +66,7 @@ var builder = services.AddHealthChecks();
 builder.AddOCINoSQL("<name>", options =>
 {
     options.TableNameOrId = "<table-name-or-ocid>"; // required
-    options.CompartmentId = "<compartment-ocid>"; // optional, required if `TableNameOrId` is a name
+    options.CompartmentId = "<compartment-ocid>"; // optional, often needed if `TableNameOrId` is a name
     options.KeyedService = "<key>"; // optional, used when multiple clients are registered
     options.Timeout = 100; // optional, timeout in milliseconds, default is 100 milliseconds
 });
