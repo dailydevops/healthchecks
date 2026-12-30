@@ -48,7 +48,8 @@ internal sealed partial class ElasticsearchHealthCheck : IDisposable
 
         var response = await client.PingAsync(cancellationToken).ConfigureAwait(false);
 
-        return response.IsValidResponse;
+        // The client accepts a 404 answer as valid, because it stands for a missing document in other requests.
+        return response.IsValidResponse && response.ApiCallDetails.HasSuccessfulStatusCode;
     }
 
     private ElasticsearchClient GetClient(string name, ElasticsearchOptions options, IServiceProvider serviceProvider)
