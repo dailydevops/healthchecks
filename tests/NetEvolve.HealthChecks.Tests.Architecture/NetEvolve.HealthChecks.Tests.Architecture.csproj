@@ -74,6 +74,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Npgsql\NetEvolve.HealthChecks.Npgsql.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Functions\NetEvolve.HealthChecks.OCI.Functions.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.KeyManagement\NetEvolve.HealthChecks.OCI.KeyManagement.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.NoSQL\NetEvolve.HealthChecks.OCI.NoSQL.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.ObjectStorage\NetEvolve.HealthChecks.OCI.ObjectStorage.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Queue\NetEvolve.HealthChecks.OCI.Queue.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Secrets\NetEvolve.HealthChecks.OCI.Secrets.csproj" />
