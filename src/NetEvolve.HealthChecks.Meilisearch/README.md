@@ -68,13 +68,6 @@ builder.AddMeilisearch("<name>", options =>
     options.Host = "<host_url>"; // Required when Mode set to 'MeilisearchClientCreationMode.Internal'
     options.ApiKey = "<api_key>"; // Optional, used when Mode set to 'MeilisearchClientCreationMode.Internal'
     options.Timeout = <timeout>; // Optional, defaults to 100 milliseconds
-
-    // Optional, defaults to NetEvolve.HealthChecks.Meilisearch.DefaultCommandAsync
-    options.CommandAsync = async (client, cancellationToken) =>
-    {
-        // Your custom health check logic here.
-        // Should return true if the health check is successful, false otherwise.
-    };
 });
 ```
 
