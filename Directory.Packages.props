@@ -28,7 +28,7 @@
     <PackageVersion Include="AWSSDK.EC2" Version="4.1.103" />
     <PackageVersion Include="AWSSDK.KeyManagementService" Version="4.1.101" />
     <PackageVersion Include="AWSSDK.Kinesis" Version="4.1.100.1" />
-    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.2" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.3" />
     <PackageVersion Include="AWSSDK.SecretsManager" Version="4.1.100.1" />
     <PackageVersion Include="AWSSDK.SimpleNotificationService" Version="4.1.100.1" />
     <PackageVersion Include="AWSSDK.SimpleSystemsManagement" Version="4.1.100.1" />
