@@ -8,6 +8,8 @@ using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using Amazon.EC2;
 using Amazon.EC2.Model;
+using Amazon.KeyManagementService;
+using Amazon.KeyManagementService.Model;
 using Amazon.Kinesis;
 using Amazon.Kinesis.Model;
 using Amazon.S3;
@@ -33,6 +35,8 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
     internal const string QueueName = "test-queue";
     internal const string TableName = "test-table";
     internal const string AlarmName = "test-alarm";
+    internal const string KeyAlias = "alias/test-key";
+    internal const string DisabledKeyAlias = "alias/disabled-key";
     internal const string StreamName = "test-stream";
     internal const string ParameterName = "test-parameter";
     internal const string SecretName = "test-secret";
@@ -67,6 +71,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
                 CreateSecretsManagerDefaults(cancellationToken),
                 CreateSystemsManagerDefaults(cancellationToken),
                 CreateKinesisDefaults(cancellationToken),
+                CreateKMSDefaults(cancellationToken),
                 CreateCloudWatchDefaults(cancellationToken)
             )
             .ConfigureAwait(false);
@@ -329,5 +334,33 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
         _ = await client
             .CreateStreamAsync(new CreateStreamRequest { StreamName = StreamName, ShardCount = 1 }, cancellationToken)
             .ConfigureAwait(false);
+    }
+
+    private async Task CreateKMSDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var client = new AmazonKeyManagementServiceClient(
+            AccessKey,
+            SecretKey,
+            new AmazonKeyManagementServiceConfig { ServiceURL = ConnectionString }
+        );
+        foreach (var alias in new[] { KeyAlias, DisabledKeyAlias })
+        {
+            var key = await client.CreateKeyAsync(new CreateKeyRequest(), cancellationToken).ConfigureAwait(false);
+            _ = await client
+                .CreateAliasAsync(
+                    new CreateAliasRequest { AliasName = alias, TargetKeyId = key.KeyMetadata.KeyId },
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+
+            if (alias == DisabledKeyAlias)
+            {
+                _ = await client
+                    .DisableKeyAsync(new DisableKeyRequest { KeyId = key.KeyMetadata.KeyId }, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+        }
     }
 }

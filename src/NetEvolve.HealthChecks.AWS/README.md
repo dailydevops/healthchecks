@@ -13,6 +13,7 @@ This bundle package provides health checks for various AWS services. For specifi
 - [AWS CloudWatch](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.CloudWatch/)
 - [AWS DynamoDB](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.DynamoDB/)
 - [AWS Elastic Compute Cloud (EC2)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.EC2/)
+- [AWS Key Management Service (KMS)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.KMS/)
 - [AWS Secrets Manager](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.SecretsManager/)
 - [AWS Simple Notification Service (SNS)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.SNS/)
 - [AWS Simple Queue Service (SQS)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.SQS/)
