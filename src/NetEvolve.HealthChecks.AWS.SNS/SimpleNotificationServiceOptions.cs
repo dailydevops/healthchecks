@@ -16,6 +16,10 @@ public sealed record SimpleNotificationServiceOptions
     /// <summary>
     /// Gets or sets the creation mode for the SNS client.
     /// </summary>
+    /// <remarks>
+    /// Required if <see cref="AccessKey"/> or <see cref="SecretKey"/> is set.
+    /// Without a mode, the default AWS credentials are used.
+    /// </remarks>
     public CreationMode? Mode { get; set; }
 
     /// <summary>
@@ -24,7 +28,10 @@ public sealed record SimpleNotificationServiceOptions
     public string? SecretKey { get; set; }
 
 #pragma warning disable CA1056 // URI-like properties should not be strings
-    /// <inheritdoc cref="ClientConfig.ServiceURL"/>
+    /// <summary>
+    /// Gets or sets the URL of the service. It takes precedence over the endpoint of <see cref="RegionEndpoint"/>.
+    /// </summary>
+    /// <remarks>Required if <see cref="RegionEndpoint"/> is not set.</remarks>
     public string? ServiceUrl { get; set; }
 #pragma warning restore CA1056 // URI-like properties should not be strings
 
@@ -39,11 +46,16 @@ public sealed record SimpleNotificationServiceOptions
     public int Timeout { get; set; } = 100;
 
     /// <summary>
-    /// Gets or sets the subscription identifier for the SNS topic.
+    /// Gets or sets the subscription of the SNS topic to check. Required.
     /// </summary>
+    /// <remarks>
+    /// The value is compared with the end of the subscription ARN, so it can be the complete ARN or its last part.
+    /// </remarks>
     public string? Subscription { get; set; }
 
-    /// <inheritdoc cref="ClientConfig.RegionEndpoint"/>
+    /// <summary>
+    /// Gets or sets the AWS region. If <see cref="ServiceUrl"/> is set as well, the region is only used to sign requests.
+    /// </summary>
     public RegionEndpoint? RegionEndpoint { get; set; }
 
     /// <summary>

@@ -16,7 +16,9 @@ dotnet add package NetEvolve.HealthChecks.AWS.DynamoDB
 ```
 
 ## Health Check - AWS DynamoDB Liveness
-The health check verifies that a specified DynamoDB table exists and is accessible by performing a DescribeTable operation.
+The health check verifies that a specified DynamoDB table exists and is accessible by performing a DescribeTable operation. The table has to be `ACTIVE` or `UPDATING`.
+If the service needs longer than the configured timeout to respond, the health check will return `Degraded`.
+If the service is not reachable, or the table does not exist or has any other status, the health check will return `Unhealthy`.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.AWS.DynamoDB` and add the health check to the service collection.
@@ -45,9 +47,11 @@ The configuration looks like this:
     "HealthChecks": {
         "AWSDynamoDB": {
             "<name>": {
-                "Region": "<aws-region>", // optional, uses default AWS region if not specified
-                "AccessKey": "<access-key>", // optional, uses default AWS credentials if not specified
-                "SecretKey": "<secret-key>", // optional, uses default AWS credentials if not specified
+                "ServiceUrl": "<service-url>", // required if RegionEndpoint is not set, for example https://dynamodb.eu-central-1.amazonaws.com
+                "RegionEndpoint": "<aws-region>", // required if ServiceUrl is not set, for example eu-central-1
+                "Mode": "BasicAuthentication", // optional, uses the default AWS credentials if not specified
+                "AccessKey": "<access-key>", // required for BasicAuthentication
+                "SecretKey": "<secret-key>", // required for BasicAuthentication
                 "TableName": "<table-name>", // required
                 "Timeout": "<timeout>" // optional, default is 100 milliseconds
             }
@@ -64,13 +68,27 @@ var builder = services.AddHealthChecks();
 builder.AddAWSDynamoDB("<name>", options =>
 {
         options.TableName = "<table-name>"; // required
-        options.Region = "<aws-region>"; // optional, uses default AWS region if not specified
-        options.AccessKey = "<access-key>"; // optional, uses default AWS credentials if not specified
-        options.SecretKey = "<secret-key>"; // optional, uses default AWS credentials if not specified
+        options.ServiceUrl = "<service-url>"; // required if RegionEndpoint is not set, for example https://dynamodb.eu-central-1.amazonaws.com
+        options.RegionEndpoint = RegionEndpoint.EUCentral1; // required if ServiceUrl is not set
+        options.Mode = CreationMode.BasicAuthentication; // optional, uses the default AWS credentials if not specified
+        options.AccessKey = "<access-key>"; // required for BasicAuthentication
+        options.SecretKey = "<secret-key>"; // required for BasicAuthentication
         options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
         ... // other configuration
 });
 ```
+
+### Service URL and region
+- If `ServiceUrl` is set, the health check always uses it. `RegionEndpoint` then only determines the region that is used to sign requests.
+- If only `RegionEndpoint` is set, the health check uses the public AWS endpoint of that region.
+- At least one of the two values is required.
+
+:warning: Earlier versions ignored `ServiceUrl` if `RegionEndpoint` was set as well. If you only want to use the region, remove any placeholder from `ServiceUrl`. They also ignored `RegionEndpoint` in the configuration section, it takes effect now.
+
+### Credentials
+Without `Mode`, the health check uses the default AWS credentials. To use `AccessKey` and `SecretKey`, set `Mode` to `BasicAuthentication`.
+
+:warning: Keys without `Mode` are rejected, and the health check returns `Unhealthy`. Earlier versions ignored them and used the default AWS credentials.
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 

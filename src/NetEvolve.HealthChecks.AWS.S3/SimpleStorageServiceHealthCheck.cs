@@ -68,16 +68,20 @@ internal sealed partial class SimpleStorageServiceHealthCheck : IDisposable
 
     private static AmazonS3Client CreateClient(SimpleStorageServiceOptions options)
     {
-        var config = new AmazonS3Config { ServiceURL = options.ServiceUrl };
+        var config = new AmazonS3Config();
+        // Both properties reset each other, even if the assigned value is null.
+        if (!string.IsNullOrWhiteSpace(options.ServiceUrl))
+        {
+            config.ServiceURL = options.ServiceUrl;
+            config.AuthenticationRegion = options.RegionEndpoint?.SystemName;
+        }
+        else
+        {
+            config.RegionEndpoint = options.RegionEndpoint;
+        }
 
         var credentials = options.GetCredentials();
 
-        return (credentials is not null, options.RegionEndpoint is not null) switch
-        {
-            (true, true) => new AmazonS3Client(credentials, options.RegionEndpoint),
-            (true, false) => new AmazonS3Client(credentials, config),
-            (false, true) => new AmazonS3Client(options.RegionEndpoint),
-            _ => new AmazonS3Client(config),
-        };
+        return credentials is null ? new AmazonS3Client(config) : new AmazonS3Client(credentials, config);
     }
 }
