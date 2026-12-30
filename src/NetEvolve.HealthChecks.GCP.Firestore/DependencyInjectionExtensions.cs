@@ -24,7 +24,8 @@ public static partial class DependencyInjectionExtensions
     /// <param name="tags">An optional list of tags to associate with the health check.</param>
     /// <returns>The <see cref="IHealthChecksBuilder"/> so that additional calls can be chained.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="builder"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentNullException">Thrown when <paramref name="name"/> is <see langword="null"/> or empty.</exception>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="name"/> is empty or <c>whitespace</c>.</exception>
     /// <exception cref="ArgumentException">Thrown when <paramref name="name"/> is already in use.</exception>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="tags"/> is <see langword="null"/>.</exception>
     public static IHealthChecksBuilder AddFirestore(

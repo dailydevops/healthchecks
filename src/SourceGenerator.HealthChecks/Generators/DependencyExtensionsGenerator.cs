@@ -62,6 +62,7 @@ internal sealed class DependencyExtensionsGenerator : IIncrementalGenerator
             {
                 _ = builder
                     .AppendLine("ArgumentNullException.ThrowIfNull(builder);")
+                    .AppendLine("ArgumentException.ThrowIfNullOrWhiteSpace(name);")
                     .AppendLine("var options = new HealthCheckServiceOptions();");
 
                 using (
