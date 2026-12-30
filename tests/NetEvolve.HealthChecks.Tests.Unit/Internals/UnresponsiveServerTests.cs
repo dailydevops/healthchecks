@@ -10,6 +10,9 @@ using System.Threading.Tasks;
 using global::Minio;
 using Confluent.Kafka;
 using global::Milvus.Client;
+using Google.Cloud.Firestore;
+using Google.Cloud.SecretManager.V1;
+using Google.Cloud.Storage.V1;
 using Grpc.Core;
 using KurrentDB.Client;
 using Microsoft.AspNetCore.Http;
@@ -20,6 +23,9 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NetEvolve.HealthChecks.Apache.Kafka;
 using NetEvolve.HealthChecks.Consul;
+using NetEvolve.HealthChecks.GCP.Firestore;
+using NetEvolve.HealthChecks.GCP.SecretManager;
+using NetEvolve.HealthChecks.GCP.Storage;
 using NetEvolve.HealthChecks.Http;
 using NetEvolve.HealthChecks.KurrentDb;
 using NetEvolve.HealthChecks.Milvus;
@@ -72,6 +78,40 @@ public sealed class UnresponsiveServerTests
                 options.Mode = NetEvolve.HealthChecks.Redpanda.ProducerHandleMode.Create;
                 options.Topic = "test";
             }),
+        ["Firestore"] = static (builder, tcpServer, server) =>
+        {
+            _ = builder.Services.AddSingleton(_ =>
+                new FirestoreDbBuilder
+                {
+                    ProjectId = "test",
+                    Endpoint = server.Authority,
+                    ChannelCredentials = ChannelCredentials.Insecure,
+                }.Build()
+            );
+            _ = builder.AddFirestore("Test");
+        },
+        ["SecretManager"] = static (builder, tcpServer, server) =>
+        {
+            _ = builder.Services.AddSingleton(_ =>
+                new SecretManagerServiceClientBuilder
+                {
+                    Endpoint = server.Authority,
+                    ChannelCredentials = ChannelCredentials.Insecure,
+                }.Build()
+            );
+            _ = builder.AddSecretManager("Test", options =>
+            {
+                options.ProjectId = "test";
+                options.SecretId = "test";
+            });
+        },
+        ["CloudStorage"] = static (builder, server, grpcServer) =>
+        {
+            _ = builder.Services.AddSingleton(_ =>
+                new StorageClientBuilder { BaseUri = $"{server}storage/v1/", UnauthenticatedAccess = true }.Build()
+            );
+            _ = builder.AddCloudStorage("Test", options => options.BucketName = "test");
+        },
     };
 
     public static IEnumerable<string> GetPackages() => _packages.Keys;
