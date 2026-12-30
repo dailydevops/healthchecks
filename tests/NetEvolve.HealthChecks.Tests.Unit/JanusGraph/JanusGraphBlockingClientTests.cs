@@ -46,7 +46,9 @@ public sealed class JanusGraphBlockingClientTests
 
         client.Release();
         var isLeft = await client.Left.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
-        _ = await Assert.That(async () => await reportTask).Throws<OperationCanceledException>();
+        _ = await Assert
+            .That(async () => await reportTask.WaitAsync(cancellationToken))
+            .Throws<OperationCanceledException>();
 
         // Assert
         using (Assert.Multiple())
