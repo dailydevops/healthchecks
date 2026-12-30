@@ -18,6 +18,8 @@ The health check is a liveness check. It checks if the Couchbase Server is avail
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
+The health check pings the key-value and the query service. It is `Healthy` only if at least one endpoint was reported and all reported endpoints are available. The client reports only the endpoints it knows, so a missing key-value endpoint is not treated as a failure as long as another endpoint responds.
+
 ### Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
 ```csharp
