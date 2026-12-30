@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Testcontainers.FirebirdSql;
@@ -15,6 +16,11 @@ public sealed class FirebirdDatabase : IAsyncInitializer, IAsyncDisposable
         .Build();
 
     public string ConnectionString => _database.GetConnectionString();
+
+    public Task PauseAsync(CancellationToken cancellationToken = default) => _database.PauseAsync(cancellationToken);
+
+    public Task UnpauseAsync(CancellationToken cancellationToken = default) =>
+        _database.UnpauseAsync(cancellationToken);
 
     public async ValueTask DisposeAsync() => await _database.DisposeAsync().ConfigureAwait(false);
 
