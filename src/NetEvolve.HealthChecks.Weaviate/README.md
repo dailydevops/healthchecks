@@ -27,6 +27,8 @@ Therefore, you can use two different approaches. In both approaches you have to 
 
 The health check uses the `WeaviateClient` that is registered in the service collection.
 
+:warning: A `WeaviateClient` that is initialized on first use cannot recover from a failed initialization, only a restart of the application helps. The health check does not start the initialization while the instance is unreachable or not ready, but the initialization can still fail for other reasons, for example an authentication error or an unreachable gRPC endpoint, or when the application itself uses the client during an outage. Therefore, we recommend the eager initialization of the client.
+
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
 - `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration based approach.
