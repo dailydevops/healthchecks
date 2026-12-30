@@ -75,6 +75,7 @@
     <PackageReference Include="RabbitMQ.Client" />
     <PackageReference Include="RavenDB.Client" />
     <PackageReference Include="SolrNet.Microsoft.DependencyInjection" />
+    <PackageReference Include="SSH.NET" />
     <PackageReference Include="StackExchange.Redis" />
     <PackageReference Include="System.Data.Odbc" />
     <PackageReference Include="System.Data.SQLite" />
@@ -147,6 +148,7 @@
     <PackageReference Include="Testcontainers.Redpanda" />
     <PackageReference Include="Testcontainers.Seq" />
     <PackageReference Include="Testcontainers.ServiceBus" />
+    <PackageReference Include="Testcontainers.Sftp" />
     <PackageReference Include="Testcontainers.Vault" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="VaultSharp" />
@@ -232,6 +234,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Redis\NetEvolve.HealthChecks.Redis.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Redpanda\NetEvolve.HealthChecks.Redpanda.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Seq\NetEvolve.HealthChecks.Seq.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Sftp\NetEvolve.HealthChecks.Sftp.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Smtp\NetEvolve.HealthChecks.Smtp.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Devart\NetEvolve.HealthChecks.SQLite.Devart.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Legacy\NetEvolve.HealthChecks.SQLite.Legacy.csproj" />

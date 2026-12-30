@@ -184,6 +184,7 @@
     <PackageVersion Include="Testcontainers.Redpanda" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.Seq" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.ServiceBus" Version="4.17.0" />
+    <PackageVersion Include="Testcontainers.Sftp" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.Vault" Version="4.17.0" />
     <PackageVersion Include="TngTech.ArchUnitNET.TUnit" Version="0.13.5" />
     <PackageVersion Include="TUnit" Version="1.95.10" />

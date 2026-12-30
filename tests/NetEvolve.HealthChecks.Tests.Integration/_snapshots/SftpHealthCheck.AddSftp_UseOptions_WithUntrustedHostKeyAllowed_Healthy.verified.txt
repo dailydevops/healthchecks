@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWithUntrustedHostKeyAllowedHealthy: Healthy,
+      name: TestContainerWithUntrustedHostKeyAllowedHealthy,
+      status: Healthy,
+      tags: [
+        sftp,
+        ssh
+      ]
+    }
+  ],
+  status: Healthy
+}

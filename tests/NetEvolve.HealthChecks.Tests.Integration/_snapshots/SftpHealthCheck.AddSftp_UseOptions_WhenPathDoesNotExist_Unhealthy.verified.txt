@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWhenPathDoesNotExistUnhealthy: The configured path does not exist.,
+      name: TestContainerWhenPathDoesNotExistUnhealthy,
+      status: Unhealthy,
+      tags: [
+        sftp,
+        ssh
+      ]
+    }
+  ],
+  status: Unhealthy
+}
