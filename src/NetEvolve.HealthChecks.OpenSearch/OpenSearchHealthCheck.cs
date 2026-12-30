@@ -71,10 +71,13 @@ internal sealed partial class OpenSearchHealthCheck
 
     private static OpenSearchClient CreateClient(OpenSearchOptions options)
     {
-        var uri = new Uri(options.ConnectionStrings[0]);
+        var nodes = options.ConnectionStrings.Select(connectionString => new Uri(connectionString)).ToArray();
 
 #pragma warning disable CA2000 // Dispose objects before losing scope
-        var settings = new ConnectionSettings(uri);
+        var settings =
+            nodes.Length == 1
+                ? new ConnectionSettings(nodes[0])
+                : new ConnectionSettings(new global::OpenSearch.Net.StaticConnectionPool(nodes));
 #pragma warning restore CA2000 // Dispose objects before losing scope
 
         if (options.AllowInsecureCertificates)
