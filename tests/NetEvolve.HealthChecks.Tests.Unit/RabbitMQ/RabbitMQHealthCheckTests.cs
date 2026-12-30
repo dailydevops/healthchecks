@@ -316,8 +316,19 @@ public sealed class RabbitMQHealthCheckTests
 
         var optionsMonitor = IOptionsMonitor<RabbitMQOptions>.Mock();
         _ = optionsMonitor.Get(TestName).Returns(new RabbitMQOptions { Timeout = 10_000 });
+        var resolved = 0;
+        var joining = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var serviceProvider = new ServiceCollection()
-            .AddSingleton<IConnection>(mockConnection)
+            .AddTransient<IConnection>(provider =>
+            {
+                // Every probe resolves the connection right before it asks for a channel.
+                if (Interlocked.Increment(ref resolved) == 2)
+                {
+                    _ = joining.TrySetResult();
+                }
+
+                return mockConnection;
+            })
             .BuildServiceProvider();
         var healthCheck = new RabbitMQHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
@@ -335,6 +346,9 @@ public sealed class RabbitMQHealthCheckTests
             .That(async () => await canceled.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken))
             .Throws<OperationCanceledException>();
         var next = healthCheck.CheckHealthAsync(context, cancellationToken);
+        // The next probe has to join the pending channel before the broker answers.
+        await joining.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+        await Task.Delay(100, cancellationToken);
         _ = openOk.TrySetResult();
 
         // Assert
