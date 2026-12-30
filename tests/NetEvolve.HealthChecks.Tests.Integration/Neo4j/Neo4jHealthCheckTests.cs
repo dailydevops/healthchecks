@@ -102,7 +102,8 @@ public class Neo4jHealthCheckTests : HealthCheckTestBase, IAsyncInitializer, IDi
                     options.CommandAsync = async (driver, cancellationToken) =>
                     {
                         await using var session = driver.AsyncSession();
-                        _ = await session.RunAsync("INVALID QUERY", cancellationToken).ConfigureAwait(false);
+                        var cursor = await session.RunAsync("INVALID QUERY").ConfigureAwait(false);
+                        _ = await cursor.ConsumeAsync().ConfigureAwait(false);
                         return true;
                     };
                 });

@@ -1,12 +1,14 @@
 ﻿namespace NetEvolve.HealthChecks.Tests.Unit.Ollama;
 
 using System;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.Ollama;
+using NetEvolve.HealthChecks.Tests.Unit.Internals;
 using TUnit.Mocks;
 
 [TestGroup(nameof(Ollama))]
@@ -85,6 +87,32 @@ public sealed class OllamaHealthCheckTests
         {
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: Missing configuration.");
+        }
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenConnectionIsRefused_ShouldReturnUnhealthy(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var endpoint = new RefusedEndpoint();
+
+        // Act
+        var entry = await HealthCheckRunner.RunAsync(healthChecks => healthChecks.AddOllama("Test", options =>
+                {
+                    options.ClientMode = ClientMode.ServiceUrl;
+                    options.Uri = new Uri(endpoint.Address);
+                    options.Timeout = 10_000;
+                }), cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(entry.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(entry.Exception).IsTypeOf<HttpRequestException>();
         }
     }
 }

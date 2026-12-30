@@ -27,7 +27,6 @@ public class JanusGraphHealthCheckTests : HealthCheckTestBase
     }
 
     [Test]
-    [SkipOnFailure]
     public async Task AddJanusGraph_UseOptions_Healthy(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -42,7 +41,6 @@ public class JanusGraphHealthCheckTests : HealthCheckTestBase
     }
 
     [Test]
-    [SkipOnFailure]
     public async Task AddJanusGraph_UseOptionsWithKeyedService_Healthy(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -56,7 +54,6 @@ public class JanusGraphHealthCheckTests : HealthCheckTestBase
     }
 
     [Test]
-    [SkipOnFailure]
     public async Task AddJanusGraph_UseOptionsDoubleRegistered_Healthy()
     {
         using var client = new GremlinClient(_database.Server, _serializer);
@@ -107,7 +104,6 @@ public class JanusGraphHealthCheckTests : HealthCheckTestBase
     }
 
     [Test]
-    [SkipOnFailure]
     public async Task AddJanusGraph_UseConfiguration_Healthy(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -130,7 +126,6 @@ public class JanusGraphHealthCheckTests : HealthCheckTestBase
     }
 
     [Test]
-    [SkipOnFailure]
     public async Task AddJanusGraph_UseConfigurationWithKeyedService_Healthy(
         CancellationToken cancellationToken = default
     )
