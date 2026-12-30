@@ -22,6 +22,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NetEvolve.HealthChecks.Apache.Kafka;
+using NetEvolve.HealthChecks.AWS.S3;
+using NetEvolve.HealthChecks.AWS.SQS;
 using NetEvolve.HealthChecks.Consul;
 using NetEvolve.HealthChecks.GCP.Firestore;
 using NetEvolve.HealthChecks.GCP.SecretManager;
@@ -112,6 +114,22 @@ public sealed class UnresponsiveServerTests
             );
             _ = builder.AddCloudStorage("Test", options => options.BucketName = "test");
         },
+        ["S3"] = static (builder, server, grpcServer) => builder.AddAWSS3("Test", options =>
+            {
+                options.ServiceUrl = server.AbsoluteUri;
+                options.BucketName = "test";
+                options.Mode = NetEvolve.HealthChecks.AWS.S3.CreationMode.BasicAuthentication;
+                options.AccessKey = "test";
+                options.SecretKey = "test";
+            }),
+        ["SQS"] = static (builder, server, grpcServer) => builder.AddAWSSQS("Test", options =>
+            {
+                options.ServiceUrl = server.AbsoluteUri;
+                options.QueueName = "test";
+                options.Mode = NetEvolve.HealthChecks.AWS.SQS.CreationMode.BasicAuthentication;
+                options.AccessKey = "test";
+                options.SecretKey = "test";
+            }),
     };
 
     public static IEnumerable<string> GetPackages() => _packages.Keys;
