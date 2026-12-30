@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: IotHubServiceProviderDegraded: Degraded,
+      name: IotHubServiceProviderDegraded,
+      status: Degraded,
+      tags: [
+        azure,
+        iothub,
+        iot
+      ]
+    }
+  ],
+  status: Degraded
+}
