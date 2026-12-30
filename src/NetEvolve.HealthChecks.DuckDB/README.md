@@ -25,6 +25,10 @@ If the query needs longer than the configured timeout, the health check will ret
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 If the database file does not exist, the health check will return `Unhealthy` and does not create the file. In-memory databases are not affected.
 
+DuckDB runs within your application, and the health check opens a new connection for every execution.
+- If your application holds no connection to the same database file, every execution starts and stops a complete DuckDB instance, which can take longer than the default timeout. Keep a connection open, so that the health check reuses the loaded instance.
+- With `:memory:`, the health check uses a new, empty database. This only checks that the DuckDB engine works, not the in-memory database of your application.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.DuckDB` and add the health check to the service collection.
 ```csharp
