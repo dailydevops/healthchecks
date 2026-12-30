@@ -23,7 +23,9 @@ internal sealed partial class JanusGraphHealthCheck
             ? _serviceProvider.GetRequiredService<IGremlinClient>()
             : _serviceProvider.GetRequiredKeyedService<IGremlinClient>(options.KeyedService);
 
-        var commandTask = options.CommandAsync.Invoke(client, cancellationToken);
+        // The client blocks the calling thread while it reconnects and observes neither the timeout nor the token.
+        var commandTask = Task.Run(() => options.CommandAsync.Invoke(client, cancellationToken), cancellationToken)
+            .WaitAsync(cancellationToken);
 
         var (isTimelyResponse, result) = await commandTask
             .WithTimeoutAsync(options.Timeout, cancellationToken)

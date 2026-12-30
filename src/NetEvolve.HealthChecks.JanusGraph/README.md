@@ -18,6 +18,8 @@ The health check is a liveness check. It checks if the JanusGraph Server is avai
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
+:bulb: After a lost connection, the client blocks a thread while it tries to reconnect, by default for about 30 seconds. The timeout of the health check does not shorten this. To limit it, register the `IGremlinClient` with a lower `ReconnectionAttempts` or `ReconnectionBaseDelay` in its `ConnectionPoolSettings`.
+
 ### Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
 ```csharp
