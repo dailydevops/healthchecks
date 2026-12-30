@@ -16,8 +16,10 @@ dotnet add package NetEvolve.HealthChecks.AWS.SNS
 
 ## Health Check - AWS SNS Liveness
 The health check is a liveness check. It will check that the SNS service is reachable and that the client can connect to it.
-If the service needs longer than the configured timeout to respond, the health check will return `Degraded`.
+If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. The timeout applies to all requests of a probe together.
 If the service is not reachable, or the configured topic or subscription does not exist, the health check will return `Unhealthy`.
+
+The ARN of the topic is looked up once and reused as long as the health check succeeds. Every probe requests the subscriptions of the topic, and the topic is looked up again after a failure.
 
 :warning: `Subscription` is required. Earlier versions accepted an empty value, which matched any subscription of the topic.
 
