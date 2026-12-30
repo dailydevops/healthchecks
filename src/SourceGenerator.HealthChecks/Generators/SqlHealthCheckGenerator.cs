@@ -64,7 +64,9 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
                 // Not every driver limits the wait or observes the token, so the check stops waiting on its own.
                 // A response slower than the configured timeout is still degraded, therefore the longer value applies.
                 _ = builder
-                    .AppendLine($"var connection = new {connectionType}(options.ConnectionString);")
+                    .AppendLine("var connectionString = options.ConnectionString!;")
+                    .AppendLine("PrepareConnectionString(ref connectionString);")
+                    .AppendLine($"var connection = new {connectionType}(connectionString);")
                     .AppendLine("var limit = connection.ConnectionTimeout > 0")
                     .Indent()
                     .AppendLine(
@@ -106,6 +108,8 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
     private static void GenerateExecuteCommand(CSharpCodeBuilder builder, string connectionType, string optionsType)
     {
         _ = builder
+            .AppendLine()
+            .AppendLine("static partial void PrepareConnectionString(ref string connectionString);")
             .AppendLine()
             // Owns the connection, so disposing a stuck connection does not block the check.
             .Append("private static async Task<HealthCheckResult> ExecuteCommandAsync(")
