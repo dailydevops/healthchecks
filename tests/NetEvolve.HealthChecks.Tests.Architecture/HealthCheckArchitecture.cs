@@ -102,6 +102,7 @@ internal static class HealthCheckArchitecture
             typeof(Redpanda.RedpandaHealthCheck).Assembly,
             typeof(Qdrant.QdrantHealthCheck).Assembly,
             typeof(QuestDB.QuestDBHealthCheck).Assembly,
+            typeof(SendGrid.SendGridHealthCheck).Assembly,
             typeof(Seq.SeqHealthCheck).Assembly,
             typeof(SQLite.SQLiteHealthCheck).Assembly,
             typeof(SQLite.Devart.SQLiteDevartHealthCheck).Assembly,

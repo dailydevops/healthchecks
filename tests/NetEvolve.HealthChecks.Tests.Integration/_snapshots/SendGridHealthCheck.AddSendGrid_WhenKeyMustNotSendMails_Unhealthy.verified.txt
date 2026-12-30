@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnhealthy: The API key is not allowed to send mails.,
+      name: TestContainerUnhealthy,
+      status: Unhealthy,
+      tags: [
+        sendgrid,
+        mail
+      ]
+    }
+  ],
+  status: Unhealthy
+}
