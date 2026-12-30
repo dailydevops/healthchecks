@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: DigitalTwinServiceProviderHealthy: Healthy,
+      name: DigitalTwinServiceProviderHealthy,
+      status: Healthy,
+      tags: [
+        azure,
+        digitaltwin,
+        iot
+      ]
+    }
+  ],
+  status: Healthy
+}
