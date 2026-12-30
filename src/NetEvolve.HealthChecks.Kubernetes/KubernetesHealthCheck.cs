@@ -8,7 +8,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(KubernetesOptions))]
+[ConfigurableHealthCheck(typeof(KubernetesOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class KubernetesHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

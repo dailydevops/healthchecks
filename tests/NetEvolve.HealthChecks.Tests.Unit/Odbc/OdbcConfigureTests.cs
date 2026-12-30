@@ -238,4 +238,29 @@ public sealed class OdbcConfigureTests
         // Assert
         _ = Assert.Throws<ArgumentException>("name", Act);
     }
+
+    [Test]
+    public async Task Configure_WhenCommandIsConfigured_ShouldUseConfiguredCommand()
+    {
+        // Arrange
+        const string command = "SELECT 1 FROM RDB$DATABASE";
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["HealthChecks:Odbc:Test:ConnectionString"] = "DSN=test",
+                    ["HealthChecks:Odbc:Test:Command"] = command,
+                }
+            )
+            .Build();
+        var configure = new OdbcConfigure(configuration);
+        var options = new OdbcOptions();
+
+        // Act
+        configure.Configure("Test", options);
+        configure.PostConfigure("Test", options);
+
+        // Assert
+        _ = await Assert.That(options.Command).IsEqualTo(command);
+    }
 }

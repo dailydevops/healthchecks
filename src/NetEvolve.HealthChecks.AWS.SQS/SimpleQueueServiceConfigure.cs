@@ -1,5 +1,6 @@
 ﻿namespace NetEvolve.HealthChecks.AWS.SQS;
 
+using Amazon;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
@@ -15,6 +16,13 @@ internal sealed class SimpleQueueServiceConfigure
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         _configuration.Bind($"HealthChecks:AWSSQS:{name}", options);
+
+        // The binder cannot convert a string to a RegionEndpoint and skips the value.
+        var region = _configuration[$"HealthChecks:AWSSQS:{name}:{nameof(options.RegionEndpoint)}"];
+        if (!string.IsNullOrWhiteSpace(region))
+        {
+            options.RegionEndpoint = RegionEndpoint.GetBySystemName(region);
+        }
     }
 
     public void Configure(SimpleQueueServiceOptions options) => Configure(Options.DefaultName, options);
@@ -43,9 +51,9 @@ internal sealed class SimpleQueueServiceConfigure
             return ValidateOptionsResult.Fail("The queue name cannot be null or whitespace.");
         }
 
-        if (string.IsNullOrWhiteSpace(options.ServiceUrl))
+        if (string.IsNullOrWhiteSpace(options.ServiceUrl) && options.RegionEndpoint is null)
         {
-            return ValidateOptionsResult.Fail("The service URL cannot be null or whitespace.");
+            return ValidateOptionsResult.Fail("The service URL or the region endpoint must be set.");
         }
 
         if (options.Mode is CreationMode.BasicAuthentication)
@@ -58,6 +66,12 @@ internal sealed class SimpleQueueServiceConfigure
             {
                 return ValidateOptionsResult.Fail("The secret key cannot be null or whitespace.");
             }
+        }
+        else if (!string.IsNullOrWhiteSpace(options.AccessKey) || !string.IsNullOrWhiteSpace(options.SecretKey))
+        {
+            return ValidateOptionsResult.Fail(
+                "The access key and the secret key require the mode. Set `Mode` to `BasicAuthentication` or remove the keys."
+            );
         }
 
         return ValidateOptionsResult.Success;

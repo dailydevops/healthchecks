@@ -29,7 +29,7 @@ Therefore, you can use two different approaches. In both approaches you have to 
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
 - `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration based approach.
-- `tags`: The tags for the health check. The tags `ollama`, `ai`, and `llm` are always used as default and combined with the user input. You can provide additional tags to group or filter the health checks.
+- `tags`: The tags for the health check. The tags `ollama` and `ai` are always used as default and combined with the user input. You can provide additional tags to group or filter the health checks.
 
 ### Variant 1: Configuration based
 The first one is to use the configuration based approach. Therefore, you have to add the configuration section `HealthChecks:Ollama` to your `appsettings.json` file.
@@ -46,8 +46,10 @@ The configuration looks like this:
   "HealthChecks": {
     "Ollama": {
       "<name>": {
-        "Uri": "<ollama uri>", // required, e.g., "http://localhost:11434"
-        "Timeout": "<timeout>" // optional, default is 5000 milliseconds
+        "ClientMode": "ServiceUrl", // optional, `ServiceUrl` or `ServiceProvider`, default is `ServiceProvider`
+        "Uri": "<ollama uri>", // required for `ServiceUrl`, e.g., "http://localhost:11434"
+        "KeyedService": "<key>", // optional, only used for `ServiceProvider`, when multiple clients are registered
+        "Timeout": 5000 // optional, timeout in milliseconds, default is 5000 milliseconds
       }
     }
   }
@@ -61,11 +63,16 @@ var builder = services.AddHealthChecks();
 
 builder.AddOllama("<name>", options =>
 {
-    options.Uri = "<ollama uri>"; // required, e.g., "http://localhost:11434"
-    options.Timeout = "<timeout>"; // optional, default is 5000 milliseconds
-    ... // other configuration
+    options.ClientMode = ClientMode.ServiceUrl; // optional, default is `ClientMode.ServiceProvider`
+    options.Uri = new Uri("<ollama uri>"); // required for `ClientMode.ServiceUrl`, e.g., "http://localhost:11434"
+    options.KeyedService = "<key>"; // optional, only used for `ClientMode.ServiceProvider`
+    options.Timeout = 5000; // optional, timeout in milliseconds, default is 5000 milliseconds
 });
 ```
+
+### Client modes
+- `ServiceProvider`: The health check uses the `OllamaApiClient` that is registered in the service collection, and ignores `Uri`. If no client is registered, the health check will return `Unhealthy`. This is the default.
+- `ServiceUrl`: The health check creates its own client for the configured `Uri`.
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 

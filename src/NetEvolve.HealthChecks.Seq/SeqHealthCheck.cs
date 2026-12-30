@@ -8,7 +8,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(SeqOptions))]
+[ConfigurableHealthCheck(typeof(SeqOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class SeqHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.HealthChecks.ArangoDb;
 
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 using ArangoDBNetStandard;
@@ -11,12 +12,13 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(ArangoDbOptions))]
-internal sealed partial class ArangoDbHealthCheck
+[ConfigurableHealthCheck(typeof(ArangoDbOptions), acceptDefaultConfiguration: true)]
+internal sealed partial class ArangoDbHealthCheck : IDisposable
 {
     private readonly ConcurrentDictionary<string, ArangoDBClient> _arangoDbClients = new(
         StringComparer.OrdinalIgnoreCase
     );
+    private bool _disposedValue;
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
@@ -79,5 +81,34 @@ internal sealed partial class ArangoDbHealthCheck
             : HttpApiTransport.UsingNoAuth(addressUri);
 
         return new ArangoDBClient(transport);
+    }
+
+    [SuppressMessage(
+        "Blocker Code Smell",
+        "S2953:Methods named \"Dispose\" should implement \"IDisposable.Dispose\"",
+        Justification = "As designed."
+    )]
+    private void Dispose(bool disposing)
+    {
+        if (!_disposedValue)
+        {
+            if (disposing)
+            {
+                foreach (var client in _arangoDbClients.Values)
+                {
+                    client.Dispose();
+                }
+
+                _arangoDbClients.Clear();
+            }
+
+            _disposedValue = true;
+        }
+    }
+
+    void IDisposable.Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
     }
 }

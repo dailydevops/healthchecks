@@ -59,16 +59,22 @@ internal sealed partial class SecretsManagerHealthCheck : IDisposable
 
     private static AmazonSecretsManagerClient CreateClient(SecretsManagerOptions options)
     {
-        var config = new AmazonSecretsManagerConfig { ServiceURL = options.ServiceUrl };
+        var config = new AmazonSecretsManagerConfig();
+        // Both properties reset each other, even if the assigned value is null.
+        if (!string.IsNullOrWhiteSpace(options.ServiceUrl))
+        {
+            config.ServiceURL = options.ServiceUrl;
+            config.AuthenticationRegion = options.RegionEndpoint?.SystemName;
+        }
+        else
+        {
+            config.RegionEndpoint = options.RegionEndpoint;
+        }
 
         var credentials = options.GetCredentials();
 
-        return (credentials is not null, options.RegionEndpoint is not null) switch
-        {
-            (true, true) => new AmazonSecretsManagerClient(credentials, options.RegionEndpoint),
-            (true, false) => new AmazonSecretsManagerClient(credentials, config),
-            (false, true) => new AmazonSecretsManagerClient(options.RegionEndpoint),
-            _ => new AmazonSecretsManagerClient(config),
-        };
+        return credentials is null
+            ? new AmazonSecretsManagerClient(config)
+            : new AmazonSecretsManagerClient(credentials, config);
     }
 }

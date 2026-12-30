@@ -188,7 +188,6 @@ public class RavenDbHealthCheckTests : HealthCheckTestBase, IAsyncInitializer, I
                 };
                 _ = config.AddInMemoryCollection(values);
             },
-            serviceBuilder: services => services.AddSingleton(_store),
             cancellationToken: cancellationToken
         );
 

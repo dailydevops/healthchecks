@@ -146,16 +146,22 @@ internal sealed partial class SimpleNotificationServiceHealthCheck : IDisposable
 
     private static AmazonSimpleNotificationServiceClient CreateClient(SimpleNotificationServiceOptions options)
     {
-        var config = new AmazonSimpleNotificationServiceConfig { ServiceURL = options.ServiceUrl };
+        var config = new AmazonSimpleNotificationServiceConfig();
+        // Both properties reset each other, even if the assigned value is null.
+        if (!string.IsNullOrWhiteSpace(options.ServiceUrl))
+        {
+            config.ServiceURL = options.ServiceUrl;
+            config.AuthenticationRegion = options.RegionEndpoint?.SystemName;
+        }
+        else
+        {
+            config.RegionEndpoint = options.RegionEndpoint;
+        }
 
         var credentials = options.GetCredentials();
 
-        return (credentials is not null, options.RegionEndpoint is not null) switch
-        {
-            (true, true) => new AmazonSimpleNotificationServiceClient(credentials, options.RegionEndpoint),
-            (true, false) => new AmazonSimpleNotificationServiceClient(credentials, config),
-            (false, true) => new AmazonSimpleNotificationServiceClient(options.RegionEndpoint),
-            _ => new AmazonSimpleNotificationServiceClient(config),
-        };
+        return credentials is null
+            ? new AmazonSimpleNotificationServiceClient(config)
+            : new AmazonSimpleNotificationServiceClient(credentials, config);
     }
 }

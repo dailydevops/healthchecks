@@ -9,7 +9,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(MeilisearchOptions))]
+[ConfigurableHealthCheck(typeof(MeilisearchOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class MeilisearchHealthCheck
 {
     private readonly ConcurrentDictionary<string, MeilisearchClient> _meilisearchClients = new(
@@ -41,10 +41,15 @@ internal sealed partial class MeilisearchHealthCheck
         return HealthCheckState(isTimelyResponse && isResultValid, name);
     }
 
-    internal static async Task<bool> DefaultCommandAsync(
-        MeilisearchClient client,
-        CancellationToken cancellationToken
-    ) => await client.IsHealthyAsync(cancellationToken).ConfigureAwait(false);
+    internal static async Task<bool> DefaultCommandAsync(MeilisearchClient client, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // `IsHealthyAsync` hides every exception.
+        var health = await client.HealthAsync(cancellationToken).ConfigureAwait(false);
+
+        return string.Equals(health.Status, "available", StringComparison.Ordinal);
+    }
 
     private MeilisearchClient GetClient(string name, MeilisearchOptions options, IServiceProvider serviceProvider)
     {

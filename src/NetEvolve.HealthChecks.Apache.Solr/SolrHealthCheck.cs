@@ -14,7 +14,7 @@ using SourceGenerator.Attributes;
 /// <summary>
 /// Executes a ping-based health check against Apache Solr instances.
 /// </summary>
-[ConfigurableHealthCheck(typeof(SolrOptions))]
+[ConfigurableHealthCheck(typeof(SolrOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class SolrHealthCheck
 {
     private const long RequestGracePeriod = 30_000;

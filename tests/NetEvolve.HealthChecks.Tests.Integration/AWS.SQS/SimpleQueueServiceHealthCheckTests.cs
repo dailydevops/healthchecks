@@ -100,6 +100,30 @@ public class SimpleQueueServiceHealthCheckTests : HealthCheckTestBase
         );
 
     [Test]
+    public async Task AddAWSSQS_UseConfiguration_WithRegionEndpoint_Healthy(
+        CancellationToken cancellationToken = default
+    ) =>
+        await RunAndVerify(
+            healthChecks => healthChecks.AddAWSSQS("TestContainerHealthy"),
+            HealthStatus.Healthy,
+            config =>
+            {
+                var values = new Dictionary<string, string?>(StringComparer.Ordinal)
+                {
+                    { "HealthChecks:AWSSQS:TestContainerHealthy:AccessKey", FlociStackInstance.AccessKey },
+                    { "HealthChecks:AWSSQS:TestContainerHealthy:SecretKey", FlociStackInstance.SecretKey },
+                    { "HealthChecks:AWSSQS:TestContainerHealthy:ServiceUrl", _instance.ConnectionString },
+                    { "HealthChecks:AWSSQS:TestContainerHealthy:RegionEndpoint", "us-east-1" },
+                    { "HealthChecks:AWSSQS:TestContainerHealthy:QueueName", FlociStackInstance.QueueName },
+                    { "HealthChecks:AWSSQS:TestContainerHealthy:Mode", nameof(CreationMode.BasicAuthentication) },
+                    { "HealthChecks:AWSSQS:TestContainerHealthy:Timeout", "10000" },
+                };
+                _ = config.AddInMemoryCollection(values);
+            },
+            cancellationToken: cancellationToken
+        );
+
+    [Test]
     public async Task AddAWSSQS_UseConfiguration_WhenQueueInvalid_Unhealthy(
         CancellationToken cancellationToken = default
     ) =>

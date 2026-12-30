@@ -8,7 +8,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(FirestoreOptions))]
+[ConfigurableHealthCheck(typeof(FirestoreOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class FirestoreHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

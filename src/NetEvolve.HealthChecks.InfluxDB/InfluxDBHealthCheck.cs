@@ -7,7 +7,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(InfluxDBOptions))]
+[ConfigurableHealthCheck(typeof(InfluxDBOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class InfluxDBHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
@@ -31,7 +31,7 @@ internal sealed partial class InfluxDBHealthCheck
 
         if (!result)
         {
-            return HealthCheckUnhealthy(failureStatus, name, "Command execution failed.");
+            return HealthCheckUnhealthy(failureStatus, name, "The InfluxDB instance is not reachable or not healthy.");
         }
 
         return HealthCheckState(isTimelyResponse, name);

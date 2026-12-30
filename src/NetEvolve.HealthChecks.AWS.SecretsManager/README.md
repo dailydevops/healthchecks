@@ -46,7 +46,8 @@ The configuration looks like this:
     "HealthChecks": {
         "AWSSecretsManager": {
             "<name>": {
-                "ServiceUrl": "<service-url>", // required, for example https://secretsmanager.eu-central-1.amazonaws.com
+                "ServiceUrl": "<service-url>", // required if RegionEndpoint is not set, for example https://secretsmanager.eu-central-1.amazonaws.com
+                "RegionEndpoint": "<aws-region>", // required if ServiceUrl is not set, for example eu-central-1
                 "SecretName": "<secret-name>", // required
                 "Mode": "BasicAuthentication", // optional, uses the default AWS credentials if not specified
                 "AccessKey": "<access-key>", // required for BasicAuthentication
@@ -65,7 +66,8 @@ var builder = services.AddHealthChecks();
 
 builder.AddAWSSecretsManager("<name>", options =>
 {
-    options.ServiceUrl = "<service-url>"; // required
+    options.ServiceUrl = "<service-url>"; // required if RegionEndpoint is not set, for example https://secretsmanager.eu-central-1.amazonaws.com
+    options.RegionEndpoint = RegionEndpoint.EUCentral1; // required if ServiceUrl is not set
     options.SecretName = "<secret-name>"; // required
     options.Mode = CreationMode.BasicAuthentication; // optional, uses the default AWS credentials if not specified
     options.AccessKey = "<access-key>"; // required for BasicAuthentication
@@ -74,6 +76,18 @@ builder.AddAWSSecretsManager("<name>", options =>
     ... // other configuration
 });
 ```
+
+### Service URL and region
+- If `ServiceUrl` is set, the health check always uses it. `RegionEndpoint` then only determines the region that is used to sign requests.
+- If only `RegionEndpoint` is set, the health check uses the public AWS endpoint of that region.
+- At least one of the two values is required.
+
+:warning: Earlier versions ignored `ServiceUrl` if `RegionEndpoint` was set as well. If you only want to use the region, remove any placeholder from `ServiceUrl`. They also ignored `RegionEndpoint` in the configuration section, it takes effect now.
+
+### Credentials
+Without `Mode`, the health check uses the default AWS credentials. To use `AccessKey` and `SecretKey`, set `Mode` to `BasicAuthentication`.
+
+:warning: Keys without `Mode` are rejected, and the health check returns `Unhealthy`. Earlier versions ignored them and used the default AWS credentials.
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 

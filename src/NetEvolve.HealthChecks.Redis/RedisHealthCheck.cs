@@ -11,7 +11,7 @@ using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 using StackExchange.Redis;
 
-[ConfigurableHealthCheck(typeof(RedisOptions))]
+[ConfigurableHealthCheck(typeof(RedisOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class RedisHealthCheck : IDisposable
 {
     private readonly ConcurrentDictionary<string, Task<IConnectionMultiplexer>> _connections = new(

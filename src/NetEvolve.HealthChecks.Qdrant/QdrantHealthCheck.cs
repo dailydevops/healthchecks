@@ -8,7 +8,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(QdrantOptions))]
+[ConfigurableHealthCheck(typeof(QdrantOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class QdrantHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

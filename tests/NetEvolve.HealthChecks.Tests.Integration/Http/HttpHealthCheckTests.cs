@@ -36,6 +36,7 @@ public class HttpHealthCheckTests : HealthCheckTestBase
                 });
             },
             HealthStatus.Unhealthy,
+            clearJToken: RemoveMessages,
             cancellationToken: cancellationToken
         );
 
@@ -534,6 +535,7 @@ public class HttpHealthCheckTests : HealthCheckTestBase
                 };
                 _ = config.AddInMemoryCollection(values);
             },
+            clearJToken: RemoveMessages,
             cancellationToken: cancellationToken
         );
 
@@ -640,5 +642,14 @@ public class HttpHealthCheckTests : HealthCheckTestBase
         );
 
         await host.StopAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    // The messages of socket errors depend on the operating system.
+    private static Argon.JToken? RemoveMessages(Argon.JToken? token)
+    {
+        var exception = token?["results"]?[0]?["exception"];
+        exception?["message"]?.Parent?.Remove();
+        exception?["innerExceptions"]?[0]?["message"]?.Parent?.Remove();
+        return token;
     }
 }

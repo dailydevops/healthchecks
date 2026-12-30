@@ -62,16 +62,20 @@ internal sealed partial class KinesisHealthCheck : IDisposable
 
     private static AmazonKinesisClient CreateClient(KinesisOptions options)
     {
-        var config = new AmazonKinesisConfig { ServiceURL = options.ServiceUrl };
+        var config = new AmazonKinesisConfig();
+        // Both properties reset each other, even if the assigned value is null.
+        if (!string.IsNullOrWhiteSpace(options.ServiceUrl))
+        {
+            config.ServiceURL = options.ServiceUrl;
+            config.AuthenticationRegion = options.RegionEndpoint?.SystemName;
+        }
+        else
+        {
+            config.RegionEndpoint = options.RegionEndpoint;
+        }
 
         var credentials = options.GetCredentials();
 
-        return (credentials is not null, options.RegionEndpoint is not null) switch
-        {
-            (true, true) => new AmazonKinesisClient(credentials, options.RegionEndpoint),
-            (true, false) => new AmazonKinesisClient(credentials, config),
-            (false, true) => new AmazonKinesisClient(options.RegionEndpoint),
-            _ => new AmazonKinesisClient(config),
-        };
+        return credentials is null ? new AmazonKinesisClient(config) : new AmazonKinesisClient(credentials, config);
     }
 }

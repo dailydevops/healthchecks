@@ -49,12 +49,37 @@ public sealed class SqlHealthCheckTimeoutTests
         _ = await Assert.That(result.Status).IsEqualTo(expected);
     }
 
-    private static IOptionsMonitor<SlowOpenOptions> CreateOptionsMonitor(int timeout)
+    [Test]
+    [Arguments(50, 1, HealthStatus.Unhealthy)] // The connection timeout ends the wait
+    [Arguments(30_000, 1, HealthStatus.Healthy)] // The longer timeout of the options applies
+    [Arguments(50, 0, HealthStatus.Degraded)] // A connection timeout of zero does not limit the wait
+    public async Task CheckHealthAsync_WhenAsyncOpenExceedsConnectionTimeout_ShouldLimitTheWait(
+        int timeout,
+        int connectionTimeout,
+        HealthStatus expected,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var check = new SlowOpenAsyncHealthCheck(
+            CreateOptionsMonitor(timeout, $"Data Source=:memory:;Default Timeout={connectionTimeout}")
+        );
+
+        var result = await check.CheckHealthAsync(CreateContext(check), cancellationToken);
+
+        _ = await Assert.That(result.Status).IsEqualTo(expected);
+    }
+
+    private static IOptionsMonitor<SlowOpenOptions> CreateOptionsMonitor(
+        int timeout,
+        string connectionString = "Data Source=:memory:"
+    )
     {
         var optionsMonitor = IOptionsMonitor<SlowOpenOptions>.Mock();
         _ = optionsMonitor
             .Get(TestName)
-            .Returns(new SlowOpenOptions { ConnectionString = "Data Source=:memory:", Timeout = timeout });
+            .Returns(new SlowOpenOptions { ConnectionString = connectionString, Timeout = timeout });
 
         return optionsMonitor.Object;
     }

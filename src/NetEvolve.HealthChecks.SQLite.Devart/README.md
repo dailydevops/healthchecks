@@ -18,6 +18,7 @@ dotnet add package NetEvolve.HealthChecks.SQLite.Devart
 The health check is a liveness check. It checks if the SQLite database is available and if the database is online.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
+If the database file does not exist, the health check will return `Unhealthy` and does not create the file, unless the connection string contains `FailIfMissing=False`.
 
 ### Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.

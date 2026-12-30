@@ -59,16 +59,22 @@ internal sealed partial class SystemsManagerHealthCheck : IDisposable
 
     private static AmazonSimpleSystemsManagementClient CreateClient(SystemsManagerOptions options)
     {
-        var config = new AmazonSimpleSystemsManagementConfig { ServiceURL = options.ServiceUrl };
+        var config = new AmazonSimpleSystemsManagementConfig();
+        // Both properties reset each other, even if the assigned value is null.
+        if (!string.IsNullOrWhiteSpace(options.ServiceUrl))
+        {
+            config.ServiceURL = options.ServiceUrl;
+            config.AuthenticationRegion = options.RegionEndpoint?.SystemName;
+        }
+        else
+        {
+            config.RegionEndpoint = options.RegionEndpoint;
+        }
 
         var credentials = options.GetCredentials();
 
-        return (credentials is not null, options.RegionEndpoint is not null) switch
-        {
-            (true, true) => new AmazonSimpleSystemsManagementClient(credentials, options.RegionEndpoint),
-            (true, false) => new AmazonSimpleSystemsManagementClient(credentials, config),
-            (false, true) => new AmazonSimpleSystemsManagementClient(options.RegionEndpoint),
-            _ => new AmazonSimpleSystemsManagementClient(config),
-        };
+        return credentials is null
+            ? new AmazonSimpleSystemsManagementClient(config)
+            : new AmazonSimpleSystemsManagementClient(credentials, config);
     }
 }
