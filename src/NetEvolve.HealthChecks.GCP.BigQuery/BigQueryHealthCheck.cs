@@ -32,7 +32,7 @@ internal sealed partial class BigQueryHealthCheck
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
-        if (datasets?.GetEnumerator().MoveNext() != true)
+        if (!datasets.GetEnumerator().MoveNext())
         {
             return HealthCheckUnhealthy(failureStatus, name, "BigQuery health check failed to retrieve datasets.");
         }

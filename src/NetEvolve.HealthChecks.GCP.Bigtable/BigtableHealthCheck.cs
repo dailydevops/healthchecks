@@ -30,7 +30,7 @@ internal sealed partial class BigtableHealthCheck
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
-        if (tables?.GetEnumerator().MoveNext() != true)
+        if (!tables.GetEnumerator().MoveNext())
         {
             return HealthCheckUnhealthy(
                 failureStatus,

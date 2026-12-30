@@ -36,7 +36,7 @@ internal sealed partial class PubSubHealthCheck
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
-        if (topics?.GetEnumerator().MoveNext() != true)
+        if (!topics.GetEnumerator().MoveNext())
         {
             return HealthCheckUnhealthy(failureStatus, name, "Pub/Sub service is not responding as expected.");
         }
