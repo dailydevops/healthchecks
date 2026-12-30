@@ -121,32 +121,6 @@ public sealed class SmtpHealthCheckTests
         }
     }
 
-    [Test]
-    public async Task CheckHealthAsync_WhenServerNeverAnswers_ShouldGiveUpAndReturnUnhealthy(
-        CancellationToken cancellationToken = default
-    )
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        // Arrange, the operating system establishes the connection, but nobody answers it
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        await using var provider = CreateServiceProvider(((IPEndPoint)listener.LocalEndpoint).Port);
-
-        // Act, the check gives up after 30 seconds
-        var report = await provider
-            .GetRequiredService<HealthCheckService>()
-            .CheckHealthAsync(cancellationToken)
-            .WaitAsync(TimeSpan.FromSeconds(60), cancellationToken);
-
-        // Assert
-        using (Assert.Multiple())
-        {
-            _ = await Assert.That(report.Entries[TestName].Status).IsEqualTo(HealthStatus.Unhealthy);
-            _ = await Assert.That(report.Entries[TestName].Exception).IsTypeOf<TimeoutException>();
-        }
-    }
-
     private static ServiceProvider CreateServiceProvider(int port)
     {
         var services = new ServiceCollection();

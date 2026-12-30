@@ -14,7 +14,7 @@ public sealed record MySqlDevartOptions
     public string ConnectionString { get; set; } = default!;
 
     /// <summary>
-    /// Gets or sets the timeout in milliseconds to use when connecting and executing tasks against the MySQL database.
+    /// Gets or sets the time in milliseconds, including the connect, after which a successful response of the MySQL database is reported as degraded.
     /// </summary>
     /// <value>
     /// The timeout in milliseconds. Default value is 100 milliseconds.

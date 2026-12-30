@@ -298,6 +298,7 @@ public sealed class RabbitMQHealthCheckTests
         // Arrange
         var openOk = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var disposed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var opening = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var mockChannel = IChannel.Mock();
         _ = mockChannel.IsOpen.Returns(true);
         _ = mockChannel.DisposeAsync().Callback(() => disposed.TrySetResult());
@@ -306,13 +307,28 @@ public sealed class RabbitMQHealthCheckTests
         _ = mockConnection
             .CreateChannelAsync(Any(), Any())
             .ReturnsAsync(
-                (CreateChannelOptions? _, CancellationToken token) => OpenChannelAsync(mockChannel, openOk, token)
+                (CreateChannelOptions? channelOptions, CancellationToken token) =>
+                {
+                    _ = opening.TrySetResult();
+                    return OpenChannelAsync(mockChannel, openOk, token);
+                }
             );
 
         var optionsMonitor = IOptionsMonitor<RabbitMQOptions>.Mock();
         _ = optionsMonitor.Get(TestName).Returns(new RabbitMQOptions { Timeout = 10_000 });
+        var resolved = 0;
+        var joining = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var serviceProvider = new ServiceCollection()
-            .AddSingleton<IConnection>(mockConnection)
+            .AddTransient<IConnection>(provider =>
+            {
+                // Every probe resolves the connection right before it asks for a channel.
+                if (Interlocked.Increment(ref resolved) == 2)
+                {
+                    _ = joining.TrySetResult();
+                }
+
+                return mockConnection;
+            })
             .BuildServiceProvider();
         var healthCheck = new RabbitMQHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
@@ -323,11 +339,16 @@ public sealed class RabbitMQHealthCheckTests
 
         // Act
         var canceled = healthCheck.CheckHealthAsync(context, probe.Token);
+        // The probe runs on its own thread, so wait until it opens the channel.
+        await opening.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
         await probe.CancelAsync();
         _ = await Assert
             .That(async () => await canceled.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken))
             .Throws<OperationCanceledException>();
         var next = healthCheck.CheckHealthAsync(context, cancellationToken);
+        // The next probe has to join the pending channel before the broker answers.
+        await joining.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+        await Task.Delay(100, cancellationToken);
         _ = openOk.TrySetResult();
 
         // Assert

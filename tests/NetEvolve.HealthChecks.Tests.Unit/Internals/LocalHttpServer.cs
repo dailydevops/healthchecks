@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Logging;
 
 /// <summary>
@@ -13,13 +14,20 @@ using Microsoft.Extensions.Logging;
 /// </summary>
 internal static class LocalHttpServer
 {
-    public static async Task<WebApplication> StartAsync(RequestDelegate handler, CancellationToken cancellationToken)
+    public static async Task<WebApplication> StartAsync(
+        RequestDelegate handler,
+        CancellationToken cancellationToken,
+        HttpProtocols protocols = HttpProtocols.Http1AndHttp2
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var builder = WebApplication.CreateSlimBuilder();
         _ = builder.Logging.ClearProviders();
         _ = builder.WebHost.UseUrls("http://127.0.0.1:0");
+        _ = builder.WebHost.ConfigureKestrel(options =>
+            options.ConfigureEndpointDefaults(endpoint => endpoint.Protocols = protocols)
+        );
 
         var server = builder.Build();
         server.Run(handler);

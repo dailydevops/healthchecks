@@ -3,7 +3,7 @@
 using System.Data.SqlClient;
 using SourceGenerator.Attributes;
 
-[GenerateSqlHealthCheck(typeof(SqlConnection), typeof(SqlServerLegacyOptions), false)]
+[GenerateSqlHealthCheck(typeof(SqlConnection), typeof(SqlServerLegacyOptions), true)]
 internal sealed partial class SqlServerLegacyHealthCheck
 {
     /// <summary>

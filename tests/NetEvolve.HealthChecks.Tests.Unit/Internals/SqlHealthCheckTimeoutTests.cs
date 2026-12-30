@@ -71,6 +71,61 @@ public sealed class SqlHealthCheckTimeoutTests
         _ = await Assert.That(result.Status).IsEqualTo(expected);
     }
 
+    // SlowOpenConnection only implements the synchronous Open, like the connections of several drivers.
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task CheckHealthAsync_WhenCancelledDuringSynchronousOpen_ShouldNotWaitForOpen(
+        bool asyncImplementation,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var optionsMonitor = CreateOptionsMonitor(Timeout.Infinite);
+        IHealthCheck check = asyncImplementation
+            ? new SlowOpenAsyncHealthCheck(optionsMonitor)
+            : new SlowOpenSyncHealthCheck(optionsMonitor);
+        using var caller = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var callerToken = caller.Token;
+
+        // Act, a probe that waits for the connection would complete without an exception
+        async Task Act()
+        {
+            var probe = check.CheckHealthAsync(CreateContext(check), callerToken);
+            await caller.CancelAsync();
+            _ = await probe;
+        }
+
+        // Assert
+        _ = await Assert.That(Act).Throws<OperationCanceledException>();
+    }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task CheckHealthAsync_WhenSynchronousOpenExceedsTheLimit_ShouldReturnUnhealthy(
+        bool asyncImplementation,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var optionsMonitor = CreateOptionsMonitor(100);
+        var timeProvider = new ShortLimitTimeProvider();
+        IHealthCheck check = asyncImplementation
+            ? new SlowOpenAsyncHealthCheck(optionsMonitor) { TimeProvider = timeProvider }
+            : new SlowOpenSyncHealthCheck(optionsMonitor) { TimeProvider = timeProvider };
+
+        // Act
+        var result = await check.CheckHealthAsync(CreateContext(check), cancellationToken);
+
+        // Assert
+        _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: No response within the limit of 30000 ms.");
+    }
+
     private static IOptionsMonitor<SlowOpenOptions> CreateOptionsMonitor(
         int timeout,
         string connectionString = "Data Source=:memory:"

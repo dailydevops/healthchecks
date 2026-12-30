@@ -100,7 +100,10 @@ internal sealed partial class RedpandaHealthCheck : IDisposable
         }
     }
 
-    private static IProducer<string, string> CreateProducer(RedpandaOptions options)
+    private static IProducer<string, string> CreateProducer(RedpandaOptions options) =>
+        new ProducerBuilder<string, string>(CreateConfiguration(options)).Build();
+
+    internal static ProducerConfig CreateConfiguration(RedpandaOptions options)
     {
         // Only the delivery report confirms that a broker received the message.
         // The entries are copied, because the constructors of the configuration share them with the original.
@@ -109,7 +112,17 @@ internal sealed partial class RedpandaHealthCheck : IDisposable
             EnableDeliveryReports = true,
         };
 
-        return new ProducerBuilder<string, string>(configuration).Build();
+        // By default, the producer keeps an undelivered message for 5 minutes, long after the probe has ended.
+        // The client accepts the setting under two names.
+        if (
+            options.Timeout != Timeout.Infinite
+            && !configuration.Any(x => x.Key is "message.timeout.ms" or "delivery.timeout.ms")
+        )
+        {
+            configuration.MessageTimeoutMs = Math.Max(options.Timeout, 30_000);
+        }
+
+        return configuration;
     }
 
     [SuppressMessage(

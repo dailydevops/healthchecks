@@ -1,11 +1,7 @@
 ﻿{
   results: [
     {
-      description: TestContainerWhenSubsystemNeverAnswersUnhealthy: Unexpected error.,
-      exception: {
-        message: Operation has timed out.,
-        type: Renci.SshNet.Common.SshOperationTimeoutException
-      },
+      description: TestContainerWhenSubsystemNeverAnswersUnhealthy: No response within the limit of 30000 ms.,
       name: TestContainerWhenSubsystemNeverAnswersUnhealthy,
       status: Unhealthy,
       tags: [

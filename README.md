@@ -67,6 +67,16 @@ This repository has a sister project, [NetEvolve.HealthPublishers](https://githu
 
 Use any other service-specific package the same way—swap `AddSqlServer` with the corresponding extension.
 
+### Timeout and upper limit
+
+Every health check has the option `Timeout`, in milliseconds. It decides how a successful answer is reported, it does not end the check.
+
+- An answer within `Timeout` is `Healthy`, a later one is `Degraded`.
+- After 30 seconds, or after `Timeout` if that is longer, the check stops waiting and returns the configured failure status, which is `Unhealthy` by default. The description names the limit that was reached.
+- With `Timeout` set to `-1`, every successful answer is `Healthy` and this limit does not apply.
+
+Some health checks give up earlier, for example because of the connection timeout of a database driver. For a shorter limit, set the `Timeout` of the `HealthCheckRegistration`.
+
 In addition, we try to support the latest LTS and STS versions of .NET ([.NET Support Policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)) as well as the latest preview version of .NET for at least 3 years, but we **can't guarantee** this. This depends on the support of related NuGet packages and the .NET platform itself. See the [Supported .NET Version](#supported-net-version) section for more details.
 
 ## NuGet packages

@@ -189,6 +189,8 @@ public sealed class MosquittoHealthCheckTests
         // Act
         var first = CheckAsync(mockClient, timeout: 10_000, cancellationToken);
         var second = CheckAsync(mockClient, timeout: 10_000, cancellationToken);
+        // The probes run on the thread pool, both have to wait for the ping before it is answered.
+        await Task.Delay(500, cancellationToken);
         _ = response.TrySetResult();
         var results = await Task.WhenAll(first, second);
         mockClient.PingAsync(Any()).WasCalled(Times.Once);
