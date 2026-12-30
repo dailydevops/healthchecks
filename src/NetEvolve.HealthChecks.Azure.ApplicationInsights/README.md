@@ -17,7 +17,19 @@ dotnet add package NetEvolve.HealthChecks.Azure.ApplicationInsights
 
 ## Health Check - Azure Application Insights Availability
 
-The health check checks the availability of Azure Application Insights by attempting to track a test telemetry event.
+The health check sends one custom event named `HealthCheck` directly to the ingestion endpoint of the connection string and evaluates the answer. It does not use or flush the telemetry pipeline of your application.
+
+| Result | Reason |
+| --- | --- |
+| `Healthy` | The endpoint accepted the event, or answered with status code 401 or 403. |
+| `Degraded` | Same as `Healthy`, but the answer took longer than `Timeout`. |
+| `Unhealthy` | The endpoint is unreachable, did not accept the event, or answered with any other status code. Examples are an invalid instrumentation key (400), throttling (429) and an exceeded quota (439). |
+
+> [!NOTE]
+> Accepted events are stored in the monitored resource and count towards its ingestion volume. Every check writes one event, so a check every ten seconds writes 8,640 events per day and instance. You can set a longer interval with the `Period` of the health check registration. To exclude the events from queries, filter by the property `source` with the value `NetEvolve.HealthChecks`.
+
+> [!IMPORTANT]
+> The request is sent without authentication. Resources that require Microsoft Entra authentication reject it with status code 401 or 403. For those resources, the check proves only that the endpoint is reachable, not that telemetry is accepted.
 
 ### Usage
 
@@ -80,7 +92,7 @@ builder.AddApplicationInsightsAvailability("<name>", options =>
 
 ### Client Creation Modes
 
-The health check supports different modes for creating the Application Insights TelemetryClient. Live metrics are disabled for clients that the health check creates, use `ConfigureConfiguration` to enable them:
+The health check supports different modes for determining the connection string. In the modes `ConnectionString` and `InstrumentationKey`, you can change it with `ConfigureConfiguration`, other settings of the `TelemetryConfiguration` have no effect:
 
 #### ConnectionString
 
