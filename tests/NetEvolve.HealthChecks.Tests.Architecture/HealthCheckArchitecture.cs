@@ -113,12 +113,16 @@ internal static class HealthCheckArchitecture
             typeof(QuestDB.QuestDBHealthCheck).Assembly,
             typeof(SendGrid.SendGridHealthCheck).Assembly,
             typeof(Seq.SeqHealthCheck).Assembly,
+            typeof(Sftp.SftpHealthCheck).Assembly,
+            typeof(Smtp.SmtpHealthCheck).Assembly,
             typeof(SQLite.SQLiteHealthCheck).Assembly,
             typeof(SQLite.Devart.SQLiteDevartHealthCheck).Assembly,
             typeof(SQLite.Legacy.SQLiteLegacyHealthCheck).Assembly,
             typeof(SqlServer.SqlServerHealthCheck).Assembly,
             typeof(SqlServer.Devart.SqlServerDevartHealthCheck).Assembly,
             typeof(SqlServer.Legacy.SqlServerLegacyHealthCheck).Assembly,
+            typeof(Temporal.TemporalHealthCheck).Assembly,
+            typeof(Vault.VaultHealthCheck).Assembly,
         ];
 
         return new ArchLoader()

@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWithPrivateKeyHealthy: Healthy,
+      name: TestContainerWithPrivateKeyHealthy,
+      status: Healthy,
+      tags: [
+        sftp,
+        ssh
+      ]
+    }
+  ],
+  status: Healthy
+}
