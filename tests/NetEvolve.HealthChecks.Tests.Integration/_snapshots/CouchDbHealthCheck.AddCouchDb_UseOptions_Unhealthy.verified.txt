@@ -3,8 +3,7 @@
     {
       description: TestContainerUnhealthy: Unexpected error.,
       exception: {
-        message: Object reference not set to an instance of an object.,
-        type: System.NullReferenceException
+        type: System.Net.Http.HttpRequestException
       },
       name: TestContainerUnhealthy,
       status: Unhealthy,

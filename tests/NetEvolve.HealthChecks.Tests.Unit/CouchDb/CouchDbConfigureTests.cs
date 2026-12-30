@@ -171,7 +171,7 @@ public sealed class CouchDbConfigureTests
         // Arrange
         var configure = new CouchDbConfigure(new ConfigurationBuilder().Build());
         const string? name = "Test";
-        var options = new CouchDbOptions { ConnectionString = "http://localhost:5984" };
+        var options = new CouchDbOptions { ConnectionString = "http://localhost:5984", DatabaseName = "database" };
 
         // Act
         var result = configure.Validate(name, options);
@@ -181,6 +181,27 @@ public sealed class CouchDbConfigureTests
         {
             _ = await Assert.That(result.Succeeded).IsTrue();
             _ = await Assert.That(options.CommandAsync).IsEqualTo(CouchDbHealthCheck.DefaultCommandAsync);
+        }
+    }
+
+    [Test]
+    [Arguments(null)]
+    [Arguments("")]
+    [Arguments(" ")]
+    public async Task Validate_WhenDatabaseNameIsMissing_ReturnsFail(string? databaseName)
+    {
+        // Arrange
+        var configure = new CouchDbConfigure(new ConfigurationBuilder().Build());
+        var options = new CouchDbOptions { ConnectionString = "http://localhost:5984", DatabaseName = databaseName };
+
+        // Act
+        var result = configure.Validate("Test", options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Failed).IsTrue();
+            _ = await Assert.That(result.FailureMessage).IsEqualTo("The database name cannot be null or whitespace.");
         }
     }
 }

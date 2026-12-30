@@ -43,8 +43,10 @@ internal sealed partial class CouchbaseHealthCheck
 
         var result = await cluster.PingAsync(_options).ConfigureAwait(false);
 
-        return result?.Services.Values.SelectMany(service => service).All(endpoint => endpoint.State == ServiceState.Ok)
-            == true;
+        // `All` is true for an empty sequence, but a report without endpoints means that no service was reached.
+        var endpoints = result?.Services.Values.SelectMany(service => service).ToArray();
+
+        return endpoints is { Length: > 0 } && endpoints.All(endpoint => endpoint.State == ServiceState.Ok);
     }
 
     private static readonly PingOptions _options = new PingOptions().ServiceTypes(

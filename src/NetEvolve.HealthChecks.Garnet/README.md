@@ -16,7 +16,7 @@ dotnet add package NetEvolve.HealthChecks.Garnet
 
 ## Health Check - Garnet Liveness
 The health check is a liveness check. It checks that the Garnet server is reachable and that the client can connect to it.
-If the server needs longer than the configured timeout to respond, the health check will return `Degraded`.
+If the server needs longer than the configured timeout to respond, the health check will return `Degraded`. The time to establish the connection is included.
 If the server is not reachable, the health check will return `Unhealthy`.
 
 ### Usage

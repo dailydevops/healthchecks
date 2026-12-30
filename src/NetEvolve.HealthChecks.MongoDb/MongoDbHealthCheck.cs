@@ -22,9 +22,12 @@ internal sealed partial class MongoDbHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        // The command needs the sealed class, which is also what a registered interface normally contains.
         var client = string.IsNullOrWhiteSpace(options.KeyedService)
-            ? _serviceProvider.GetRequiredService<MongoClient>()
-            : _serviceProvider.GetRequiredKeyedService<MongoClient>(options.KeyedService);
+            ? _serviceProvider.GetService<MongoClient>()
+                ?? (MongoClient)_serviceProvider.GetRequiredService<IMongoClient>()
+            : _serviceProvider.GetKeyedService<MongoClient>(options.KeyedService)
+                ?? (MongoClient)_serviceProvider.GetRequiredKeyedService<IMongoClient>(options.KeyedService);
 
         var commandTask = options.CommandAsync.Invoke(client, cancellationToken);
 
@@ -47,7 +50,8 @@ internal sealed partial class MongoDbHealthCheck
         var database = client.GetDatabase("admin");
 
         _ = await database
-            .RunCommandAsync<BsonDocument>(_defaultCommand, null, cancellationToken)
+            // Without a read preference the driver requires a primary and ignores the setting of the client.
+            .RunCommandAsync<BsonDocument>(_defaultCommand, client.Settings.ReadPreference, cancellationToken)
             .ConfigureAwait(false);
 
         return true;

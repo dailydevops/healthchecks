@@ -14,6 +14,8 @@ public sealed class JanusGraphDatabase : IAsyncInitializer, IAsyncDisposable
         // The image reserves a heap of 4 GB. The test run starts one container per target framework at the same time,
         // which uses up the memory of the GitHub-hosted runners.
         .WithEnvironment("JAVA_OPTIONS", "-Xms256m -Xmx512m")
+        // Recommended for production, the server rejects traversals that need a graph scan.
+        .WithEnvironment("janusgraph.query.force-index", "true")
         .Build();
 
     public GremlinServer Server =>
