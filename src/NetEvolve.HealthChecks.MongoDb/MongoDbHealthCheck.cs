@@ -22,9 +22,12 @@ internal sealed partial class MongoDbHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        // The command needs the sealed class, which is also what a registered interface normally contains.
         var client = string.IsNullOrWhiteSpace(options.KeyedService)
-            ? _serviceProvider.GetRequiredService<MongoClient>()
-            : _serviceProvider.GetRequiredKeyedService<MongoClient>(options.KeyedService);
+            ? _serviceProvider.GetService<MongoClient>()
+                ?? (MongoClient)_serviceProvider.GetRequiredService<IMongoClient>()
+            : _serviceProvider.GetKeyedService<MongoClient>(options.KeyedService)
+                ?? (MongoClient)_serviceProvider.GetRequiredKeyedService<IMongoClient>(options.KeyedService);
 
         var commandTask = options.CommandAsync.Invoke(client, cancellationToken);
 

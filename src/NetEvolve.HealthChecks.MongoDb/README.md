@@ -23,6 +23,10 @@ After adding the package, you need to import the namespace and add the health ch
 ```csharp
 using NetEvolve.HealthChecks.MongoDb;
 ```
+The health check uses the `MongoClient` that is registered in the service collection, either as `IMongoClient` or as `MongoClient`. Set `KeyedService` if it is registered with a service key. Other implementations of `IMongoClient` are not supported.
+```csharp
+services.AddSingleton<IMongoClient>(new MongoClient("<connection string>"));
+```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
 ### Parameters
