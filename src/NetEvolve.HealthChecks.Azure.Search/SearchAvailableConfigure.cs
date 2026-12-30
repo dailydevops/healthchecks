@@ -46,7 +46,8 @@ internal sealed class SearchAvailableConfigure
             return Fail("The timeout value must be a positive number in milliseconds or -1 for an infinite timeout.");
         }
 
-        if (string.IsNullOrWhiteSpace(options.IndexName))
+        // A registered client is already bound to an index.
+        if (options.Mode is not ClientCreationMode.ServiceProvider && string.IsNullOrWhiteSpace(options.IndexName))
         {
             return Fail("The index name cannot be null or whitespace.");
         }

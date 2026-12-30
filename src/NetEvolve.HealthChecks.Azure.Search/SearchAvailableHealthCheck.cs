@@ -40,7 +40,7 @@ internal sealed partial class SearchAvailableHealthCheck
             return HealthCheckUnhealthy(
                 failureStatus,
                 name,
-                $"Azure Search index '{options.IndexName}' is not available."
+                $"Azure Search index '{searchClient.IndexName}' is not available."
             );
         }
 
