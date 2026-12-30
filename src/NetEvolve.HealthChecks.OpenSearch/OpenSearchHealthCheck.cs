@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
+using System.Net.Http;
 using System.Threading.Tasks;
 using global::OpenSearch.Client;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,9 +12,10 @@ using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
 [ConfigurableHealthCheck(typeof(OpenSearchOptions))]
-internal sealed partial class OpenSearchHealthCheck
+internal sealed partial class OpenSearchHealthCheck : IDisposable
 {
     private readonly ConcurrentDictionary<string, OpenSearchClient> _clients = new(StringComparer.OrdinalIgnoreCase);
+    private bool _disposedValue;
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
@@ -42,7 +45,15 @@ internal sealed partial class OpenSearchHealthCheck
 
         var response = await client.PingAsync(ct: cancellationToken).ConfigureAwait(false);
 
-        return response.IsValid;
+        if (response.IsValid)
+        {
+            return true;
+        }
+
+        throw response.ApiCall.OriginalException
+            ?? new HttpRequestException(
+                $"The server answered with the HTTP status code {response.ApiCall.HttpStatusCode}."
+            );
     }
 
     private OpenSearchClient GetClient(string name, OpenSearchOptions options, IServiceProvider serviceProvider)
@@ -62,10 +73,13 @@ internal sealed partial class OpenSearchHealthCheck
 
     private static OpenSearchClient CreateClient(OpenSearchOptions options)
     {
-        var uri = new Uri(options.ConnectionStrings[0]);
+        var nodes = options.ConnectionStrings.Select(connectionString => new Uri(connectionString)).ToArray();
 
 #pragma warning disable CA2000 // Dispose objects before losing scope
-        var settings = new ConnectionSettings(uri);
+        var settings =
+            nodes.Length == 1
+                ? new ConnectionSettings(nodes[0])
+                : new ConnectionSettings(new global::OpenSearch.Net.StaticConnectionPool(nodes));
 #pragma warning restore CA2000 // Dispose objects before losing scope
 
         if (options.AllowInsecureCertificates)
@@ -79,5 +93,34 @@ internal sealed partial class OpenSearchHealthCheck
         }
 
         return new OpenSearchClient(settings);
+    }
+
+    [SuppressMessage(
+        "Blocker Code Smell",
+        "S2953:Methods named \"Dispose\" should implement \"IDisposable.Dispose\"",
+        Justification = "As designed."
+    )]
+    private void Dispose(bool disposing)
+    {
+        if (!_disposedValue)
+        {
+            if (disposing)
+            {
+                foreach (var client in _clients.Values)
+                {
+                    client.ConnectionSettings.Dispose();
+                }
+
+                _clients.Clear();
+            }
+
+            _disposedValue = true;
+        }
+    }
+
+    void IDisposable.Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
     }
 }

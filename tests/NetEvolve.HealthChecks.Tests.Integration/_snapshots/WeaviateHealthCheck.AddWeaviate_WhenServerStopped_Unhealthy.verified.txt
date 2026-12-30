@@ -1,7 +1,7 @@
 ﻿{
   results: [
     {
-      description: TestContainerStopped: The instance is not ready.,
+      description: TestContainerStopped: The instance is not reachable or not ready.,
       name: TestContainerStopped,
       status: Unhealthy,
       tags: [

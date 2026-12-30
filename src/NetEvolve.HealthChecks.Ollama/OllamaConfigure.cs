@@ -1,14 +1,21 @@
 ﻿namespace NetEvolve.HealthChecks.Ollama;
 
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using OllamaSharp;
 using static Microsoft.Extensions.Options.ValidateOptionsResult;
 
 internal sealed class OllamaConfigure : IConfigureNamedOptions<OllamaOptions>, IValidateOptions<OllamaOptions>
 {
     private readonly IConfiguration _configuration;
+    private readonly IServiceProvider _serviceProvider;
 
-    public OllamaConfigure(IConfiguration configuration) => _configuration = configuration;
+    public OllamaConfigure(IConfiguration configuration, IServiceProvider serviceProvider)
+    {
+        _configuration = configuration;
+        _serviceProvider = serviceProvider;
+    }
 
     public void Configure(string? name, OllamaOptions options)
     {
@@ -37,10 +44,26 @@ internal sealed class OllamaConfigure : IConfigureNamedOptions<OllamaOptions>, I
 
         return options.ClientMode switch
         {
-            ClientMode.ServiceProvider => Success,
+            ClientMode.ServiceProvider => ValidateServiceProviderMode(options),
             ClientMode.ServiceUrl => ValidateServiceUrlMode(options),
             _ => Fail("The ClientMode value is invalid."),
         };
+    }
+
+    private ValidateOptionsResult ValidateServiceProviderMode(OllamaOptions options)
+    {
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
+            ? _serviceProvider.GetService<OllamaApiClient>()
+            : _serviceProvider.GetKeyedService<OllamaApiClient>(options.KeyedService);
+
+        if (client is null)
+        {
+            return Fail(
+                $"No service of type `{nameof(OllamaApiClient)}` registered. Please execute `services.AddSingleton<OllamaApiClient>()` or set `{nameof(OllamaOptions.ClientMode)}` to `{nameof(ClientMode)}.{nameof(ClientMode.ServiceUrl)}`."
+            );
+        }
+
+        return Success;
     }
 
     private static ValidateOptionsResult ValidateServiceUrlMode(OllamaOptions options)
