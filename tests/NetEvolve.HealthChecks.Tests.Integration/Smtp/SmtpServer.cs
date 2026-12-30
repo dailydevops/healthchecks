@@ -10,7 +10,7 @@ using TUnit.Core.Interfaces;
 public sealed class SmtpServer : IAsyncInitializer, IAsyncDisposable
 {
     private readonly MailpitContainer _container = new MailpitBuilder(
-        /*dockerimage*/"axllent/mailpit:v1.30"
+        /*dockerimage*/"axllent/mailpit:v1.35"
     )
         .WithSmtpAuthCredentials(new NetworkCredential(Username, Password), allowInsecure: true)
         .WithLogger(NullLogger.Instance)
