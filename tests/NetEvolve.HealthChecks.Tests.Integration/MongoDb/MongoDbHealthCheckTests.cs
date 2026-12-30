@@ -192,7 +192,6 @@ public class MongoDbHealthCheckTests : HealthCheckTestBase, IAsyncInitializer, I
                 };
                 _ = config.AddInMemoryCollection(values);
             },
-            serviceBuilder: services => services.AddSingleton(_client),
             cancellationToken: cancellationToken
         );
 

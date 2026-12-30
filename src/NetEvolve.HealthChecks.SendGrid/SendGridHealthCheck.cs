@@ -11,7 +11,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(SendGridOptions))]
+[ConfigurableHealthCheck(typeof(SendGridOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class SendGridHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

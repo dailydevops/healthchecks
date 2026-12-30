@@ -12,7 +12,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(ArangoDbOptions))]
+[ConfigurableHealthCheck(typeof(ArangoDbOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class ArangoDbHealthCheck : IDisposable
 {
     private readonly ConcurrentDictionary<string, ArangoDBClient> _arangoDbClients = new(

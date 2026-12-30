@@ -43,6 +43,13 @@ internal sealed partial class DynamoDbHealthCheck : IDisposable
             );
         }
 
+        // A table stays readable and writable while it is updated.
+        var status = response.Table.TableStatus;
+        if (status != TableStatus.ACTIVE && status != TableStatus.UPDATING)
+        {
+            return HealthCheckUnhealthy(failureStatus, name, $"Unexpected table status: {status}.");
+        }
+
         return HealthCheckState(isTimelyResponse, name);
     }
 
@@ -67,16 +74,20 @@ internal sealed partial class DynamoDbHealthCheck : IDisposable
 
     private static AmazonDynamoDBClient CreateClient(DynamoDbOptions options)
     {
-        var config = new AmazonDynamoDBConfig { ServiceURL = options.ServiceUrl };
+        var config = new AmazonDynamoDBConfig();
+        // Both properties reset each other, even if the assigned value is null.
+        if (!string.IsNullOrWhiteSpace(options.ServiceUrl))
+        {
+            config.ServiceURL = options.ServiceUrl;
+            config.AuthenticationRegion = options.RegionEndpoint?.SystemName;
+        }
+        else
+        {
+            config.RegionEndpoint = options.RegionEndpoint;
+        }
 
         var credentials = options.GetCredentials();
 
-        return (credentials is not null, options.RegionEndpoint is not null) switch
-        {
-            (true, true) => new AmazonDynamoDBClient(credentials, options.RegionEndpoint),
-            (true, false) => new AmazonDynamoDBClient(credentials, config),
-            (false, true) => new AmazonDynamoDBClient(options.RegionEndpoint),
-            _ => new AmazonDynamoDBClient(config),
-        };
+        return credentials is null ? new AmazonDynamoDBClient(config) : new AmazonDynamoDBClient(credentials, config);
     }
 }

@@ -1,7 +1,11 @@
 ﻿{
   results: [
     {
-      description: TestNoValues: Missing configuration.,
+      description: TestNoValues: Unexpected error.,
+      exception: {
+        message: No service of type `OllamaApiClient` registered. Please execute `services.AddSingleton<OllamaApiClient>()` or set `ClientMode` to `ClientMode.ServiceUrl`.,
+        type: Microsoft.Extensions.Options.OptionsValidationException
+      },
       name: TestNoValues,
       status: Unhealthy,
       tags: [

@@ -11,7 +11,7 @@ using SourceGenerator.Attributes;
 /// <summary>
 /// Health check implementation for NATS, using the <c>NATS.Net</c> package.
 /// </summary>
-[ConfigurableHealthCheck(typeof(NatsOptions))]
+[ConfigurableHealthCheck(typeof(NatsOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class NatsHealthCheck
 {
     /// <inheritdoc />

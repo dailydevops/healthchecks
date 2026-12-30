@@ -64,7 +64,7 @@ internal sealed class MeilisearchConfigure
 
     private ValidateOptionsResult ValidateCreationModeServiceProvider(MeilisearchOptions options)
     {
-        var client = options.KeyedService is null
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
             ? _serviceProvider.GetService<MeilisearchClient>()
             : _serviceProvider.GetKeyedService<MeilisearchClient>(options.KeyedService);
 

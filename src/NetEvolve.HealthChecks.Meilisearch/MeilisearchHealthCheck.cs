@@ -9,7 +9,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(MeilisearchOptions))]
+[ConfigurableHealthCheck(typeof(MeilisearchOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class MeilisearchHealthCheck
 {
     private readonly ConcurrentDictionary<string, MeilisearchClient> _meilisearchClients = new(
