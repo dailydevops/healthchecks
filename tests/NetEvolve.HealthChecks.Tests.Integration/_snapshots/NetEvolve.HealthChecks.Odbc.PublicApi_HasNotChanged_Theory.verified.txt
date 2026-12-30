@@ -7,7 +7,7 @@
     public sealed class OdbcOptions : System.IEquatable<NetEvolve.HealthChecks.Odbc.OdbcOptions>
     {
         public OdbcOptions() { }
-        public string Command { get; }
+        public string Command { get; set; }
         public string ConnectionString { get; set; }
         public int Timeout { get; set; }
     }
