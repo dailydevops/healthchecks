@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestRealService: Healthy,
+      name: TestRealService,
+      status: Healthy,
+      tags: [
+        sendgrid,
+        mail
+      ]
+    }
+  ],
+  status: Healthy
+}
