@@ -41,9 +41,9 @@ internal sealed class KinesisConfigure : IConfigureNamedOptions<KinesisOptions>,
             return ValidateOptionsResult.Fail("The stream name cannot be null or whitespace.");
         }
 
-        if (string.IsNullOrWhiteSpace(options.ServiceUrl))
+        if (string.IsNullOrWhiteSpace(options.ServiceUrl) && options.RegionEndpoint is null)
         {
-            return ValidateOptionsResult.Fail("The service URL cannot be null or whitespace.");
+            return ValidateOptionsResult.Fail("The service URL or the region endpoint must be set.");
         }
 
         if (options.Mode is CreationMode.BasicAuthentication)

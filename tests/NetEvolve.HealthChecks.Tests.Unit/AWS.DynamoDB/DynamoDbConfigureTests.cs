@@ -74,7 +74,7 @@ public sealed class DynamoDbConfigureTests
             _ = await Assert.That(result.Failed).IsTrue();
             _ = await Assert
                 .That(result.FailureMessage)
-                .IsEqualTo("The service URL cannot be null or whitespace.", StringComparison.Ordinal);
+                .IsEqualTo("The service URL or the region endpoint must be set.", StringComparison.Ordinal);
         }
     }
 

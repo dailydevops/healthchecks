@@ -24,7 +24,10 @@ public sealed record SimpleNotificationServiceOptions
     public string? SecretKey { get; set; }
 
 #pragma warning disable CA1056 // URI-like properties should not be strings
-    /// <inheritdoc cref="ClientConfig.ServiceURL"/>
+    /// <summary>
+    /// Gets or sets the URL of the service. It takes precedence over the endpoint of <see cref="RegionEndpoint"/>.
+    /// </summary>
+    /// <remarks>Required if <see cref="RegionEndpoint"/> is not set.</remarks>
     public string? ServiceUrl { get; set; }
 #pragma warning restore CA1056 // URI-like properties should not be strings
 
@@ -43,7 +46,9 @@ public sealed record SimpleNotificationServiceOptions
     /// </summary>
     public string? Subscription { get; set; }
 
-    /// <inheritdoc cref="ClientConfig.RegionEndpoint"/>
+    /// <summary>
+    /// Gets or sets the AWS region. If <see cref="ServiceUrl"/> is set as well, the region is only used to sign requests.
+    /// </summary>
     public RegionEndpoint? RegionEndpoint { get; set; }
 
     /// <summary>

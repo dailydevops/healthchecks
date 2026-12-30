@@ -46,7 +46,7 @@ The configuration looks like this:
     "HealthChecks": {
         "AWSKMS": {
             "<name>": {
-                "ServiceUrl": "<service-url>", // required, for example https://kms.eu-central-1.amazonaws.com
+                "ServiceUrl": "<service-url>", // required if RegionEndpoint is not set, for example https://kms.eu-central-1.amazonaws.com
                 "KeyId": "<key-id, ARN or alias>", // required
                 "Mode": "BasicAuthentication", // optional, uses the default AWS credentials if not specified
                 "AccessKey": "<access-key>", // required for BasicAuthentication
@@ -65,7 +65,8 @@ var builder = services.AddHealthChecks();
 
 builder.AddAWSKMS("<name>", options =>
 {
-    options.ServiceUrl = "<service-url>"; // required
+    options.ServiceUrl = "<service-url>"; // required if RegionEndpoint is not set, for example https://kms.eu-central-1.amazonaws.com
+    options.RegionEndpoint = RegionEndpoint.EUCentral1; // required if ServiceUrl is not set
     options.KeyId = "<key-id, ARN or alias>"; // required
     options.Mode = CreationMode.BasicAuthentication; // optional, uses the default AWS credentials if not specified
     options.AccessKey = "<access-key>"; // required for BasicAuthentication
@@ -74,6 +75,13 @@ builder.AddAWSKMS("<name>", options =>
     ... // other configuration
 });
 ```
+
+### Service URL and region
+- If `ServiceUrl` is set, the health check always uses it. `RegionEndpoint` then only determines the region that is used to sign requests.
+- If only `RegionEndpoint` is set, the health check uses the public AWS endpoint of that region.
+- At least one of the two values is required.
+
+:warning: Earlier versions ignored `ServiceUrl` if `RegionEndpoint` was set as well. If you only want to use the region, remove any placeholder from `ServiceUrl`.
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 

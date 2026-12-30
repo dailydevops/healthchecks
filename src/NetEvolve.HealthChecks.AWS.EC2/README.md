@@ -53,7 +53,7 @@ The configuration looks like this:
     "HealthChecks": {
         "AWSEC2": {
             "<name>": {
-                "Region": "<aws-region>", // optional, uses default AWS region if not specified
+                "ServiceUrl": "<service-url>", // optional, for example https://ec2.eu-central-1.amazonaws.com
                 "AccessKey": "<access-key>", // optional, uses default AWS credentials if not specified
                 "SecretKey": "<secret-key>", // optional, uses default AWS credentials if not specified
                 "Timeout": "<timeout>" // optional, default is 100 milliseconds
@@ -70,13 +70,21 @@ var builder = services.AddHealthChecks();
 
 builder.AddAWSEC2("<name>", options =>
 {
-        options.Region = "<aws-region>"; // optional, uses default AWS region if not specified
+        options.ServiceUrl = "<service-url>"; // optional, for example https://ec2.eu-central-1.amazonaws.com
+        options.RegionEndpoint = RegionEndpoint.EUCentral1; // optional, uses default AWS region if neither ServiceUrl nor RegionEndpoint is specified
         options.AccessKey = "<access-key>"; // optional, uses default AWS credentials if not specified
         options.SecretKey = "<secret-key>"; // optional, uses default AWS credentials if not specified
         options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
         ... // other configuration
 });
 ```
+
+### Service URL and region
+- If `ServiceUrl` is set, the health check always uses it. `RegionEndpoint` then only determines the region that is used to sign requests.
+- If only `RegionEndpoint` is set, the health check uses the public AWS endpoint of that region.
+- If neither value is set, the health check uses the default region of the AWS SDK, for example from `AWS_REGION`.
+
+:warning: Earlier versions ignored `ServiceUrl` if `RegionEndpoint` was set as well. If you only want to use the region, remove any placeholder from `ServiceUrl`.
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 
