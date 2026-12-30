@@ -53,6 +53,7 @@ internal static class HealthCheckArchitecture
             typeof(GCP.Firestore.FirestoreHealthCheck).Assembly,
             typeof(GCP.PubSub.PubSubHealthCheck).Assembly,
             typeof(GCP.SecretManager.SecretManagerHealthCheck).Assembly,
+            typeof(GCP.Spanner.SpannerHealthCheck).Assembly,
             typeof(GCP.Storage.CloudStorageHealthCheck).Assembly,
             // others
             typeof(ArangoDb.ArangoDbHealthCheck).Assembly,

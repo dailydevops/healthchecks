@@ -1,0 +1,14 @@
+﻿namespace NetEvolve.HealthChecks.GCP.Spanner
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddSpanner([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.GCP.Spanner.SpannerOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class SpannerOptions : System.IEquatable<NetEvolve.HealthChecks.GCP.Spanner.SpannerOptions>
+    {
+        public SpannerOptions() { }
+        public string Command { get; }
+        public string ConnectionString { get; set; }
+        public int Timeout { get; set; }
+    }
+}

@@ -193,6 +193,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.DuckDB\NetEvolve.HealthChecks.DuckDB.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Elasticsearch\NetEvolve.HealthChecks.Elasticsearch.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.SecretManager\NetEvolve.HealthChecks.GCP.SecretManager.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.Spanner\NetEvolve.HealthChecks.GCP.Spanner.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.Storage\NetEvolve.HealthChecks.GCP.Storage.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.KurrentDb\NetEvolve.HealthChecks.KurrentDb.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Firebird\NetEvolve.HealthChecks.Firebird.csproj" />
