@@ -22,8 +22,8 @@ If the cluster is not reachable, the health check will return `Unhealthy`.
 Every execution of the health check writes a message with the key and the value `HealthCheck` to the configured topic and needs its delivery report as confirmation.
 - The client needs write permission for the topic.
 - Use a dedicated topic with a short retention. Otherwise, the consumers of the topic receive these messages.
-- With `Mode` set to `Create`, delivery reports are always enabled for the producer of the health check, regardless of `EnableDeliveryReports`.
-- With `Mode` set to `ServiceProvider`, the registered producer must have delivery reports enabled, which is the default of `Confluent.Kafka`. Otherwise, the health check always returns `Unhealthy`.
+- With `Mode` set to `Create`, the health check creates its own producer from `Configuration`, which is required in this mode. Delivery reports are always enabled for the producer of the health check, regardless of `EnableDeliveryReports`.
+- With `Mode` set to `ServiceProvider`, which is the default, the health check uses the `IProducer<string, string>` that is registered in the service collection, and ignores `Configuration`. The registered producer must have delivery reports enabled, which is the default of `Confluent.Kafka`. Otherwise, the health check always returns `Unhealthy`.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Apache.Kafka` and add the health check to the service collection.
@@ -53,10 +53,10 @@ The configuration looks like this:
     "Kafka": {
       "<name>": {
         "Configuration": {
-          "BootstrapServers": "<bootstrap-servers>", // required
-          ..., // other configuration
-        }",
-        "Mode": "<producer handle mode>", // optional, Default ServiceProvider
+          "BootstrapServers": "<bootstrap-servers>", // required when `Mode` is `Create`
+          ... // other configuration
+        },
+        "Mode": "Create", // optional, default is `ServiceProvider`
         "Topic": "<topic>", // required
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
@@ -68,14 +68,16 @@ The configuration looks like this:
 ### Variant 2: Builder based
 The second approach is to use the builder based approach. This approach is recommended if you only have one Kafka instance to check or dynamic programmatic values.
 ```csharp
+using Confluent.Kafka;
+
 var builder = services.AddHealthChecks();
 
 builder.AddKafka("<name>", options =>
 {
-    options.Configuration.BootstrapServers = "<bootstrap-servers>"; // required
+    options.Configuration = new ProducerConfig { BootstrapServers = "<bootstrap-servers>" }; // required when `Mode` is `Create`
+    options.Mode = ProducerHandleMode.Create; // optional, default is `ServiceProvider`
     options.Topic = "<topic>"; // required
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
-    ... // other configuration
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
