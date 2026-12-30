@@ -1,0 +1,28 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnhealthy: Unexpected error.,
+      exception: {
+        innerExceptions: [
+          {
+            message:
+Status(StatusCode="InvalidArgument", Detail="Unrecognized name: invalid [at 1:8]
+SELECT invalid
+       ^"),
+            type: RpcException
+          }
+        ],
+        message: An invalid argument was sent to Spanner.,
+        type: Google.Cloud.Spanner.Data.SpannerException
+      },
+      name: TestContainerUnhealthy,
+      status: Unhealthy,
+      tags: [
+        spanner,
+        gcp,
+        database
+      ]
+    }
+  ],
+  status: Unhealthy
+}
