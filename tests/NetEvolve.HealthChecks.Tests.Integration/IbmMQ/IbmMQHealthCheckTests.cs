@@ -2,6 +2,7 @@
 
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using IBM.WMQ;
@@ -50,6 +51,44 @@ public sealed class IbmMQHealthCheckTests : HealthCheckTestBase
             serviceBuilder: services => services.AddSingleton(queueManager),
             cancellationToken: cancellationToken
         );
+    }
+
+    [Test]
+    public async Task AddIbmMQ_WhenQueueManagerIsGone_Unhealthy(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // The shared container must not be stopped.
+        await using var container = new IbmMQContainer();
+        await container.InitializeAsync();
+        using var queueManager = CreateQueueManager(container.Host);
+        await using var provider = CreateProvider(queueManager, "Test");
+        var service = provider.GetRequiredService<HealthCheckService>();
+
+        var before = await service.CheckHealthAsync(cancellationToken);
+        await container.DisposeAsync();
+        var after = await service.CheckHealthAsync(cancellationToken);
+
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(before.Status).IsEqualTo(HealthStatus.Healthy);
+            _ = await Assert.That(after.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(after.Entries["Test"].Exception).IsTypeOf<MQException>();
+        }
+    }
+
+    [Test]
+    public async Task AddIbmMQ_WhenChecksShareQueueManager_Healthy(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var queueManager = CreateQueueManager(_container.Host);
+        await using var provider = CreateProvider(queueManager, [.. Enumerable.Range(0, 20).Select(i => $"Test{i}")]);
+        var service = provider.GetRequiredService<HealthCheckService>();
+
+        var report = await service.CheckHealthAsync(cancellationToken);
+
+        _ = await Assert.That(report.Status).IsEqualTo(HealthStatus.Healthy);
     }
 
     [Test]
@@ -149,6 +188,22 @@ public sealed class IbmMQHealthCheckTests : HealthCheckTestBase
             serviceBuilder: services => services.AddSingleton(queueManager),
             cancellationToken: cancellationToken
         );
+    }
+
+    private static ServiceProvider CreateProvider(MQQueueManager queueManager, params string[] names)
+    {
+        var services = new ServiceCollection();
+        _ = services
+            .AddLogging()
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
+            .AddSingleton(queueManager);
+        var healthChecks = services.AddHealthChecks();
+        foreach (var name in names)
+        {
+            _ = healthChecks.AddIbmMQ(name, options => options.Timeout = 10000);
+        }
+
+        return services.BuildServiceProvider();
     }
 
     private static MQQueueManager CreateQueueManager(string host)

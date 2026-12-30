@@ -16,6 +16,12 @@ dotnet add package NetEvolve.HealthChecks.IbmMQ
 ## Health Check - IBM MQ Service Availability
 The health check is a liveness check. It will check that the IBM MQ service is reachable and that the client can connect to it. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable, the health check will return `Unhealthy`.
 
+The health check uses the `MQQueueManager` that is registered in the service collection, optionally as a keyed service. Every check reads an attribute of the queue manager. This needs the `inq` authority on the queue manager, which the client already requires to connect.
+
+By default, the client processes the calls of an `MQQueueManager` one after another. A long-running call of your application, for example a `Get` with a wait interval, therefore delays the health check. Register a separate `MQQueueManager` as a keyed service for the health check in that case. This is also required if you connect with `MQCNO_HANDLE_SHARE_NONE` or `MQCNO_HANDLE_SHARE_NO_BLOCK`.
+
+If the network fails without closing the connection, the client can need several minutes to notice it. Until then the health check does not return, unless its registration has a timeout or the caller cancels it.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.IbmMQ` and add the health check to the service collection.
 ```csharp
