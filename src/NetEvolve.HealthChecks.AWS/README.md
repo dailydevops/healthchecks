@@ -9,12 +9,16 @@ This bundle package provides health checks for various AWS services. For specifi
 
 ## Supported AWS Services
 
+- [Amazon Kinesis Data Streams](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.Kinesis/)
 - [AWS CloudWatch](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.CloudWatch/)
 - [AWS DynamoDB](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.DynamoDB/)
 - [AWS Elastic Compute Cloud (EC2)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.EC2/)
+- [AWS Key Management Service (KMS)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.KMS/)
+- [AWS Secrets Manager](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.SecretsManager/)
 - [AWS Simple Notification Service (SNS)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.SNS/)
 - [AWS Simple Queue Service (SQS)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.SQS/)
 - [AWS Simple Storage Service (S3)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.S3/)
+- [AWS Systems Manager Parameter Store](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.SystemsManager/)
 
 ## Installation
 To use this package, you need to add the package to your project. You can do this by using the NuGet package manager or by using the dotnet CLI.
