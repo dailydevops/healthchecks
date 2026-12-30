@@ -1,12 +1,16 @@
 namespace NetEvolve.HealthChecks.Tests.Unit.Kubernetes;
 
 using System;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using global::k8s;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.Kubernetes;
+using NetEvolve.HealthChecks.Tests.Unit.Internals;
 using TUnit.Mocks;
 
 [TestGroup(nameof(Kubernetes))]
@@ -81,6 +85,34 @@ public sealed class KubernetesHealthCheckTests
         {
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: Missing configuration.");
+        }
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenConnectionIsRefused_ShouldReturnUnhealthy(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var endpoint = new RefusedEndpoint();
+        using var client = new global::k8s.Kubernetes(new KubernetesClientConfiguration { Host = endpoint.Address });
+
+        // Act
+        var entry = await HealthCheckRunner.RunAsync(
+            healthChecks =>
+                healthChecks
+                    .AddKubernetes(TestName, options => options.Timeout = 10_000)
+                    .Services.AddSingleton<IKubernetes>(client),
+            cancellationToken
+        );
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(entry.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(entry.Exception).IsTypeOf<HttpRequestException>();
         }
     }
 }
