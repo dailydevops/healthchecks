@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(_ProjectTargetFrameworks)</TargetFrameworks>
+    <Description>Contains HealthChecks for various Oracle Cloud Infrastructure (OCI) services.</Description>
+    <PackageTags>$(PackageTags);oci;oracle-cloud;bundle</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.Functions\NetEvolve.HealthChecks.OCI.Functions.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.KeyManagement\NetEvolve.HealthChecks.OCI.KeyManagement.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.NoSQL\NetEvolve.HealthChecks.OCI.NoSQL.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.Notifications\NetEvolve.HealthChecks.OCI.Notifications.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.ObjectStorage\NetEvolve.HealthChecks.OCI.ObjectStorage.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.Queue\NetEvolve.HealthChecks.OCI.Queue.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.Secrets\NetEvolve.HealthChecks.OCI.Secrets.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.Streaming\NetEvolve.HealthChecks.OCI.Streaming.csproj" />
+  </ItemGroup>
+</Project>
