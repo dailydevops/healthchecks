@@ -105,6 +105,7 @@ internal static class HealthCheckArchitecture
             typeof(SqlServer.SqlServerHealthCheck).Assembly,
             typeof(SqlServer.Devart.SqlServerDevartHealthCheck).Assembly,
             typeof(SqlServer.Legacy.SqlServerLegacyHealthCheck).Assembly,
+            typeof(Vault.VaultHealthCheck).Assembly,
         ];
 
         return new ArchLoader()

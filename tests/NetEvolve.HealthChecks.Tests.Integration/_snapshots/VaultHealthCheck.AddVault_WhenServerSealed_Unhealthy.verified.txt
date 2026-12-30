@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerSealed: The server is sealed or not initialized.,
+      name: TestContainerSealed,
+      status: Unhealthy,
+      tags: [
+        vault,
+        secrets
+      ]
+    }
+  ],
+  status: Unhealthy
+}
