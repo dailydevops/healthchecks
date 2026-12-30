@@ -41,9 +41,8 @@ internal sealed partial class JanusGraphHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        _ = await client
-            .SubmitAsync<long>("g.V().limit(1).count()", cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
+        // A traversal over vertices needs a graph scan, which servers with `query.force-index=true` reject.
+        _ = await client.SubmitAsync<int>("g.inject(1)", cancellationToken: cancellationToken).ConfigureAwait(false);
 
         return true;
     }

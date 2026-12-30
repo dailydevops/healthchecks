@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/NetEvolve.HealthChecks.JanusGraph?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.JanusGraph/)
 [![NuGet](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.JanusGraph?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.JanusGraph/)
 
-This package provides a health check for JanusGraph databases, based on the [JanusGraph.Net](https://www.nuget.org/packages/JanusGraph.Net/) package. The main purpose is to check if the database is available and if the database is online.
+This package provides a health check for JanusGraph databases, based on the [JanusGraph.Net](https://www.nuget.org/packages/JanusGraph.Net/) package. The main purpose is to check if the server is available and executes traversals.
 
 :bulb: This package is available for .NET 8.0 and later.
 
@@ -14,7 +14,7 @@ dotnet add package NetEvolve.HealthChecks.JanusGraph
 ```
 
 ## Health Check - JanusGraph Liveness
-The health check is a liveness check. It checks if the JanusGraph Server is available and if the database is online.
+The health check is a liveness check. It checks if the JanusGraph Server is available and executes a traversal (`g.inject(1)`). The traversal reads no graph data, so it needs no index, but it also does not check the storage backend.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
