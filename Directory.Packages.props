@@ -114,6 +114,7 @@
     <PackageVersion Include="OCI.DotNetSDK.Keymanagement" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Nosql" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Objectstorage" Version="157.0.0" />
+    <PackageVersion Include="OCI.DotNetSDK.Ons" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Queue" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Streaming" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Vault" Version="157.0.0" />

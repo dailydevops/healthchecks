@@ -56,6 +56,7 @@ internal static class HealthCheckArchitecture
             typeof(OCI.Functions.FunctionsHealthCheck).Assembly,
             typeof(OCI.KeyManagement.KeyManagementHealthCheck).Assembly,
             typeof(OCI.NoSQL.NoSQLHealthCheck).Assembly,
+            typeof(OCI.Notifications.NotificationsHealthCheck).Assembly,
             typeof(OCI.ObjectStorage.ObjectStorageHealthCheck).Assembly,
             typeof(OCI.Queue.QueueHealthCheck).Assembly,
             typeof(OCI.Secrets.SecretsHealthCheck).Assembly,
