@@ -8,7 +8,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(BigQueryOptions))]
+[ConfigurableHealthCheck(typeof(BigQueryOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class BigQueryHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

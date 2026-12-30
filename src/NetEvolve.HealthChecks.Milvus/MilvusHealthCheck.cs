@@ -8,7 +8,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(MilvusOptions))]
+[ConfigurableHealthCheck(typeof(MilvusOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class MilvusHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

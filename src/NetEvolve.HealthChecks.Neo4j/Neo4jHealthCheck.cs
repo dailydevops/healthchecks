@@ -7,7 +7,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(Neo4jOptions))]
+[ConfigurableHealthCheck(typeof(Neo4jOptions), acceptDefaultConfiguration: true)]
 #pragma warning disable S101 // Types should be named in PascalCase
 internal sealed partial class Neo4jHealthCheck
 #pragma warning restore S101 // Types should be named in PascalCase

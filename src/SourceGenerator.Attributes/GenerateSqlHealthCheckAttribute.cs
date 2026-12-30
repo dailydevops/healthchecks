@@ -1,6 +1,7 @@
 ﻿namespace SourceGenerator.Attributes;
 
 using System;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
 /// <summary>
@@ -32,6 +33,7 @@ using System.Diagnostics.CodeAnalysis;
 /// </param>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
 [ExcludeFromCodeCoverage]
+[Conditional("SOURCEGENERATOR_ATTRIBUTES")]
 #pragma warning disable CS9113, CA1019 // Parameter is unread.
 public sealed class GenerateSqlHealthCheckAttribute(Type connectionType, Type optionsType, bool asyncImplementation)
 #pragma warning restore CS9113, CA1019 // Parameter is unread.

@@ -11,7 +11,7 @@ using SourceGenerator.Attributes;
 /// <summary>
 /// Health check implementation for IBM MQ, using the <c>IBMMQDotnetClient</c> package.
 /// </summary>
-[ConfigurableHealthCheck(typeof(IbmMQOptions))]
+[ConfigurableHealthCheck(typeof(IbmMQOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class IbmMQHealthCheck
 {
     /// <inheritdoc />

@@ -1,6 +1,7 @@
 ﻿namespace SourceGenerator.Attributes;
 
 using System;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
 /// <summary>
@@ -10,4 +11,5 @@ using System.Diagnostics.CodeAnalysis;
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
 [ExcludeFromCodeCoverage]
+[Conditional("SOURCEGENERATOR_ATTRIBUTES")]
 public sealed class HealthCheckHelperAttribute : Attribute;

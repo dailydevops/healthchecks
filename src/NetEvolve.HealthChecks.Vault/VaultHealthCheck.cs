@@ -8,7 +8,7 @@ using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 using VaultSharp;
 
-[ConfigurableHealthCheck(typeof(VaultOptions))]
+[ConfigurableHealthCheck(typeof(VaultOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class VaultHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

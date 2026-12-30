@@ -8,7 +8,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(TypesenseOptions))]
+[ConfigurableHealthCheck(typeof(TypesenseOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class TypesenseHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
