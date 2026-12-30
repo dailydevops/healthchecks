@@ -83,7 +83,6 @@
     <PackageVersion Include="MailKit" Version="5.2.1" />
     <PackageVersion Include="MeiliSearch" Version="0.21.0" />
     <PackageVersion Include="Microsoft.ApplicationInsights" Version="3.2.0" />
-    <PackageVersion Include="Microsoft.ApplicationInsights.AspNetCore" Version="3.2.0" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.65.0" />
     <PackageVersion Include="Microsoft.Azure.Devices" Version="1.41.2" />
@@ -109,7 +108,6 @@
     <PackageVersion Include="MySqlConnector" Version="3.1.0" />
     <PackageVersion Include="NATS.Net" Version="3.4.1" />
     <PackageVersion Include="Neo4j.Driver" Version="6.5.1" />
-    <PackageVersion Include="net-questdb-client" Version="4.0.1" />
     <PackageVersion Include="Net.IBM.Data.Db2" Version="10.0.0.400" />
     <PackageVersion Include="Net.IBM.Data.Db2-lnx" Version="10.0.0.400" />
     <PackageVersion Include="Net.IBM.Data.Db2-osx" Version="10.0.0.400" />
