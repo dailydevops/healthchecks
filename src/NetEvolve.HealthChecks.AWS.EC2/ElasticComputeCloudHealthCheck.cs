@@ -43,7 +43,7 @@ internal sealed partial class ElasticComputeCloudHealthCheck : IDisposable
             );
         }
 
-        if (response.KeyPairs.Count == 0)
+        if (response.KeyPairs is not { Count: > 0 })
         {
             return HealthCheckUnhealthy(failureStatus, name, $"No key pair with name '{options.KeyName}' found.");
         }

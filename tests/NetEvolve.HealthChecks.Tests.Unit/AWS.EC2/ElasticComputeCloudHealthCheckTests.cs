@@ -1,12 +1,16 @@
 ﻿namespace NetEvolve.HealthChecks.Tests.Unit.AWS.EC2;
 
 using System;
+using System.Collections.Concurrent;
+using System.Net;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Amazon;
 using Amazon.EC2;
+using Amazon.EC2.Model;
 using Amazon.Runtime;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
@@ -144,5 +148,73 @@ public sealed class ElasticComputeCloudHealthCheckTests
             Environment.SetEnvironmentVariable(regionVariable, previousRegion);
             FallbackRegionFactory.Reset();
         }
+    }
+
+    [Test]
+    [Arguments(null, "No key pair with name 'test' found.")]
+    [Arguments(0, "No key pair with name 'test' found.")]
+    [Arguments(1, "Healthy")]
+    public async Task CheckHealthAsync_WhenResponseHasKeyPairCount_ReportsWhetherKeyPairExists(
+        int? keyPairCount,
+        string expected,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var client = new KeyPairClient(keyPairCount);
+        await using var provider = CreateProvider(client);
+
+        // Act
+        var report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(cancellationToken);
+
+        // Assert
+        _ = await Assert.That(report.Entries[TestName].Description).IsEqualTo($"{TestName}: {expected}");
+    }
+
+    private static ServiceProvider CreateProvider(AmazonEC2Client client)
+    {
+        var services = new ServiceCollection();
+        _ = services.AddLogging().AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        _ = services
+            .AddHealthChecks()
+            .AddAWSEC2(TestName, options =>
+            {
+                options.ServiceUrl = "http://localhost:4566";
+                options.KeyName = "test";
+                options.Timeout = 10_000;
+            });
+        var provider = services.BuildServiceProvider();
+        var clients =
+            (ConcurrentDictionary<string, AmazonEC2Client>)
+                typeof(ElasticComputeCloudHealthCheck)
+                    .GetField("_clients", BindingFlags.Instance | BindingFlags.NonPublic)!
+                    .GetValue(provider.GetRequiredService<ElasticComputeCloudHealthCheck>())!;
+        clients[TestName] = client;
+
+        return provider;
+    }
+
+    /// <summary>
+    /// Leaves <see cref="DescribeKeyPairsResponse.KeyPairs"/> <see langword="null"/> without a count,
+    /// as the SDK does for an empty response.
+    /// </summary>
+    private sealed class KeyPairClient(int? keyPairCount)
+        : AmazonEC2Client(new AnonymousAWSCredentials(), RegionEndpoint.EUCentral1)
+    {
+        public override Task<DescribeKeyPairsResponse> DescribeKeyPairsAsync(
+            DescribeKeyPairsRequest request,
+            CancellationToken cancellationToken = default
+        ) =>
+            Task.FromResult(
+                new DescribeKeyPairsResponse
+                {
+                    HttpStatusCode = HttpStatusCode.OK,
+                    KeyPairs = keyPairCount is null
+                        ? null
+                        : [.. Enumerable.Repeat(new KeyPairInfo { KeyName = "test" }, keyPairCount.Value)],
+                }
+            );
     }
 }
