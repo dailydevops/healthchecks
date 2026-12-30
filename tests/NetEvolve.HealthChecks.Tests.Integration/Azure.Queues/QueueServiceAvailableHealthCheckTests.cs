@@ -54,12 +54,9 @@ public class QueueServiceAvailableHealthCheckTests : HealthCheckTestBase
             },
             HealthStatus.Healthy,
             serviceBuilder: services =>
-            {
-                services.AddAzureClients(clients => _ = clients.AddQueueServiceClient(_container.ConnectionString));
-                _ = services.AddKeyedSingleton("azure-queue-service-test", (serviceProvider, _) =>
-                    serviceProvider.GetRequiredService<QueueServiceClient>()
-                );
-            },
+                services.AddKeyedSingleton("azure-queue-service-test", (_, _) =>
+                    new QueueServiceClient(_container.ConnectionString)
+                ),
             cancellationToken: cancellationToken
         );
 
@@ -265,12 +262,9 @@ public class QueueServiceAvailableHealthCheckTests : HealthCheckTestBase
                 _ = config.AddInMemoryCollection(values);
             },
             serviceBuilder: services =>
-            {
-                services.AddAzureClients(clients => _ = clients.AddQueueServiceClient(_container.ConnectionString));
-                _ = services.AddKeyedSingleton("azure-queue-service-test", (serviceProvider, _) =>
-                    serviceProvider.GetRequiredService<QueueServiceClient>()
-                );
-            },
+                services.AddKeyedSingleton("azure-queue-service-test", (_, _) =>
+                    new QueueServiceClient(_container.ConnectionString)
+                ),
             cancellationToken: cancellationToken
         );
 }

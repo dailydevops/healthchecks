@@ -80,7 +80,7 @@ builder.AddApplicationInsightsAvailability("<name>", options =>
 
 ### Client Creation Modes
 
-The health check supports different modes for creating the Application Insights TelemetryClient:
+The health check supports different modes for creating the Application Insights TelemetryClient. Live metrics are disabled for clients that the health check creates, use `ConfigureConfiguration` to enable them:
 
 #### ConnectionString
 

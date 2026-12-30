@@ -2,6 +2,7 @@
 
 using System.Threading;
 using System.Threading.Tasks;
+using global::Azure.Data.Tables;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
@@ -22,15 +23,7 @@ internal sealed partial class TableServiceAvailableHealthCheck
         var clientCreation = _serviceProvider.GetRequiredService<ClientCreation>();
         var tableClient = clientCreation.GetTableServiceClient(name, options, _serviceProvider);
 
-#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
-        await using var enumerator = tableClient
-            .QueryAsync(maxPerPage: 1, cancellationToken: cancellationToken)
-            .AsPages()
-            .GetAsyncEnumerator(cancellationToken);
-#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
-
-        var (isTimelyResponse, result) = await enumerator
-            .MoveNextAsync()
+        var (isTimelyResponse, result) = await HasPageAsync(tableClient, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
@@ -40,5 +33,20 @@ internal sealed partial class TableServiceAvailableHealthCheck
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    // Owns the enumerator, which must not be disposed before `MoveNextAsync` has completed.
+    private static async Task<bool> HasPageAsync(TableServiceClient client, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
+        await using var enumerator = client
+            .QueryAsync(maxPerPage: 1, cancellationToken: cancellationToken)
+            .AsPages()
+            .GetAsyncEnumerator(cancellationToken);
+#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
+
+        return await enumerator.MoveNextAsync().ConfigureAwait(false);
     }
 }
