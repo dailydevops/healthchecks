@@ -99,6 +99,7 @@
     <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
     <PackageReference Include="NetEvolve.Extensions.TUnit" />
     <PackageReference Include="PublicApiGenerator" />
+    <PackageReference Include="Temporalio" />
     <PackageReference Include="Testcontainers" />
     <PackageReference Include="Testcontainers.ActiveMq" />
     <PackageReference Include="Testcontainers.ArangoDb" />
@@ -149,6 +150,7 @@
     <PackageReference Include="Testcontainers.Seq" />
     <PackageReference Include="Testcontainers.ServiceBus" />
     <PackageReference Include="Testcontainers.Sftp" />
+    <PackageReference Include="Testcontainers.Temporal" />
     <PackageReference Include="Testcontainers.Vault" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="VaultSharp" />
@@ -249,6 +251,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Kusto\NetEvolve.HealthChecks.Azure.Kusto.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.PubSub\NetEvolve.HealthChecks.GCP.PubSub.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.Solr\NetEvolve.HealthChecks.Apache.Solr.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Temporal\NetEvolve.HealthChecks.Temporal.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Vault\NetEvolve.HealthChecks.Vault.csproj" />
   </ItemGroup>
   <ItemGroup>
