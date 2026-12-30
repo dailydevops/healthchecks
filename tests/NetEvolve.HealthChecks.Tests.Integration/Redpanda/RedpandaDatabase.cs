@@ -7,7 +7,7 @@ using Testcontainers.Redpanda;
 public sealed class RedpandaDatabase : IAsyncInitializer, IAsyncDisposable
 {
     private readonly RedpandaContainer _database = new RedpandaBuilder(
-        /*dockerimage*/"docker.redpanda.com/redpandadata/redpanda:v26.2.1"
+        /*dockerimage*/"docker.redpanda.com/redpandadata/redpanda:v26.3.2"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
