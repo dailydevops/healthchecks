@@ -49,6 +49,11 @@ internal sealed class CouchDbConfigure : IConfigureNamedOptions<CouchDbOptions>,
             return Fail("The timeout value must be a positive number in milliseconds or -1 for an infinite timeout.");
         }
 
+        if (string.IsNullOrWhiteSpace(options.DatabaseName))
+        {
+            return Fail("The database name cannot be null or whitespace.");
+        }
+
         return Success;
     }
 }
