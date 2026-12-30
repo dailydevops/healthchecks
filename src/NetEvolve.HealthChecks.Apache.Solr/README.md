@@ -4,7 +4,7 @@
 [![NuGet](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.Apache.Solr?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.Apache.Solr/)
 
 This package provides a health check for Apache Solr, based on the [SolrNet.Core](https://www.nuget.org/packages/SolrNet.Core/) package.
-The main purpose is to check that the Solr server is reachable. The health check uses the Solr admin ping endpoint and does not require a core/collection name.
+The main purpose is to check that a Solr core or collection is reachable. The health check uses the ping endpoint of the core or collection.
 
 :bulb: This package targets .NET 8.0 and later.
 
@@ -15,7 +15,7 @@ dotnet add package NetEvolve.HealthChecks.Apache.Solr
 ```
 
 ## Health Check - Apache Solr Liveness
-This health check verifies Solr reachability via the admin ping endpoint.
+This health check verifies the reachability of a Solr core or collection via its ping endpoint `/admin/ping`.
 - If the server responds slower than the configured timeout, the result is `Degraded`.
 - If the server is not reachable or returns an error, the result is `Unhealthy`.
 
@@ -30,7 +30,7 @@ You can register the health check via configuration or code. In both approaches 
 
 ### Parameters
 - `name`: Unique health check name used to match configuration.
-- `options`: Optional configuration when using the builder approach. Supported options: `BaseUrl` (string), `Timeout` (milliseconds), and `CreationMode` (`Create` or `ServiceProvider`).
+- `options`: Optional configuration when using the builder approach. Supported options: `BaseUrl` (URL including the core or collection, required when `CreationMode` is `Create`), `Timeout` (milliseconds), and `CreationMode` (`Create` or `ServiceProvider`).
 - `tags`: Optional tags appended to the defaults. The tags `solr`, `apache`, and `search` are always included.
 
 ### Variant 1: Configuration based
@@ -47,7 +47,7 @@ Example `appsettings.json`:
   "HealthChecks": {
     "Solr": {
       "my-solr": {
-        "BaseUrl": "http://localhost:8983",
+        "BaseUrl": "http://localhost:8983/solr/<core>", // must include the core or collection
         "Timeout": 100,
         "CreationMode": "Create" // or "ServiceProvider" when Solr client is registered in DI
       }
@@ -63,7 +63,7 @@ var builder = services.AddHealthChecks();
 
 builder.AddSolr("my-solr", options =>
 {
-  options.BaseUrl = "http://localhost:8983";
+  options.BaseUrl = "http://localhost:8983/solr/<core>"; // must include the core or collection
   options.Timeout = 100; // milliseconds
   options.CreationMode = ClientCreationMode.Create; // default: ServiceProvider
 });

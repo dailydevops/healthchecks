@@ -18,6 +18,7 @@ dotnet add package NetEvolve.HealthChecks.LiteDB
 The health check is a liveness check. It checks if the LiteDB database is available and if the database is online.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
+If the configured collection does not exist, the health check will return `Unhealthy`.
 
 The database is always opened read-only. The health check neither creates nor upgrades a database file, and it works while the application keeps the database open. Use the same `Connection` type (`direct` or `shared`) as the application.
 
@@ -48,7 +49,8 @@ The configuration looks like this:
   "HealthChecks": {
     "LiteDB": {
       "<name>": {
-        "ConnectionString": "<connection string>",
+        "ConnectionString": "<connection string>", // required
+        "CollectionName": "<collection name>", // required, the health check verifies that this collection exists
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -63,8 +65,9 @@ var builder = services.AddHealthChecks();
 
 builder.AddLiteDB("<name>", options =>
 {
-    options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.ConnectionString = "<connection string>"; // required
+    options.CollectionName = "<collection name>"; // required, the health check verifies that this collection exists
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

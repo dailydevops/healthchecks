@@ -14,7 +14,9 @@ internal sealed partial class PubSubHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
+#pragma warning disable IDE0060 // The generated code passes this parameter
         HealthStatus failureStatus,
+#pragma warning restore IDE0060
         PubSubOptions options,
         CancellationToken cancellationToken
     )
@@ -30,16 +32,11 @@ internal sealed partial class PubSubHealthCheck
         var projectName = new ProjectName(options.ProjectName);
 
         // Attempt a lightweight operation with timeout
-        var (isTimelyResponse, topics) = await client
+        var (isTimelyResponse, _) = await client
             .ListTopicsAsync(projectName)
             .ReadPageAsync(1, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
-
-        if (!topics.GetEnumerator().MoveNext())
-        {
-            return HealthCheckUnhealthy(failureStatus, name, "Pub/Sub service is not responding as expected.");
-        }
 
         return HealthCheckState(isTimelyResponse, name);
     }

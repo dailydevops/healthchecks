@@ -19,6 +19,8 @@ The health check is a liveness check. It will check that the RocketMQ broker is 
 If the broker needs longer than the configured timeout to respond, the health check will return `Degraded`.
 If the broker is not reachable, the health check will return `Unhealthy`.
 
+Every execution of the health check sends a message to the configured topic. Use a dedicated topic, otherwise its consumers receive these messages.
+
 If the producer cannot be created, for example because the proxy is not reachable or the topic does not exist, the health check retries the creation after 30 seconds at the earliest. Until then, it returns `Unhealthy` without a new attempt, so a recovery can be detected with this delay.
 
 ### Usage

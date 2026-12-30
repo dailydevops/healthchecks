@@ -8,11 +8,11 @@ using Raven.Client.Documents;
 public sealed record RavenDbOptions
 {
     /// <summary>
-    /// Gets or sets the key used to resolve the <c>IConnection</c> from the service provider.
+    /// Gets or sets the key used to resolve the <c>IDocumentStore</c> from the service provider.
     /// </summary>
     /// <remarks>
-    /// When specified, the health check will resolve the <c>IConnection</c> using <c>IServiceProvider.GetRequiredKeyedService</c>.
-    /// When null or empty, the health check will resolve the <c>IConnection</c> using <c>IServiceProvider.GetRequiredService</c>.
+    /// When specified, the health check will resolve the <c>IDocumentStore</c> using <c>IServiceProvider.GetRequiredKeyedService</c>.
+    /// When null or empty, the health check will resolve the <c>IDocumentStore</c> using <c>IServiceProvider.GetRequiredService</c>.
     /// </remarks>
     public string? KeyedService { get; set; }
 

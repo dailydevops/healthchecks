@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
+using Oci.Common.Retry;
 using Oci.ObjectstorageService;
 using Oci.ObjectstorageService.Requests;
 using SourceGenerator.Attributes;
@@ -12,6 +13,9 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(ObjectStorageOptions))]
 internal sealed partial class ObjectStorageHealthCheck
 {
+    // One request per check. The client forwards the cancellation token only if a retry configuration is set.
+    private static readonly RetryConfiguration _noRetry = new RetryConfiguration { MaxAttempts = 0 };
+
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
 #pragma warning disable IDE0060 // The generated code passes this parameter
@@ -30,7 +34,8 @@ internal sealed partial class ObjectStorageHealthCheck
         var (isTimelyResponse, _) = await client
             .GetBucket(
                 new GetBucketRequest { NamespaceName = options.NamespaceName, BucketName = options.BucketName },
-                cancellationToken: cancellationToken
+                _noRetry,
+                cancellationToken
             )
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);

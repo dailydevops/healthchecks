@@ -11,6 +11,9 @@ public sealed record HttpOptions
     /// <summary>
     /// The HTTP endpoint URI to check.
     /// </summary>
+    /// <remarks>
+    /// Can be relative or omitted if the <c>HttpClient</c> has a base address.
+    /// </remarks>
 #pragma warning disable CA1056 // URI-like properties should not be strings
     public string Uri { get; set; } = default!;
 #pragma warning restore CA1056 // URI-like properties should not be strings
@@ -23,6 +26,9 @@ public sealed record HttpOptions
     /// <summary>
     /// Expected HTTP status codes that indicate a healthy response. Default is 200.
     /// </summary>
+    /// <remarks>
+    /// Status codes from the configuration replace the default. In code, use <c>Clear</c> to remove the default before adding others.
+    /// </remarks>
     public IList<int> ExpectedHttpStatusCodes { get; } = [200];
 
     /// <summary>
@@ -55,7 +61,11 @@ public sealed record HttpOptions
     public string ContentType { get; set; } = "application/json";
 
     /// <summary>
-    /// Indicates whether to follow redirect responses.
+    /// Indicates whether to follow redirect responses. Default is <see langword="true"/>.
     /// </summary>
+    /// <remarks>
+    /// When <see langword="false"/>, the status code of the first response is evaluated. The health check then uses its own <c>HttpClient</c>, so the settings of the application's <c>HttpClient</c>, such as the base address or default headers, do not apply.
+    /// The value is ignored when <see cref="KeyedService"/> is set. In that case, the keyed <c>HttpClient</c> decides whether redirects are followed.
+    /// </remarks>
     public bool AllowAutoRedirect { get; set; } = true;
 }

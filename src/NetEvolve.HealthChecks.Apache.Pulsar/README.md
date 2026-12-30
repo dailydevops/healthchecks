@@ -65,7 +65,7 @@ builder.AddPulsar("<name>", options =>
 {
         options.KeyedService = "<name>"; // optional, must be given if you want to access a keyed service
         options.Topic = "<topic>"; // optional, default is "persistent://public/default/healthcheck"
-        options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+        options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
