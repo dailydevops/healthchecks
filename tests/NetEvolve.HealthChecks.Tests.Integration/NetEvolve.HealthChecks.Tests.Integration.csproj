@@ -26,9 +26,14 @@
     <PackageReference Include="AWSSDK.SQS" />
     <PackageReference Include="Apache.NMS.ActiveMQ" />
     <PackageReference Include="ArangoDBNetStandard" />
+    <PackageReference Include="Azure.Data.AppConfiguration" />
     <PackageReference Include="Azure.Data.Tables" />
     <PackageReference Include="Azure.Storage.Queues" />
+    <PackageReference Include="Floci.Testcontainers.Az" />
+    <PackageReference Include="Floci.Testcontainers.Gcp" />
     <PackageReference Include="Floci.Testcontainers.Oci" />
+    <PackageReference Include="Google.Cloud.SecretManager.V1" />
+    <PackageReference Include="Google.Cloud.Storage.V1" />
     <PackageReference Include="Microsoft.Azure.Cosmos" />
     <PackageReference Include="CassandraCSharpDriver" />
     <PackageReference Include="ClickHouse.Client" />
@@ -182,6 +187,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SNS\NetEvolve.HealthChecks.AWS.SNS.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SQS\NetEvolve.HealthChecks.AWS.SQS.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SystemsManager\NetEvolve.HealthChecks.AWS.SystemsManager.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.AppConfiguration\NetEvolve.HealthChecks.Azure.AppConfiguration.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.ApplicationInsights\NetEvolve.HealthChecks.Azure.ApplicationInsights.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Blobs\NetEvolve.HealthChecks.Azure.Blobs.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.CosmosDB\NetEvolve.HealthChecks.Azure.CosmosDB.csproj" />
@@ -199,6 +205,9 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.DB2\NetEvolve.HealthChecks.DB2.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.DuckDB\NetEvolve.HealthChecks.DuckDB.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Elasticsearch\NetEvolve.HealthChecks.Elasticsearch.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.SecretManager\NetEvolve.HealthChecks.GCP.SecretManager.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.Spanner\NetEvolve.HealthChecks.GCP.Spanner.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.Storage\NetEvolve.HealthChecks.GCP.Storage.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.KurrentDb\NetEvolve.HealthChecks.KurrentDb.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Firebird\NetEvolve.HealthChecks.Firebird.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Garnet\NetEvolve.HealthChecks.Garnet.csproj" />

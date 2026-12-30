@@ -37,6 +37,7 @@ internal static class HealthCheckArchitecture
             typeof(AWS.SQS.SimpleQueueServiceHealthCheck).Assembly,
             typeof(AWS.SystemsManager.SystemsManagerHealthCheck).Assembly,
             // Azure
+            typeof(Azure.AppConfiguration.AppConfigurationHealthCheck).Assembly,
             typeof(Azure.ApplicationInsights.ApplicationInsightsAvailabilityHealthCheck).Assembly,
             typeof(Azure.Blobs.BlobContainerAvailableHealthCheck).Assembly,
             typeof(Azure.CosmosDB.CosmosDbAvailableHealthCheck).Assembly,
@@ -52,6 +53,9 @@ internal static class HealthCheckArchitecture
             typeof(GCP.Bigtable.BigtableHealthCheck).Assembly,
             typeof(GCP.Firestore.FirestoreHealthCheck).Assembly,
             typeof(GCP.PubSub.PubSubHealthCheck).Assembly,
+            typeof(GCP.SecretManager.SecretManagerHealthCheck).Assembly,
+            typeof(GCP.Spanner.SpannerHealthCheck).Assembly,
+            typeof(GCP.Storage.CloudStorageHealthCheck).Assembly,
             // OCI
             typeof(OCI.Functions.FunctionsHealthCheck).Assembly,
             typeof(OCI.KeyManagement.KeyManagementHealthCheck).Assembly,
