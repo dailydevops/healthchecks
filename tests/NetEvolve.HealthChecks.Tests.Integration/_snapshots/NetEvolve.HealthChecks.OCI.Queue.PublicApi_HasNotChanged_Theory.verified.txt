@@ -1,0 +1,14 @@
+﻿namespace NetEvolve.HealthChecks.OCI.Queue
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddOCIQueue([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.OCI.Queue.QueueOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class QueueOptions : System.IEquatable<NetEvolve.HealthChecks.OCI.Queue.QueueOptions>
+    {
+        public QueueOptions() { }
+        public string? KeyedService { get; set; }
+        public string? QueueId { get; set; }
+        public int Timeout { get; set; }
+    }
+}

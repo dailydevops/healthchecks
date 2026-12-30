@@ -1,0 +1,18 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWhenTableDoesNotExistUnhealthy: Unexpected error.,
+      exception: {
+        message: Authorization failed or requested resource not found: table invalid,
+        type: Oci.Common.Model.OciException
+      },
+      name: TestContainerWhenTableDoesNotExistUnhealthy,
+      status: Unhealthy,
+      tags: [
+        nosql,
+        oci
+      ]
+    }
+  ],
+  status: Unhealthy
+}

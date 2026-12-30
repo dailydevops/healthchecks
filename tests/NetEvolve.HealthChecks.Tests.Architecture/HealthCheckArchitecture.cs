@@ -56,6 +56,15 @@ internal static class HealthCheckArchitecture
             typeof(GCP.SecretManager.SecretManagerHealthCheck).Assembly,
             typeof(GCP.Spanner.SpannerHealthCheck).Assembly,
             typeof(GCP.Storage.CloudStorageHealthCheck).Assembly,
+            // OCI
+            typeof(OCI.Functions.FunctionsHealthCheck).Assembly,
+            typeof(OCI.KeyManagement.KeyManagementHealthCheck).Assembly,
+            typeof(OCI.NoSQL.NoSQLHealthCheck).Assembly,
+            typeof(OCI.Notifications.NotificationsHealthCheck).Assembly,
+            typeof(OCI.ObjectStorage.ObjectStorageHealthCheck).Assembly,
+            typeof(OCI.Queue.QueueHealthCheck).Assembly,
+            typeof(OCI.Secrets.SecretsHealthCheck).Assembly,
+            typeof(OCI.Streaming.StreamingHealthCheck).Assembly,
             // others
             typeof(ArangoDb.ArangoDbHealthCheck).Assembly,
             typeof(Cassandra.CassandraHealthCheck).Assembly,

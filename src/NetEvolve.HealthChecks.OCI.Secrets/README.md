@@ -1,0 +1,82 @@
+# NetEvolve.HealthChecks.OCI.Secrets
+
+[![NuGet](https://img.shields.io/nuget/v/NetEvolve.HealthChecks.OCI.Secrets?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.OCI.Secrets/)
+[![NuGet](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.OCI.Secrets?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.OCI.Secrets/)
+
+This package contains a health check for [Oracle Cloud Infrastructure Vault Secrets](https://docs.oracle.com/en-us/iaas/), based on the [OCI.DotNetSDK.Vault](https://www.nuget.org/packages/OCI.DotNetSDK.Vault/) package.
+
+:bulb: This package is available for .NET 8.0 and later.
+
+## Installation
+To use this package, you need to add the package to your project. You can do this by using the NuGet package manager or by using the dotnet CLI.
+```powershell
+dotnet add package NetEvolve.HealthChecks.OCI.Secrets
+```
+
+## Health Check - Oracle Cloud Infrastructure Vault Secrets Liveness
+The health check is a liveness check. It reads the metadata of the configured secret. The content of the secret is never read.
+If the operation needs longer than the configured timeout, the health check will return `Degraded`.
+If the secret does not exist, cannot be accessed or is not active, for example because its deletion is scheduled, the health check will return `Unhealthy`.
+
+## Usage
+After adding the package, you need to import the namespace and add the health check to the health check builder.
+```csharp
+using NetEvolve.HealthChecks.OCI.Secrets;
+```
+Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
+
+The health check uses the `VaultsClient` that is registered in the service collection.
+
+### Parameters
+- `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
+- `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration based approach.
+- `tags`: The tags for the health check. The tags `secrets` and `oci` are always used as default and combined with the user input. You can provide additional tags to group or filter the health checks.
+
+### Variant 1: Configuration based
+The first one is to use the configuration based approach. This approach is recommended if you have multiple instances to check.
+```csharp
+var builder = services.AddHealthChecks();
+
+builder.AddOCISecrets("<name>");
+```
+
+The configuration looks like this:
+```json
+{
+  ..., // other configuration
+  "HealthChecks": {
+    "OCI:Secrets": {
+      "<name>": {
+        "SecretId": "<secret-ocid>", // required
+        "KeyedService": "<key>", // optional, used when multiple clients are registered
+        "Timeout": 100 // optional, timeout in milliseconds, default is 100 milliseconds
+      }
+    }
+  }
+}
+```
+
+### Variant 2: Builder based
+The second approach is to use the builder based approach. This approach is recommended if you only have one instance to check or dynamic programmatic values.
+```csharp
+var builder = services.AddHealthChecks();
+
+builder.AddOCISecrets("<name>", options =>
+{
+    options.SecretId = "<secret-ocid>"; // required
+    options.KeyedService = "<key>"; // optional, used when multiple clients are registered
+    options.Timeout = 100; // optional, timeout in milliseconds, default is 100 milliseconds
+});
+```
+
+### :bulb: You can always provide tags to all health checks, for grouping or filtering.
+
+```csharp
+var builder = services.AddHealthChecks();
+
+builder.AddOCISecrets("<name>", options => ..., "oci");
+```
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](https://raw.githubusercontent.com/dailydevops/healthchecks/refs/heads/main/LICENSE) file for details.

@@ -1,0 +1,18 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWhenKeyDoesNotExistUnhealthy: Unexpected error.,
+      exception: {
+        message: Authorization failed or requested resource not found: key invalid,
+        type: Oci.Common.Model.OciException
+      },
+      name: TestContainerWhenKeyDoesNotExistUnhealthy,
+      status: Unhealthy,
+      tags: [
+        keymanagement,
+        oci
+      ]
+    }
+  ],
+  status: Unhealthy
+}
