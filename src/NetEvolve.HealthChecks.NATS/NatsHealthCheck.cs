@@ -54,6 +54,16 @@ internal sealed partial class NatsHealthCheck
                 .ConfigureAwait(false);
         }
 
-        return connection.ConnectionState == NatsConnectionState.Open;
+        if (connection.ConnectionState != NatsConnectionState.Open)
+        {
+            return false;
+        }
+
+        // The state is only known locally. The client itself does not limit the wait for the response to a ping.
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(connection.Opts.CommandTimeout);
+        _ = await connection.PingAsync(limit.Token).ConfigureAwait(false);
+
+        return true;
     }
 }
