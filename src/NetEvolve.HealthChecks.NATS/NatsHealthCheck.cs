@@ -2,14 +2,14 @@
 
 using System.Threading;
 using System.Threading.Tasks;
-using global::NATS.Client;
+using global::NATS.Client.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
 /// <summary>
-/// Health check implementation for NATS, using the <c>NATS.Client</c> package.
+/// Health check implementation for NATS, using the <c>NATS.Net</c> package.
 /// </summary>
 [ConfigurableHealthCheck(typeof(NatsOptions))]
 internal sealed partial class NatsHealthCheck
@@ -25,13 +25,10 @@ internal sealed partial class NatsHealthCheck
         cancellationToken.ThrowIfCancellationRequested();
 
         var connection = string.IsNullOrWhiteSpace(options.KeyedService)
-            ? _serviceProvider.GetRequiredService<IConnection>()
-            : _serviceProvider.GetRequiredKeyedService<IConnection>(options.KeyedService);
+            ? _serviceProvider.GetRequiredService<INatsConnection>()
+            : _serviceProvider.GetRequiredKeyedService<INatsConnection>(options.KeyedService);
 
-        var (isTimelyResponse, isConnected) = await Task.Run(
-                () => connection.State == ConnState.CONNECTED,
-                cancellationToken
-            )
+        var (isTimelyResponse, isConnected) = await IsConnectedAsync(connection, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
@@ -41,5 +38,22 @@ internal sealed partial class NatsHealthCheck
         }
 
         return HealthCheckState(isTimelyResponse && isConnected, name);
+    }
+
+    private static async Task<bool> IsConnectedAsync(INatsConnection connection, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (connection.ConnectionState == NatsConnectionState.Closed)
+        {
+            // The client connects on first use. With `RetryOnInitialConnect` it would try that forever.
+            await connection
+                .ConnectAsync()
+                .AsTask()
+                .WaitAsync(connection.Opts.ConnectTimeout, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return connection.ConnectionState == NatsConnectionState.Open;
     }
 }
