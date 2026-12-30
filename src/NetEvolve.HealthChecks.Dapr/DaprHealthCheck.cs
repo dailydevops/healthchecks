@@ -31,7 +31,7 @@ internal sealed partial class DaprHealthCheck
 
         if (!result)
         {
-            return HealthCheckUnhealthy(failureStatus, name, $"{name} reported unhealthy status from Dapr sidecar.");
+            return HealthCheckUnhealthy(failureStatus, name, "The Dapr sidecar is not reachable or not healthy.");
         }
 
         return HealthCheckState(isHealthy && result, name);

@@ -41,10 +41,15 @@ internal sealed partial class MeilisearchHealthCheck
         return HealthCheckState(isTimelyResponse && isResultValid, name);
     }
 
-    internal static async Task<bool> DefaultCommandAsync(
-        MeilisearchClient client,
-        CancellationToken cancellationToken
-    ) => await client.IsHealthyAsync(cancellationToken).ConfigureAwait(false);
+    internal static async Task<bool> DefaultCommandAsync(MeilisearchClient client, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // `IsHealthyAsync` hides every exception.
+        var health = await client.HealthAsync(cancellationToken).ConfigureAwait(false);
+
+        return string.Equals(health.Status, "available", StringComparison.Ordinal);
+    }
 
     private MeilisearchClient GetClient(string name, MeilisearchOptions options, IServiceProvider serviceProvider)
     {
