@@ -9,11 +9,12 @@ using static Microsoft.Extensions.Options.ValidateOptionsResult;
 public abstract record ServiceBusOptionsBase
 {
     /// <summary>
-    /// Gets or sets the key used to resolve the <c>ServiceBusClient</c> from the service provider.
+    /// Gets or sets the key used to resolve the client from the service provider.
     /// </summary>
     /// <remarks>
-    /// When specified, the health check will resolve the <c>ServiceBusClient</c> using <c>IServiceProvider.GetRequiredKeyedService</c>.
-    /// When null or empty, the health check will resolve the <c>ServiceBusClient</c> using <c>IServiceProvider.GetRequiredService</c>.
+    /// The health check resolves the <c>ServiceBusAdministrationClient</c>, or the <c>ServiceBusClient</c> if the peek mode of a queue or subscription is enabled.
+    /// When specified, the health check will resolve the client using <c>IServiceProvider.GetRequiredKeyedService</c>.
+    /// When null or empty, the health check will resolve the client using <c>IServiceProvider.GetRequiredService</c>.
     /// </remarks>
     public string? KeyedService { get; set; }
 

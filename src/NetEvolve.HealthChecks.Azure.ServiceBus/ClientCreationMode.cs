@@ -4,12 +4,12 @@ using System;
 using global::Azure.Messaging.ServiceBus;
 
 /// <summary>
-/// Describes the mode to create or retrieve a <see cref="ServiceBusClient"/>.
+/// Describes the mode to create or retrieve the Service Bus client.
 /// </summary>
 public enum ClientCreationMode
 {
     /// <summary>
-    /// The default mode. The <see cref="ServiceBusClient"/> is loading the preregistered instance from the <see cref="IServiceProvider"/>.
+    /// The default mode. The preregistered <c>ServiceBusAdministrationClient</c>, or <see cref="ServiceBusClient"/> in peek mode, is loaded from the <see cref="IServiceProvider"/>.
     /// </summary>
     ServiceProvider = 0,
 
