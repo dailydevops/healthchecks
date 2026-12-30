@@ -92,6 +92,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SqlServer.Legacy\NetEvolve.HealthChecks.SqlServer.Legacy.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SqlServer\NetEvolve.HealthChecks.SqlServer.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks\NetEvolve.HealthChecks.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Typesense\NetEvolve.HealthChecks.Typesense.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Weaviate\NetEvolve.HealthChecks.Weaviate.csproj" />
   </ItemGroup>
   <ItemGroup>
