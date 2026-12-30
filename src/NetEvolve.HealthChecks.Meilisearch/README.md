@@ -67,7 +67,7 @@ builder.AddMeilisearch("<name>", options =>
     options.KeyedService = "<key>"; // Optional, used when Mode set to 'MeilisearchClientCreationMode.ServiceProvider'
     options.Host = "<host_url>"; // Required when Mode set to 'MeilisearchClientCreationMode.Internal'
     options.ApiKey = "<api_key>"; // Optional, used when Mode set to 'MeilisearchClientCreationMode.Internal'
-    options.Timeout = <timeout>; // Optional, defaults to 100 milliseconds
+    options.Timeout = 100; // Optional, defaults to 100 milliseconds
 });
 ```
 
