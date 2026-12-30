@@ -58,12 +58,7 @@ public class TableClientAvailableHealthCheckTests : HealthCheckTestBase
             },
             HealthStatus.Healthy,
             serviceBuilder: services =>
-            {
-                services.AddAzureClients(clients => _ = clients.AddTableServiceClient(_container.ConnectionString));
-                _ = services.AddKeyedSingleton("test-key", (serviceProvider, _) =>
-                    serviceProvider.GetRequiredService<TableServiceClient>()
-                );
-            },
+                services.AddKeyedSingleton("test-key", (_, _) => new TableServiceClient(_container.ConnectionString)),
             cancellationToken: cancellationToken
         );
 
@@ -320,12 +315,7 @@ public class TableClientAvailableHealthCheckTests : HealthCheckTestBase
                 _ = config.AddInMemoryCollection(values);
             },
             serviceBuilder: services =>
-            {
-                services.AddAzureClients(clients => _ = clients.AddTableServiceClient(_container.ConnectionString));
-                _ = services.AddKeyedSingleton("test-key", (serviceProvider, _) =>
-                    serviceProvider.GetRequiredService<TableServiceClient>()
-                );
-            },
+                services.AddKeyedSingleton("test-key", (_, _) => new TableServiceClient(_container.ConnectionString)),
             cancellationToken: cancellationToken
         );
 

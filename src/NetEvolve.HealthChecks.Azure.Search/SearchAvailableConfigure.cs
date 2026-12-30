@@ -55,7 +55,7 @@ internal sealed class SearchAvailableConfigure
 
         return options.Mode switch
         {
-            ClientCreationMode.ServiceProvider => ValidateModeServiceProvider(),
+            ClientCreationMode.ServiceProvider => ValidateModeServiceProvider(options),
             ClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             ClientCreationMode.AzureKeyCredential => ValidateModeAzureKeyCredential(options),
             _ => Fail($"The mode `{mode}` is not supported."),
@@ -107,9 +107,13 @@ internal sealed class SearchAvailableConfigure
         return Success;
     }
 
-    private ValidateOptionsResult ValidateModeServiceProvider()
+    private ValidateOptionsResult ValidateModeServiceProvider(SearchAvailableOptions options)
     {
-        if (_serviceProvider.GetService<SearchClient>() is null)
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
+            ? _serviceProvider.GetService<SearchClient>()
+            : _serviceProvider.GetKeyedService<SearchClient>(options.KeyedService);
+
+        if (client is null)
         {
             return Fail(
                 $"No service of type `{nameof(SearchClient)}` registered. Please execute `builder.AddAzureClients()`."
