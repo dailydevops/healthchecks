@@ -66,7 +66,7 @@ builder.AddAzureSearch("<name>", options =>
     options.IndexName = "<index-name>";
     options.Mode = ClientCreationMode.DefaultAzureCredentials;
     ...
-    options.Timeout = "<timeout>";
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

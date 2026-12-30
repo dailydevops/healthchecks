@@ -65,7 +65,7 @@ builder.AddKustoAvailability("<name>", options =>
     options.ConnectionString = "<connection-string>";
     options.DatabaseName = "<database-name>";
     ...
-    options.Timeout = "<timeout>";
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

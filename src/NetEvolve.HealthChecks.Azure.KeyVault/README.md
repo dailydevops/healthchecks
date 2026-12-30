@@ -65,7 +65,7 @@ builder.AddKeyVaultSecretAvailability("<name>", options =>
     options.VaultUri = new Uri("https://your-keyvault.vault.azure.net/");
     options.Mode = KeyVaultClientCreationMode.DefaultAzureCredentials;
     ...
-    options.Timeout = "<timeout>";
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
