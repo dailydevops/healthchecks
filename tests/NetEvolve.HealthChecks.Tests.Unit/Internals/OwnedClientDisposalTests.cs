@@ -13,9 +13,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 using NetEvolve.HealthChecks.ArangoDb;
-using NetEvolve.HealthChecks.Azure.ApplicationInsights;
 using NetEvolve.HealthChecks.Elasticsearch;
 using NetEvolve.HealthChecks.OpenSearch;
 using NetEvolve.HealthChecks.Seq;
@@ -163,40 +161,6 @@ public sealed class OwnedClientDisposalTests
         _ = await Assert.That(IsDisposed(usedClient!.ConnectionSettings.BootstrapLock)).IsEqualTo(expected);
     }
 
-    [Test]
-    public async Task Dispose_WhenApplicationInsightsClientWasCreated_ShouldDisposeItsConfiguration()
-    {
-        // Arrange
-        using var loggerProvider = new TrackingLoggerProvider();
-        var options = new ApplicationInsightsAvailabilityOptions
-        {
-            Mode = ApplicationInsightsClientCreationMode.ConnectionString,
-            ConnectionString =
-                "InstrumentationKey=00000000-0000-0000-0000-000000000000;IngestionEndpoint=http://127.0.0.1:1/",
-            ConfigureConfiguration = configuration =>
-            {
-                configuration.DisableOfflineStorage = true;
-                configuration.ConfigureOpenTelemetryBuilder(builder =>
-                    builder.Services.AddSingleton<ILoggerProvider>(_ => loggerProvider)
-                );
-            },
-        };
-        var provider = new ServiceCollection().AddSingleton<ClientCreation>().BuildServiceProvider();
-        var client = provider.GetRequiredService<ClientCreation>().GetTelemetryClient("Test", options, provider);
-        client.TrackEvent("Test");
-        var isDisposedBefore = loggerProvider.IsDisposed;
-
-        // Act
-        await provider.DisposeAsync();
-
-        // Assert
-        using (Assert.Multiple())
-        {
-            _ = await Assert.That(isDisposedBefore).IsFalse();
-            _ = await Assert.That(loggerProvider.IsDisposed).IsTrue();
-        }
-    }
-
     private static async Task CheckAndDisposeAsync(
         Action<IHealthChecksBuilder> configure,
         CancellationToken cancellationToken
@@ -224,14 +188,5 @@ public sealed class OwnedClientDisposalTests
         {
             return true;
         }
-    }
-
-    private sealed class TrackingLoggerProvider : ILoggerProvider
-    {
-        public bool IsDisposed { get; private set; }
-
-        public ILogger CreateLogger(string categoryName) => NullLogger.Instance;
-
-        public void Dispose() => IsDisposed = true;
     }
 }

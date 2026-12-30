@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: AppInsightsUnknownKeyUnhealthy: The ingestion endpoint rejected the telemetry with status code 400.,
+      name: AppInsightsUnknownKeyUnhealthy,
+      status: Unhealthy,
+      tags: [
+        azure,
+        applicationinsights,
+        telemetry
+      ]
+    }
+  ],
+  status: Unhealthy
+}

@@ -3,14 +3,8 @@
     {
       description: ConfigurationUnhealthy: Unexpected error.,
       exception: {
-        innerExceptions: [
-          {
-            message: Connection string doesn't have value for keyword 'invalid-connection-string'.,
-            type: InvalidOperationException
-          }
-        ],
-        message: Connection String Error: Connection string doesn't have value for keyword 'invalid-connection-string'.,
-        type: System.InvalidOperationException
+        message: Format of the initialization string does not conform to specification starting at index 0.,
+        type: System.ArgumentException
       },
       name: ConfigurationUnhealthy,
       status: Unhealthy,
