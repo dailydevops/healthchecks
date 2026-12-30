@@ -271,7 +271,10 @@ public sealed class ApplicationInsightsAvailabilityHealthCheckTests
             // Act
             var entry = await CheckAsync(
                 options => options.Mode = ApplicationInsightsClientCreationMode.ServiceProvider,
-                services => services.AddApplicationInsightsTelemetry(o => o.EnableQuickPulseMetricStream = false),
+                services =>
+                    services
+                        .AddSingleton(_ => new TelemetryConfiguration { EnableLiveMetrics = false })
+                        .AddSingleton<TelemetryClient>(),
                 cancellationToken
             );
 
