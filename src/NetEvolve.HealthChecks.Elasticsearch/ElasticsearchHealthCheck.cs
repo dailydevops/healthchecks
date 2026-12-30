@@ -31,13 +31,27 @@ internal sealed partial class ElasticsearchHealthCheck : IDisposable
 
         var commandTask = ExecuteCommandAsync(client, options, cancellationToken);
 
-        var (isTimelyResponse, isResultValid) = await commandTask
-            .WithTimeoutAsync(options.Timeout, cancellationToken)
-            .ConfigureAwait(false);
+        try
+        {
+            var (isTimelyResponse, isResultValid) = await commandTask
+                .WithTimeoutAsync(options.Timeout, cancellationToken)
+                .ConfigureAwait(false);
 
-        return !isResultValid
-            ? HealthCheckUnhealthy(failureStatus, name, "Invalid command result.")
-            : HealthCheckState(isTimelyResponse, name);
+            return !isResultValid
+                ? HealthCheckUnhealthy(failureStatus, name, "Invalid command result.")
+                : HealthCheckState(isTimelyResponse, name);
+        }
+        catch (UnsupportedProductException)
+        {
+            // The client keeps this result and never contacts the server again, so the next check needs a new one.
+            // Clients of the service provider are not part of the cache.
+            if (_clients.TryRemove(KeyValuePair.Create(name, client)))
+            {
+                client.ElasticsearchClientSettings.Dispose();
+            }
+
+            throw;
+        }
     }
 
     private static async Task<bool> ExecuteCommandAsync(
