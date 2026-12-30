@@ -3,12 +3,16 @@ namespace NetEvolve.HealthChecks.Tests.Integration.Sftp;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using DotNet.Testcontainers.Builders;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Logging.Abstractions;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.Sftp;
+using Testcontainers.Sftp;
 
 [TestGroup(nameof(Sftp))]
 [TestGroup("Z05TestGroup")]
@@ -171,4 +175,47 @@ public sealed class SftpHealthCheckTests : HealthCheckTestBase
                     options.Path = "/invalid";
                     options.Timeout = 10000;
                 }), HealthStatus.Unhealthy, cancellationToken: cancellationToken);
+
+    [Test]
+    public async Task AddSftp_UseOptions_WhenSubsystemNeverAnswers_Unhealthy(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // The server accepts the login, but its SFTP subsystem is a process that stays silent.
+        await using var container = new SftpBuilder(
+            /*dockerimage*/"atmoz/sftp:alpine"
+        )
+            .WithLogger(NullLogger.Instance)
+            .WithResourceMapping(
+                Encoding.UTF8.GetBytes(
+                    "HostKey /etc/ssh/ssh_host_ed25519_key\nPasswordAuthentication yes\nSubsystem sftp /bin/sleep 600\n"
+                ),
+                "/etc/ssh/sshd_config"
+            )
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilMessageIsLogged("Server listening on"))
+            .Build();
+        await container.StartAsync(cancellationToken);
+
+        // The check gives up after 30 seconds without an answer. Task.Run, because the probe blocks the calling thread.
+        await Task.Run(
+                async () =>
+                    await RunAndVerify(
+                        healthChecks =>
+                            healthChecks.AddSftp("TestContainerWhenSubsystemNeverAnswersUnhealthy", options =>
+                            {
+                                options.Host = container.Hostname;
+                                options.Port = container.GetMappedPublicPort(SftpBuilder.SftpPort);
+                                options.AllowUntrustedHostKey = true;
+                                options.Username = SftpServer.Username;
+                                options.Password = SftpServer.Password;
+                            }),
+                        HealthStatus.Unhealthy,
+                        cancellationToken: cancellationToken
+                    ),
+                cancellationToken
+            )
+            .WaitAsync(TimeSpan.FromSeconds(60), cancellationToken);
+    }
 }
