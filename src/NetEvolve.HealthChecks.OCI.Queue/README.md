@@ -17,6 +17,7 @@ dotnet add package NetEvolve.HealthChecks.OCI.Queue
 The health check is a liveness check. It reads the statistics of the configured queue. No message is read, because that would increment its delivery count.
 If the operation needs longer than the configured timeout, the health check will return `Degraded`.
 If the queue does not exist or cannot be accessed, the health check will return `Unhealthy`.
+Every check sends exactly one request. A retry configuration of the registered client does not apply to it.
 
 ## Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
