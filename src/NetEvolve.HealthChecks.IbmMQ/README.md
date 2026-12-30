@@ -20,7 +20,7 @@ The health check uses the `MQQueueManager` that is registered in the service col
 
 By default, the client processes the calls of an `MQQueueManager` one after another. A long-running call of your application, for example a `Get` with a wait interval, therefore delays the health check. Register a separate `MQQueueManager` as a keyed service for the health check in that case. This is also required if you connect with `MQCNO_HANDLE_SHARE_NONE` or `MQCNO_HANDLE_SHARE_NO_BLOCK`.
 
-If the network fails without closing the connection, the client can need several minutes to notice it. Until then the health check does not return, unless its registration has a timeout or the caller cancels it.
+If the network fails without closing the connection, the client can need several minutes to notice it. The health check returns `Unhealthy` after 30 seconds without an answer, or after the configured timeout if it is longer.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.IbmMQ` and add the health check to the service collection.

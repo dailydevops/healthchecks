@@ -1,5 +1,6 @@
 ﻿namespace NetEvolve.HealthChecks.Tests.Integration.IbmMQ;
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -54,11 +55,11 @@ public sealed class IbmMQHealthCheckTests : HealthCheckTestBase
     }
 
     [Test]
-    public async Task AddIbmMQ_WhenQueueManagerIsGone_Unhealthy(CancellationToken cancellationToken = default)
+    public async Task AddIbmMQ_WhenQueueManagerStopsAnswering_Unhealthy(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        // The shared container must not be stopped.
+        // The shared container must not be paused.
         await using var container = new IbmMQContainer();
         await container.InitializeAsync();
         using var queueManager = CreateQueueManager(container.Host);
@@ -66,14 +67,16 @@ public sealed class IbmMQHealthCheckTests : HealthCheckTestBase
         var service = provider.GetRequiredService<HealthCheckService>();
 
         var before = await service.CheckHealthAsync(cancellationToken);
-        await container.DisposeAsync();
+        await container.PauseAsync(cancellationToken);
         var after = await service.CheckHealthAsync(cancellationToken);
+        // The client can only disconnect if the queue manager answers.
+        await container.UnpauseAsync(cancellationToken);
 
         using (Assert.Multiple())
         {
             _ = await Assert.That(before.Status).IsEqualTo(HealthStatus.Healthy);
             _ = await Assert.That(after.Status).IsEqualTo(HealthStatus.Unhealthy);
-            _ = await Assert.That(after.Entries["Test"].Exception).IsTypeOf<MQException>();
+            _ = await Assert.That(after.Entries["Test"].Exception).IsTypeOf<TimeoutException>();
         }
     }
 

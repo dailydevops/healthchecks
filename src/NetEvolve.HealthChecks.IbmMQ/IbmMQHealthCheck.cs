@@ -1,5 +1,6 @@
 ﻿namespace NetEvolve.HealthChecks.IbmMQ;
 
+using System;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,6 +16,8 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(IbmMQOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class IbmMQHealthCheck
 {
+    private const int MinimumInquiryTimeout = 30_000;
+
     // Inquiries on the same instance are not thread-safe, and a blocked one cannot be canceled. So probes share it.
     private static readonly ConditionalWeakTable<MQQueueManager, Task<bool>> _inquiries = [];
 
@@ -32,7 +35,11 @@ internal sealed partial class IbmMQHealthCheck
             ? _serviceProvider.GetRequiredService<MQQueueManager>()
             : _serviceProvider.GetRequiredKeyedService<MQQueueManager>(options.KeyedService);
 
-        var (isTimelyResponse, isConnected) = await InquireAsync(queueManager, cancellationToken)
+        var (isTimelyResponse, isConnected) = await InquireAsync(
+                queueManager,
+                TimeSpan.FromMilliseconds(Math.Max(options.Timeout, MinimumInquiryTimeout)),
+                cancellationToken
+            )
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
@@ -44,7 +51,11 @@ internal sealed partial class IbmMQHealthCheck
         return HealthCheckState(isTimelyResponse, name);
     }
 
-    private static async Task<bool> InquireAsync(MQQueueManager queueManager, CancellationToken cancellationToken)
+    private static async Task<bool> InquireAsync(
+        MQQueueManager queueManager,
+        TimeSpan limit,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -65,7 +76,8 @@ internal sealed partial class IbmMQHealthCheck
             }
         }
 
-        return await inquiry.WaitAsync(cancellationToken).ConfigureAwait(false);
+        // The client needs several minutes to notice that the network or the queue manager disappeared.
+        return await inquiry.WaitAsync(limit, cancellationToken).ConfigureAwait(false);
     }
 
     private static bool Inquire(MQQueueManager queueManager)
