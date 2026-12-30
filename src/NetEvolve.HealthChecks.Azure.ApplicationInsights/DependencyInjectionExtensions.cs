@@ -3,8 +3,8 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Net.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SourceGenerator.Attributes;
 
@@ -17,8 +17,13 @@ public static partial class DependencyInjectionExtensions
     private static readonly string[] _defaultTags = ["azure", "applicationinsights", "telemetry"];
 
     /// <summary>
-    /// Adds a health check for Azure Application Insights, to check the availability of telemetry tracking.
+    /// Adds a health check for Azure Application Insights, to check that the ingestion endpoint accepts telemetry.
     /// </summary>
+    /// <remarks>
+    /// Each check sends one custom event to the ingestion endpoint. The status codes 401 and 403 count as reachable, because
+    /// resources that require Microsoft Entra authentication reject the unauthenticated request. For those resources, the
+    /// check does not prove that telemetry is accepted.
+    /// </remarks>
     /// <param name="builder">The <see cref="IHealthChecksBuilder"/>.</param>
     /// <param name="name">The name of the <see cref="ApplicationInsightsAvailabilityHealthCheck"/>.</param>
     /// <param name="options">An optional action to configure.</param>
@@ -46,7 +51,11 @@ public static partial class DependencyInjectionExtensions
                 .AddSingleton<ApplicationInsightsAvailabilityHealthCheck>()
                 .ConfigureOptions<ApplicationInsightsAvailabilityConfigure>();
 
-            builder.Services.TryAddSingleton<ClientCreation>();
+            // The check follows only the redirects that the Azure Monitor exporter follows.
+            _ = builder
+                .Services.AddHttpClient(ApplicationInsightsAvailabilityHealthCheck.HttpClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false })
+                .RemoveAllLoggers();
         }
 
         builder.ThrowIfNameIsAlreadyUsed<ApplicationInsightsAvailabilityHealthCheck>(name);

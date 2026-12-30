@@ -32,7 +32,8 @@ public interface IApplicationInsightsOptions
     /// Gets or sets the lambda to configure the <see cref="TelemetryConfiguration"/>.
     /// </summary>
     /// <remarks>
-    /// Live metrics are disabled by default, because the client only serves the health check.
+    /// The health check only uses the resulting <see cref="TelemetryConfiguration.ConnectionString"/>, because it sends
+    /// its request without a <c>TelemetryClient</c>. Other settings have no effect.
     /// </remarks>
     Action<TelemetryConfiguration>? ConfigureConfiguration { get; set; }
 }
