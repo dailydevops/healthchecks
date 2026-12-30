@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.HealthChecks.AWS.SNS;
 
 using System;
+using System.Collections.Concurrent;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,9 +12,13 @@ using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
 [ConfigurableHealthCheck(typeof(SimpleNotificationServiceOptions))]
-internal sealed partial class SimpleNotificationServiceHealthCheck
+internal sealed partial class SimpleNotificationServiceHealthCheck : IDisposable
 {
-    private static async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
+    private readonly ConcurrentDictionary<string, AmazonSimpleNotificationServiceClient> _clients = new(
+        StringComparer.OrdinalIgnoreCase
+    );
+
+    private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
         HealthStatus failureStatus,
         SimpleNotificationServiceOptions options,
@@ -22,7 +27,7 @@ internal sealed partial class SimpleNotificationServiceHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var client = CreateClient(options);
+        var client = GetClient(name, options);
 
         var (isTimelyResponse, topic) = await client
             .FindTopicAsync(options.TopicName)
@@ -83,6 +88,25 @@ internal sealed partial class SimpleNotificationServiceHealthCheck
         }
 
         return (isValid, subscriptions);
+    }
+
+    private AmazonSimpleNotificationServiceClient GetClient(string name, SimpleNotificationServiceOptions options)
+    {
+        // GetOrAdd alone can run the factory concurrently and would leak the surplus client.
+        lock (_clients)
+        {
+            return _clients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
+    }
+
+    public void Dispose()
+    {
+        foreach (var client in _clients.Values)
+        {
+            client.Dispose();
+        }
+
+        _clients.Clear();
     }
 
     private static AmazonSimpleNotificationServiceClient CreateClient(SimpleNotificationServiceOptions options)
