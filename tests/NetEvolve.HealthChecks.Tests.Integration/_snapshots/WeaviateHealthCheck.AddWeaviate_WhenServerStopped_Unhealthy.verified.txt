@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerStopped: The instance is not ready.,
+      name: TestContainerStopped,
+      status: Unhealthy,
+      tags: [
+        weaviate,
+        vectordb
+      ]
+    }
+  ],
+  status: Unhealthy
+}

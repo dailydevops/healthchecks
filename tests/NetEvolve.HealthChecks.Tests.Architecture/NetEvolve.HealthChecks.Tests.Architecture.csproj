@@ -108,7 +108,9 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SqlServer\NetEvolve.HealthChecks.SqlServer.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks\NetEvolve.HealthChecks.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Temporal\NetEvolve.HealthChecks.Temporal.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Typesense\NetEvolve.HealthChecks.Typesense.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Vault\NetEvolve.HealthChecks.Vault.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Weaviate\NetEvolve.HealthChecks.Weaviate.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="NetEvolve.Extensions.TUnit.ArchitectureTestAttribute" />

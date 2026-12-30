@@ -122,7 +122,9 @@ internal static class HealthCheckArchitecture
             typeof(SqlServer.Devart.SqlServerDevartHealthCheck).Assembly,
             typeof(SqlServer.Legacy.SqlServerLegacyHealthCheck).Assembly,
             typeof(Temporal.TemporalHealthCheck).Assembly,
+            typeof(Typesense.TypesenseHealthCheck).Assembly,
             typeof(Vault.VaultHealthCheck).Assembly,
+            typeof(Weaviate.WeaviateHealthCheck).Assembly,
         ];
 
         return new ArchLoader()
