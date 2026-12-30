@@ -19,7 +19,7 @@ public abstract record ServiceBusOptionsBase
     public string? KeyedService { get; set; }
 
     /// <summary>
-    /// Gets or sets the client creation mode. Default is <see cref="ClientCreationMode.ServiceProvider"/>.
+    /// Gets or sets the client creation mode. This value is required.
     /// </summary>
     public ClientCreationMode? Mode { get; set; }
 

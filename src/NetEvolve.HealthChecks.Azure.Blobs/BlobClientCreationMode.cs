@@ -10,7 +10,7 @@ using global::Azure.Storage.Blobs;
 public enum BlobClientCreationMode
 {
     /// <summary>
-    /// The default mode. The <see cref="BlobServiceClient"/> is loading the preregistered instance from the <see cref="IServiceProvider"/>.
+    /// The <see cref="BlobServiceClient"/> is loading the preregistered instance from the <see cref="IServiceProvider"/>.
     /// </summary>
     ServiceProvider = 0,
 

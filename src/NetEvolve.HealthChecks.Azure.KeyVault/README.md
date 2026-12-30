@@ -44,7 +44,7 @@ The configuration looks like this:
     "AzureKeyVaultSecret": {
       "<name>": {
         "VaultUri": "https://your-keyvault.vault.azure.net/", // required for non-ServiceProvider modes
-        "Mode": "DefaultAzureCredentials", // optional, default is ServiceProvider
+        "Mode": "DefaultAzureCredentials", // required, one of the client creation modes below
         "TenantId": "<tenant-id>", // optional, required when Mode is ClientSecretCredential
         "ClientId": "<client-id>", // optional, required when Mode is ClientSecretCredential
         "ClientSecret": "<client-secret>", // optional, required when Mode is ClientSecretCredential
@@ -75,7 +75,7 @@ builder.AddKeyVaultSecretAvailability("<name>", options =>
 
 The package supports three different modes to create the `SecretClient`:
 
-- **ServiceProvider** (default): Retrieves the client from the service provider. This requires registering `SecretClient` in the dependency injection container.
+- **ServiceProvider**: Retrieves the client from the service provider. This requires registering `SecretClient` in the dependency injection container.
 - **DefaultAzureCredentials**: Creates a client using Azure Default Credentials. This is recommended for production environments and supports managed identities.
 - **ClientSecretCredential**: Creates a client using a client secret. This is useful for service-to-service authentication scenarios.
 

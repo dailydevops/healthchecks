@@ -43,9 +43,9 @@ The configuration looks like this:
   "HealthChecks": {
     "AzureSearchIndex": {
       "<name>": {
-        "ServiceUri": "https://your-search-service.search.windows.net", // required
+        "ServiceUri": "https://your-search-service.search.windows.net", // required, not used when Mode is ServiceProvider
         "IndexName": "<index-name>", // required, not used when Mode is ServiceProvider
-        "Mode": "DefaultAzureCredentials", // optional, default is ServiceProvider
+        "Mode": "DefaultAzureCredentials", // required, one of the client creation modes below
         "ApiKey": "<api-key>", // optional, required when Mode is AzureKeyCredential
         ..., // other configuration
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
@@ -76,7 +76,7 @@ builder.AddAzureSearch("<name>", options =>
 
 The package supports three different modes to create the `SearchClient`:
 
-- **ServiceProvider** (default): Retrieves the client from the service provider. This requires registering `SearchClient` in the dependency injection container.
+- **ServiceProvider**: Retrieves the client from the service provider. This requires registering `SearchClient` in the dependency injection container.
 - **DefaultAzureCredentials**: Creates a client using Azure Default Credentials. This is recommended for production environments and supports managed identities.
 - **AzureKeyCredential**: Creates a client using an API key. This is useful for development and testing scenarios.
 

@@ -9,7 +9,7 @@ using global::Azure.Messaging.ServiceBus;
 public enum ClientCreationMode
 {
     /// <summary>
-    /// The default mode. The preregistered <c>ServiceBusAdministrationClient</c>, or <see cref="ServiceBusClient"/> in peek mode, is loaded from the <see cref="IServiceProvider"/>.
+    /// The preregistered <c>ServiceBusAdministrationClient</c>, or <see cref="ServiceBusClient"/> in peek mode, is loaded from the <see cref="IServiceProvider"/>.
     /// </summary>
     ServiceProvider = 0,
 
