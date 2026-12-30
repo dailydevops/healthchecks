@@ -89,14 +89,18 @@ public sealed class BigQueryHealthCheckTests
     }
 
     [Test]
-    public async Task CheckHealthAsync_WhenResponseIsEmpty_ShouldReturnUnhealthy(
+    [Arguments(0, HealthStatus.Unhealthy)]
+    [Arguments(1, HealthStatus.Healthy)]
+    public async Task CheckHealthAsync_WhenResponseContainsItems_ShouldReturnExpectedStatus(
+        int count,
+        HealthStatus expected,
         CancellationToken cancellationToken = default
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         // Arrange
-        using var client = new EmptyBigQueryClient();
+        using var client = new StaticBigQueryClient(count);
         var services = new ServiceCollection();
         _ = services.AddSingleton<BigQueryClient>(client);
         _ = services.Configure<BigQueryOptions>(TestName, options =>
@@ -119,19 +123,19 @@ public sealed class BigQueryHealthCheckTests
         // Assert
         using (Assert.Multiple())
         {
-            _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(result.Status).IsEqualTo(expected);
             _ = await Assert.That(result.Exception).IsNull();
         }
     }
 
-    private sealed class EmptyBigQueryClient : BigQueryClient
+    private sealed class StaticBigQueryClient(int count) : BigQueryClient
     {
         public override PagedAsyncEnumerable<DatasetList, BigQueryDataset> ListDatasetsAsync(
             ListDatasetsOptions options = null!
-        ) => new EmptyPages();
+        ) => new StaticPages(count);
     }
 
-    private sealed class EmptyPages : PagedAsyncEnumerable<DatasetList, BigQueryDataset>
+    private sealed class StaticPages(int count) : PagedAsyncEnumerable<DatasetList, BigQueryDataset>
     {
         public override Task<Page<BigQueryDataset>> ReadPageAsync(
             int pageSize,
@@ -140,7 +144,7 @@ public sealed class BigQueryHealthCheckTests
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            return Task.FromResult(new Page<BigQueryDataset>([], string.Empty));
+            return Task.FromResult(new Page<BigQueryDataset>(new BigQueryDataset[count], string.Empty));
         }
     }
 }

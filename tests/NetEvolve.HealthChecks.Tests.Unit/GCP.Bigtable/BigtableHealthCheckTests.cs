@@ -89,7 +89,11 @@ public sealed class BigtableHealthCheckTests
     }
 
     [Test]
-    public async Task CheckHealthAsync_WhenResponseIsEmpty_ShouldReturnUnhealthy(
+    [Arguments(0, HealthStatus.Unhealthy)]
+    [Arguments(1, HealthStatus.Healthy)]
+    public async Task CheckHealthAsync_WhenResponseContainsItems_ShouldReturnExpectedStatus(
+        int count,
+        HealthStatus expected,
         CancellationToken cancellationToken = default
     )
     {
@@ -97,7 +101,7 @@ public sealed class BigtableHealthCheckTests
 
         // Arrange
         var services = new ServiceCollection();
-        _ = services.AddSingleton<BigtableTableAdminClient>(new EmptyBigtableTableAdminClient());
+        _ = services.AddSingleton<BigtableTableAdminClient>(new StaticBigtableTableAdminClient(count));
         _ = services.Configure<BigtableOptions>(TestName, options =>
         {
             options.Timeout = Timeout.Infinite;
@@ -119,28 +123,28 @@ public sealed class BigtableHealthCheckTests
         // Assert
         using (Assert.Multiple())
         {
-            _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(result.Status).IsEqualTo(expected);
             _ = await Assert.That(result.Exception).IsNull();
         }
     }
 
-    private sealed class EmptyBigtableTableAdminClient : BigtableTableAdminClient
+    private sealed class StaticBigtableTableAdminClient(int count) : BigtableTableAdminClient
     {
         public override PagedAsyncEnumerable<ListTablesResponse, Table> ListTablesAsync(
             string parent,
             string pageToken = null!,
             int? pageSize = null,
             CallSettings callSettings = null!
-        ) => new EmptyPages();
+        ) => new StaticPages(count);
     }
 
-    private sealed class EmptyPages : PagedAsyncEnumerable<ListTablesResponse, Table>
+    private sealed class StaticPages(int count) : PagedAsyncEnumerable<ListTablesResponse, Table>
     {
         public override Task<Page<Table>> ReadPageAsync(int pageSize, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            return Task.FromResult(new Page<Table>([], string.Empty));
+            return Task.FromResult(new Page<Table>(new Table[count], string.Empty));
         }
     }
 }

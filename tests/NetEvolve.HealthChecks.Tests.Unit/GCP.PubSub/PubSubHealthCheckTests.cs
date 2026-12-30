@@ -90,7 +90,11 @@ public sealed class PubSubHealthCheckTests
     }
 
     [Test]
-    public async Task CheckHealthAsync_WhenResponseIsEmpty_ShouldReturnUnhealthy(
+    [Arguments(0, HealthStatus.Unhealthy)]
+    [Arguments(1, HealthStatus.Healthy)]
+    public async Task CheckHealthAsync_WhenResponseContainsItems_ShouldReturnExpectedStatus(
+        int count,
+        HealthStatus expected,
         CancellationToken cancellationToken = default
     )
     {
@@ -98,7 +102,7 @@ public sealed class PubSubHealthCheckTests
 
         // Arrange
         var services = new ServiceCollection();
-        _ = services.AddSingleton<PublisherServiceApiClient>(new EmptyPublisherServiceApiClient());
+        _ = services.AddSingleton<PublisherServiceApiClient>(new StaticPublisherServiceApiClient(count));
         _ = services.Configure<PubSubOptions>(TestName, options =>
         {
             options.Timeout = Timeout.Infinite;
@@ -120,28 +124,28 @@ public sealed class PubSubHealthCheckTests
         // Assert
         using (Assert.Multiple())
         {
-            _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(result.Status).IsEqualTo(expected);
             _ = await Assert.That(result.Exception).IsNull();
         }
     }
 
-    private sealed class EmptyPublisherServiceApiClient : PublisherServiceApiClient
+    private sealed class StaticPublisherServiceApiClient(int count) : PublisherServiceApiClient
     {
         public override PagedAsyncEnumerable<ListTopicsResponse, Topic> ListTopicsAsync(
             ProjectName project,
             string pageToken = null!,
             int? pageSize = null,
             CallSettings callSettings = null!
-        ) => new EmptyPages();
+        ) => new StaticPages(count);
     }
 
-    private sealed class EmptyPages : PagedAsyncEnumerable<ListTopicsResponse, Topic>
+    private sealed class StaticPages(int count) : PagedAsyncEnumerable<ListTopicsResponse, Topic>
     {
         public override Task<Page<Topic>> ReadPageAsync(int pageSize, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            return Task.FromResult(new Page<Topic>([], string.Empty));
+            return Task.FromResult(new Page<Topic>(new Topic[count], string.Empty));
         }
     }
 }
