@@ -35,6 +35,7 @@ using NetEvolve.HealthChecks.KurrentDb;
 using NetEvolve.HealthChecks.Milvus;
 using NetEvolve.HealthChecks.Minio;
 using NetEvolve.HealthChecks.Redpanda;
+using NetEvolve.HealthChecks.Smtp;
 using ConsulClient = global::Consul.ConsulClient;
 using IConsulClient = global::Consul.IConsulClient;
 
@@ -46,6 +47,11 @@ public sealed class UnresponsiveServerTests
     {
         ["Http"] = static (builder, server, grpcServer) =>
             builder.AddHttp("Test", options => options.Uri = server.AbsoluteUri),
+        ["Smtp"] = static (builder, server, grpcServer) => builder.AddSmtp("Test", options =>
+            {
+                options.Host = server.Host;
+                options.Port = server.Port;
+            }),
         ["Consul"] = static (builder, server, grpcServer) =>
         {
             _ = builder.Services.AddSingleton<IConsulClient>(_ => new ConsulClient(config => config.Address = server));
