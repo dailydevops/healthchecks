@@ -3,7 +3,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using global::NATS.Client;
+using global::NATS.Client.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -24,13 +24,12 @@ public sealed class NATSHealthCheckTests : HealthCheckTestBase
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var factory = new ConnectionFactory();
-        var connection = factory.CreateConnection(_container.ConnectionString);
+        await using var connection = new NatsConnection(new NatsOpts { Url = _container.ConnectionString });
 
         await RunAndVerify(
             healthChecks => healthChecks.AddNats("TestContainerHealthy", options => options.Timeout = 10000),
             HealthStatus.Healthy,
-            serviceBuilder: services => services.AddSingleton(connection),
+            serviceBuilder: services => services.AddSingleton<INatsConnection>(connection),
             cancellationToken: cancellationToken
         );
     }
@@ -40,14 +39,13 @@ public sealed class NATSHealthCheckTests : HealthCheckTestBase
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var factory = new ConnectionFactory();
-        var connection = factory.CreateConnection(_container.ConnectionString);
+        await using var connection = new NatsConnection(new NatsOpts { Url = _container.ConnectionString });
 
         await RunAndVerify(healthChecks => healthChecks.AddNats("TestContainerKeyedHealthy", options =>
                 {
                     options.KeyedService = "nats-test";
                     options.Timeout = 10000; // Set a reasonable timeout
-                }), HealthStatus.Healthy, serviceBuilder: services => services.AddKeyedSingleton("nats-test", (_, _) => connection), cancellationToken: cancellationToken);
+                }), HealthStatus.Healthy, serviceBuilder: services => services.AddKeyedSingleton<INatsConnection>("nats-test", connection), cancellationToken: cancellationToken);
     }
 
     [Test]
@@ -55,13 +53,12 @@ public sealed class NATSHealthCheckTests : HealthCheckTestBase
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var factory = new ConnectionFactory();
-        var connection = factory.CreateConnection(_container.ConnectionString);
+        await using var connection = new NatsConnection(new NatsOpts { Url = _container.ConnectionString });
 
         await RunAndVerify(
             healthChecks => healthChecks.AddNats("TestContainerDegraded", options => options.Timeout = 0),
             HealthStatus.Degraded,
-            serviceBuilder: services => services.AddSingleton(connection),
+            serviceBuilder: services => services.AddSingleton<INatsConnection>(connection),
             cancellationToken: cancellationToken
         );
     }
@@ -71,8 +68,7 @@ public sealed class NATSHealthCheckTests : HealthCheckTestBase
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var factory = new ConnectionFactory();
-        var connection = factory.CreateConnection(_container.ConnectionString);
+        await using var connection = new NatsConnection(new NatsOpts { Url = _container.ConnectionString });
 
         await RunAndVerify(
             healthChecks => healthChecks.AddNats("TestContainerHealthy"),
@@ -85,7 +81,7 @@ public sealed class NATSHealthCheckTests : HealthCheckTestBase
                 };
                 _ = config.AddInMemoryCollection(values);
             },
-            serviceBuilder: services => services.AddSingleton(connection),
+            serviceBuilder: services => services.AddSingleton<INatsConnection>(connection),
             cancellationToken: cancellationToken
         );
     }
@@ -95,8 +91,7 @@ public sealed class NATSHealthCheckTests : HealthCheckTestBase
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var factory = new ConnectionFactory();
-        var connection = factory.CreateConnection(_container.ConnectionString);
+        await using var connection = new NatsConnection(new NatsOpts { Url = _container.ConnectionString });
 
         await RunAndVerify(
             healthChecks => healthChecks.AddNats("TestContainerKeyedHealthy"),
@@ -110,7 +105,7 @@ public sealed class NATSHealthCheckTests : HealthCheckTestBase
                 };
                 _ = config.AddInMemoryCollection(values);
             },
-            serviceBuilder: services => services.AddKeyedSingleton("nats-test-config", (_, _) => connection),
+            serviceBuilder: services => services.AddKeyedSingleton<INatsConnection>("nats-test-config", connection),
             cancellationToken: cancellationToken
         );
     }
@@ -120,8 +115,7 @@ public sealed class NATSHealthCheckTests : HealthCheckTestBase
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var factory = new ConnectionFactory();
-        var connection = factory.CreateConnection(_container.ConnectionString);
+        await using var connection = new NatsConnection(new NatsOpts { Url = _container.ConnectionString });
 
         await RunAndVerify(
             healthChecks => healthChecks.AddNats("TestContainerDegraded"),
@@ -134,7 +128,7 @@ public sealed class NATSHealthCheckTests : HealthCheckTestBase
                 };
                 _ = config.AddInMemoryCollection(values);
             },
-            serviceBuilder: services => services.AddSingleton(connection),
+            serviceBuilder: services => services.AddSingleton<INatsConnection>(connection),
             cancellationToken: cancellationToken
         );
     }

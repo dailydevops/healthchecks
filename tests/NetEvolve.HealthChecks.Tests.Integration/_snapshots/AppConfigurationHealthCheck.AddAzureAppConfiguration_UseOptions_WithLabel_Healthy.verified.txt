@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWithLabelHealthy: Healthy,
+      name: TestContainerWithLabelHealthy,
+      status: Healthy,
+      tags: [
+        azure,
+        appconfiguration
+      ]
+    }
+  ],
+  status: Healthy
+}

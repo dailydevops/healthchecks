@@ -1,0 +1,13 @@
+﻿namespace NetEvolve.HealthChecks.Weaviate
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddWeaviate([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Weaviate.WeaviateOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class WeaviateOptions : System.IEquatable<NetEvolve.HealthChecks.Weaviate.WeaviateOptions>
+    {
+        public WeaviateOptions() { }
+        public string? KeyedService { get; set; }
+        public int Timeout { get; set; }
+    }
+}

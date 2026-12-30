@@ -1,0 +1,14 @@
+﻿namespace NetEvolve.HealthChecks.OCI.Streaming
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddOCIStreaming([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.OCI.Streaming.StreamingOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class StreamingOptions : System.IEquatable<NetEvolve.HealthChecks.OCI.Streaming.StreamingOptions>
+    {
+        public StreamingOptions() { }
+        public string? KeyedService { get; set; }
+        public string? StreamId { get; set; }
+        public int Timeout { get; set; }
+    }
+}

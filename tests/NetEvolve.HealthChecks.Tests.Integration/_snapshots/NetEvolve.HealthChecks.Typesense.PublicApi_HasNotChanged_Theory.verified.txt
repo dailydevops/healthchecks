@@ -1,0 +1,13 @@
+﻿namespace NetEvolve.HealthChecks.Typesense
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddTypesense([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Typesense.TypesenseOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class TypesenseOptions : System.IEquatable<NetEvolve.HealthChecks.Typesense.TypesenseOptions>
+    {
+        public TypesenseOptions() { }
+        public string? KeyedService { get; set; }
+        public int Timeout { get; set; }
+    }
+}

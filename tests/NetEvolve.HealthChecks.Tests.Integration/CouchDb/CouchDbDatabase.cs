@@ -11,7 +11,7 @@ public sealed class CouchDbDatabase : IAsyncInitializer, IAsyncDisposable
     private const string DatabaseName = "db";
 
     private readonly CouchDbContainer _database = new CouchDbBuilder(
-        /*dockerimage*/"couchdb:3.5.3"
+        /*dockerimage*/"couchdb:3.5.4"
     )
         .WithLogger(NullLogger.Instance)
         .Build();

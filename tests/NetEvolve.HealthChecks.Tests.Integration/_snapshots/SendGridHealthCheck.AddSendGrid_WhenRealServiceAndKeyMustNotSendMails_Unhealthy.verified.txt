@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestRealService: The API key is not allowed to send mails.,
+      name: TestRealService,
+      status: Unhealthy,
+      tags: [
+        sendgrid,
+        mail
+      ]
+    }
+  ],
+  status: Unhealthy
+}

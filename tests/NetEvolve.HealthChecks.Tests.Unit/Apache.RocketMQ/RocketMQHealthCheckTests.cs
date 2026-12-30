@@ -20,7 +20,7 @@ public sealed class RocketMQHealthCheckTests
         // Arrange
         var optionsMonitor = IOptionsMonitor<RocketMQOptions>.Mock();
         var serviceProvider = IServiceProvider.Mock();
-        var check = new RocketMQHealthCheck(serviceProvider, optionsMonitor);
+        await using var check = new RocketMQHealthCheck(serviceProvider, optionsMonitor);
 
         // Act
         async Task Act() => _ = await check.CheckHealthAsync(null!, default);
@@ -39,7 +39,7 @@ public sealed class RocketMQHealthCheckTests
         // Arrange
         var optionsMonitor = IOptionsMonitor<RocketMQOptions>.Mock();
         var serviceProvider = IServiceProvider.Mock();
-        var check = new RocketMQHealthCheck(serviceProvider, optionsMonitor);
+        await using var check = new RocketMQHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, check, null, null),
@@ -67,7 +67,7 @@ public sealed class RocketMQHealthCheckTests
         // Arrange
         var optionsMonitor = IOptionsMonitor<RocketMQOptions>.Mock();
         var serviceProvider = IServiceProvider.Mock();
-        var check = new RocketMQHealthCheck(serviceProvider, optionsMonitor);
+        await using var check = new RocketMQHealthCheck(serviceProvider, optionsMonitor);
         var context = new HealthCheckContext
         {
             Registration = new HealthCheckRegistration(TestName, check, null, null),

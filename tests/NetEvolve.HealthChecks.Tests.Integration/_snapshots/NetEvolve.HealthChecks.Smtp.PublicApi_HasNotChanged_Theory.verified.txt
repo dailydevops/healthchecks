@@ -1,0 +1,17 @@
+﻿namespace NetEvolve.HealthChecks.Smtp
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddSmtp([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Smtp.SmtpOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class SmtpOptions : System.IEquatable<NetEvolve.HealthChecks.Smtp.SmtpOptions>
+    {
+        public SmtpOptions() { }
+        public string? Host { get; set; }
+        public string? Password { get; set; }
+        public int Port { get; set; }
+        public MailKit.Security.SecureSocketOptions SecureSocketOptions { get; set; }
+        public int Timeout { get; set; }
+        public string? Username { get; set; }
+    }
+}

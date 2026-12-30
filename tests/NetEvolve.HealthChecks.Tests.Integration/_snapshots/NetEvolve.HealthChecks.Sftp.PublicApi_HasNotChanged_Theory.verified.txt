@@ -1,0 +1,21 @@
+﻿namespace NetEvolve.HealthChecks.Sftp
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddSftp([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Sftp.SftpOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class SftpOptions : System.IEquatable<NetEvolve.HealthChecks.Sftp.SftpOptions>
+    {
+        public SftpOptions() { }
+        public bool AllowUntrustedHostKey { get; set; }
+        public string? Host { get; set; }
+        public string? HostKeyFingerprint { get; set; }
+        public string? Password { get; set; }
+        public string? Path { get; set; }
+        public int Port { get; set; }
+        public string? PrivateKeyPassphrase { get; set; }
+        public string? PrivateKeyPath { get; set; }
+        public int Timeout { get; set; }
+        public string? Username { get; set; }
+    }
+}

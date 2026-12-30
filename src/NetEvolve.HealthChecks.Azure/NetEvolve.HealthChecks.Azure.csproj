@@ -5,6 +5,7 @@
     <PackageTags>$(PackageTags);azure;bundle</PackageTags>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\NetEvolve.HealthChecks.Azure.AppConfiguration\NetEvolve.HealthChecks.Azure.AppConfiguration.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.Azure.ApplicationInsights\NetEvolve.HealthChecks.Azure.ApplicationInsights.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.Azure.Blobs\NetEvolve.HealthChecks.Azure.Blobs.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.Azure.CosmosDB\NetEvolve.HealthChecks.Azure.CosmosDB.csproj" />

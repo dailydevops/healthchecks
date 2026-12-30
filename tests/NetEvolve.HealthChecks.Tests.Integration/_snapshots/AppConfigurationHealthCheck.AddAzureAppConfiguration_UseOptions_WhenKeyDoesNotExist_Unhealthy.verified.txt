@@ -1,0 +1,26 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWhenKeyDoesNotExistUnhealthy: Unexpected error.,
+      exception: {
+        message:
+For troubleshooting information, see https://aka.ms/azsdk/net/appconfiguration/troubleshoot.
+Status: 404 (Not Found)
+
+Headers:
+Sync-Token: REDACTED
+Content-Length: 178
+Content-Type: application/problem+json;charset=utf-8
+,
+        type: Azure.RequestFailedException
+      },
+      name: TestContainerWhenKeyDoesNotExistUnhealthy,
+      status: Unhealthy,
+      tags: [
+        azure,
+        appconfiguration
+      ]
+    }
+  ],
+  status: Unhealthy
+}
