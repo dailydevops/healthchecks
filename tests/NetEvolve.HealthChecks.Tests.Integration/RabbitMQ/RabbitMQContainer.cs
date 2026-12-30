@@ -8,7 +8,7 @@ using Testcontainers.RabbitMq;
 public sealed class RabbitMQContainer : IAsyncInitializer, IAsyncDisposable
 {
     private readonly RabbitMqContainer _container = new RabbitMqBuilder(
-        /*dockerimage*/"rabbitmq:4.3.6"
+        /*dockerimage*/"rabbitmq:4.4.2"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
