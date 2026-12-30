@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Minio;
+using Confluent.Kafka;
 using global::Milvus.Client;
 using Grpc.Core;
 using KurrentDB.Client;
@@ -17,11 +18,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
+using NetEvolve.HealthChecks.Apache.Kafka;
 using NetEvolve.HealthChecks.Consul;
 using NetEvolve.HealthChecks.Http;
 using NetEvolve.HealthChecks.KurrentDb;
 using NetEvolve.HealthChecks.Milvus;
 using NetEvolve.HealthChecks.Minio;
+using NetEvolve.HealthChecks.Redpanda;
 using ConsulClient = global::Consul.ConsulClient;
 using IConsulClient = global::Consul.IConsulClient;
 
@@ -57,6 +60,18 @@ public sealed class UnresponsiveServerTests
             );
             _ = builder.AddMinio("Test", options => options.BucketName = "test");
         },
+        ["Kafka"] = static (builder, server, grpcServer) => builder.AddKafka("Test", options =>
+            {
+                options.Configuration = new ProducerConfig { BootstrapServers = server.Authority };
+                options.Mode = NetEvolve.HealthChecks.Apache.Kafka.ProducerHandleMode.Create;
+                options.Topic = "test";
+            }),
+        ["Redpanda"] = static (builder, server, grpcServer) => builder.AddRedpanda("Test", options =>
+            {
+                options.Configuration = new ProducerConfig { BootstrapServers = server.Authority };
+                options.Mode = NetEvolve.HealthChecks.Redpanda.ProducerHandleMode.Create;
+                options.Topic = "test";
+            }),
     };
 
     public static IEnumerable<string> GetPackages() => _packages.Keys;

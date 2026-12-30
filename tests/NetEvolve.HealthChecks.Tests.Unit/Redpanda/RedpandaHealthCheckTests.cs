@@ -261,4 +261,44 @@ public sealed class RedpandaHealthCheckTests
 
         return producer;
     }
+
+    [Test]
+    [Arguments(100, null, 30_000)]
+    [Arguments(45_000, null, 45_000)]
+    [Arguments(Timeout.Infinite, null, null)]
+    [Arguments(100, 1_000, 1_000)]
+    public async Task CreateConfiguration_WhenMessageTimeoutIsGivenOrNot_ShouldLimitQueuedMessages(
+        int timeout,
+        int? configured,
+        int? expected
+    )
+    {
+        // Arrange
+        var configuration = new ProducerConfig { MessageTimeoutMs = configured };
+        var options = new RedpandaOptions { Configuration = configuration, Timeout = timeout };
+
+        // Act
+        var result = RedpandaHealthCheck.CreateConfiguration(options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.MessageTimeoutMs).IsEqualTo(expected);
+            _ = await Assert.That(configuration.MessageTimeoutMs).IsEqualTo(configured);
+        }
+    }
+
+    [Test]
+    public async Task CreateConfiguration_WhenDeliveryTimeoutIsGiven_ShouldNotAddTheOtherName()
+    {
+        // Arrange
+        var configuration = new ProducerConfig();
+        configuration.Set("delivery.timeout.ms", "1000");
+
+        // Act
+        var result = RedpandaHealthCheck.CreateConfiguration(new RedpandaOptions { Configuration = configuration });
+
+        // Assert
+        _ = await Assert.That(result.MessageTimeoutMs).IsNull();
+    }
 }
