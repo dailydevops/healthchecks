@@ -7,14 +7,23 @@ using System.Net.Sockets;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using global::Minio;
+using global::Milvus.Client;
 using Grpc.Core;
+using KurrentDB.Client;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
+using NetEvolve.HealthChecks.Consul;
 using NetEvolve.HealthChecks.Http;
+using NetEvolve.HealthChecks.KurrentDb;
+using NetEvolve.HealthChecks.Milvus;
+using NetEvolve.HealthChecks.Minio;
+using ConsulClient = global::Consul.ConsulClient;
+using IConsulClient = global::Consul.IConsulClient;
 
 public sealed class UnresponsiveServerTests
 {
@@ -24,6 +33,30 @@ public sealed class UnresponsiveServerTests
     {
         ["Http"] = static (builder, server, grpcServer) =>
             builder.AddHttp("Test", options => options.Uri = server.AbsoluteUri),
+        ["Consul"] = static (builder, server, grpcServer) =>
+        {
+            _ = builder.Services.AddSingleton<IConsulClient>(_ => new ConsulClient(config => config.Address = server));
+            _ = builder.AddConsul("Test");
+        },
+        ["KurrentDb"] = static (builder, tcpServer, server) =>
+        {
+            _ = builder.Services.AddSingleton(_ => new KurrentDBClient(
+                KurrentDBClientSettings.Create($"kurrentdb://{server.Authority}?tls=false")
+            ));
+            _ = builder.AddKurrentDb("Test");
+        },
+        ["Milvus"] = static (builder, tcpServer, server) =>
+        {
+            _ = builder.Services.AddSingleton(_ => new MilvusClient(server.Host, server.Port));
+            _ = builder.AddMilvus("Test");
+        },
+        ["Minio"] = static (builder, server, grpcServer) =>
+        {
+            _ = builder.Services.AddSingleton<IMinioClient>(_ =>
+                new MinioClient().WithEndpoint(server).WithCredentials("test", "test").Build()
+            );
+            _ = builder.AddMinio("Test", options => options.BucketName = "test");
+        },
     };
 
     public static IEnumerable<string> GetPackages() => _packages.Keys;
