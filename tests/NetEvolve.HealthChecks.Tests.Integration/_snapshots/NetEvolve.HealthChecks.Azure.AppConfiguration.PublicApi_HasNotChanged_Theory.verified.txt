@@ -1,0 +1,15 @@
+﻿namespace NetEvolve.HealthChecks.Azure.AppConfiguration
+{
+    public sealed class AppConfigurationOptions : System.IEquatable<NetEvolve.HealthChecks.Azure.AppConfiguration.AppConfigurationOptions>
+    {
+        public AppConfigurationOptions() { }
+        public string? Key { get; set; }
+        public string? KeyedService { get; set; }
+        public string? Label { get; set; }
+        public int Timeout { get; set; }
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddAzureAppConfiguration([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Azure.AppConfiguration.AppConfigurationOptions>? options = null, params string[] tags) { }
+    }
+}

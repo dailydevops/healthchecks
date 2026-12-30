@@ -9,5 +9,8 @@
     <ProjectReference Include="..\NetEvolve.HealthChecks.GCP.Bigtable\NetEvolve.HealthChecks.GCP.Bigtable.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.GCP.Firestore\NetEvolve.HealthChecks.GCP.Firestore.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.GCP.PubSub\NetEvolve.HealthChecks.GCP.PubSub.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.GCP.SecretManager\NetEvolve.HealthChecks.GCP.SecretManager.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.GCP.Spanner\NetEvolve.HealthChecks.GCP.Spanner.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.GCP.Storage\NetEvolve.HealthChecks.GCP.Storage.csproj" />
   </ItemGroup>
 </Project>

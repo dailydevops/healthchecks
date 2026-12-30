@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnhealthy: Unexpected status code: Unauthorized.,
+      name: TestContainerUnhealthy,
+      status: Unhealthy,
+      tags: [
+        sendgrid,
+        mail
+      ]
+    }
+  ],
+  status: Unhealthy
+}

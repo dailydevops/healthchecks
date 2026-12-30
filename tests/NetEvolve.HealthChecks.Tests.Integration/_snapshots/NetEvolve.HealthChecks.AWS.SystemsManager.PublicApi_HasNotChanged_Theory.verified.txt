@@ -1,0 +1,22 @@
+﻿namespace NetEvolve.HealthChecks.AWS.SystemsManager
+{
+    public enum CreationMode
+    {
+        BasicAuthentication = 0,
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddAWSSystemsManager([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.AWS.SystemsManager.SystemsManagerOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class SystemsManagerOptions : System.IEquatable<NetEvolve.HealthChecks.AWS.SystemsManager.SystemsManagerOptions>
+    {
+        public SystemsManagerOptions() { }
+        public string? AccessKey { get; set; }
+        public NetEvolve.HealthChecks.AWS.SystemsManager.CreationMode? Mode { get; set; }
+        public string? ParameterName { get; set; }
+        public Amazon.RegionEndpoint? RegionEndpoint { get; set; }
+        public string? SecretKey { get; set; }
+        public string? ServiceUrl { get; set; }
+        public int Timeout { get; set; }
+    }
+}

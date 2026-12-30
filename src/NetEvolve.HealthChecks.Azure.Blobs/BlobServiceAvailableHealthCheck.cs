@@ -22,13 +22,15 @@ internal sealed partial class BlobServiceAvailableHealthCheck
         var clientCreation = _serviceProvider.GetRequiredService<ClientCreation>();
         var blobClient = clientCreation.GetBlobServiceClient(name, options, _serviceProvider);
 
-        var blobTask = blobClient
+#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
+        await using var enumerator = blobClient
             .GetBlobContainersAsync(cancellationToken: cancellationToken)
             .AsPages(pageSizeHint: 1)
-            .GetAsyncEnumerator(cancellationToken)
-            .MoveNextAsync();
+            .GetAsyncEnumerator(cancellationToken);
+#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
 
-        var (isValid, result) = await blobTask
+        var (isValid, result) = await enumerator
+            .MoveNextAsync()
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 

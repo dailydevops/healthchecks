@@ -17,13 +17,24 @@
     <!-- Related to https://github.com/dependabot/dependabot-core/issues/12493 -->
     <PackageReference Include="AWSSDK.CloudWatch" />
     <PackageReference Include="AWSSDK.EC2" />
+    <PackageReference Include="AWSSDK.KeyManagementService" />
+    <PackageReference Include="AWSSDK.Kinesis" />
     <PackageReference Include="AWSSDK.S3" />
-    <PackageReference Include="AWSSDK.SQS" />
+    <PackageReference Include="AWSSDK.SecretsManager" />
     <PackageReference Include="AWSSDK.SimpleNotificationService" />
+    <PackageReference Include="AWSSDK.SimpleSystemsManagement" />
+    <PackageReference Include="AWSSDK.SQS" />
     <PackageReference Include="Apache.NMS.ActiveMQ" />
     <PackageReference Include="ArangoDBNetStandard" />
+    <PackageReference Include="Azure.Data.AppConfiguration" />
     <PackageReference Include="Azure.Data.Tables" />
     <PackageReference Include="Azure.Storage.Queues" />
+    <PackageReference Include="Floci.Testcontainers.Az" />
+    <PackageReference Include="Floci.Testcontainers.Gcp" />
+    <PackageReference Include="Floci.Testcontainers.Oci" />
+    <PackageReference Include="Google.Cloud.SecretManager.V1" />
+    <PackageReference Include="Google.Cloud.Storage.V1" />
+    <PackageReference Include="MailKit" />
     <PackageReference Include="Microsoft.Azure.Cosmos" />
     <PackageReference Include="CassandraCSharpDriver" />
     <PackageReference Include="ClickHouse.Client" />
@@ -58,18 +69,29 @@
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="MongoDB.Driver" />
     <PackageReference Include="MQTTnet" />
-    <PackageReference Include="NATS.Client" />
+    <PackageReference Include="NATS.Net" />
     <PackageReference Include="MySql.Data" />
     <PackageReference Include="MySqlConnector" />
     <PackageReference Include="Neo4j.Driver" />
     <PackageReference Include="Npgsql" />
+    <PackageReference Include="OCI.DotNetSDK.Core" />
+    <PackageReference Include="OCI.DotNetSDK.Functions" />
+    <PackageReference Include="OCI.DotNetSDK.Keymanagement" />
+    <PackageReference Include="OCI.DotNetSDK.Nosql" />
+    <PackageReference Include="OCI.DotNetSDK.Objectstorage" />
+    <PackageReference Include="OCI.DotNetSDK.Ons" />
+    <PackageReference Include="OCI.DotNetSDK.Queue" />
+    <PackageReference Include="OCI.DotNetSDK.Streaming" />
+    <PackageReference Include="OCI.DotNetSDK.Vault" />
     <PackageReference Include="OllamaSharp" />
     <PackageReference Include="OpenSearch.Client" />
     <PackageReference Include="Oracle.ManagedDataAccess.Core" />
     <PackageReference Include="Qdrant.Client" />
     <PackageReference Include="RabbitMQ.Client" />
     <PackageReference Include="RavenDB.Client" />
+    <PackageReference Include="SendGrid" />
     <PackageReference Include="SolrNet.Microsoft.DependencyInjection" />
+    <PackageReference Include="SSH.NET" />
     <PackageReference Include="StackExchange.Redis" />
     <PackageReference Include="System.Data.Odbc" />
     <PackageReference Include="System.Data.SQLite" />
@@ -93,6 +115,7 @@
     <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
     <PackageReference Include="NetEvolve.Extensions.TUnit" />
     <PackageReference Include="PublicApiGenerator" />
+    <PackageReference Include="Temporalio" />
     <PackageReference Include="Testcontainers" />
     <PackageReference Include="Testcontainers.ActiveMq" />
     <PackageReference Include="Testcontainers.ArangoDb" />
@@ -120,6 +143,7 @@
     <PackageReference Include="Testcontainers.KurrentDb" />
     <PackageReference Include="Testcontainers.Kusto" />
     <PackageReference Include="Testcontainers.LowkeyVault" />
+    <PackageReference Include="Testcontainers.Mailpit" />
     <PackageReference Include="Testcontainers.MariaDb" />
     <PackageReference Include="Testcontainers.Milvus" />
     <PackageReference Include="Testcontainers.MongoDb" />
@@ -141,7 +165,14 @@
     <PackageReference Include="Testcontainers.Redpanda" />
     <PackageReference Include="Testcontainers.Seq" />
     <PackageReference Include="Testcontainers.ServiceBus" />
+    <PackageReference Include="Testcontainers.Sftp" />
+    <PackageReference Include="Testcontainers.Temporal" />
+    <PackageReference Include="Testcontainers.Typesense" />
+    <PackageReference Include="Testcontainers.Vault" />
+    <PackageReference Include="Testcontainers.Weaviate" />
     <PackageReference Include="TUnit" />
+    <PackageReference Include="Typesense" />
+    <PackageReference Include="VaultSharp" />
     <PackageReference Include="Verify.TUnit" />
   </ItemGroup>
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
@@ -152,6 +183,7 @@
   </ItemGroup>
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <PackageReference Include="Net.IBM.Data.Db2" />
+    <PackageReference Include="Weaviate.Client" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.ActiveMq\NetEvolve.HealthChecks.Apache.ActiveMq.csproj" />
@@ -161,9 +193,14 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.CloudWatch\NetEvolve.HealthChecks.AWS.CloudWatch.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.DynamoDB\NetEvolve.HealthChecks.AWS.DynamoDB.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.EC2\NetEvolve.HealthChecks.AWS.EC2.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.Kinesis\NetEvolve.HealthChecks.AWS.Kinesis.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.KMS\NetEvolve.HealthChecks.AWS.KMS.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.S3\NetEvolve.HealthChecks.AWS.S3.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SecretsManager\NetEvolve.HealthChecks.AWS.SecretsManager.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SNS\NetEvolve.HealthChecks.AWS.SNS.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SQS\NetEvolve.HealthChecks.AWS.SQS.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SystemsManager\NetEvolve.HealthChecks.AWS.SystemsManager.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.AppConfiguration\NetEvolve.HealthChecks.Azure.AppConfiguration.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.ApplicationInsights\NetEvolve.HealthChecks.Azure.ApplicationInsights.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Blobs\NetEvolve.HealthChecks.Azure.Blobs.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.CosmosDB\NetEvolve.HealthChecks.Azure.CosmosDB.csproj" />
@@ -182,6 +219,9 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.DB2\NetEvolve.HealthChecks.DB2.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.DuckDB\NetEvolve.HealthChecks.DuckDB.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Elasticsearch\NetEvolve.HealthChecks.Elasticsearch.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.SecretManager\NetEvolve.HealthChecks.GCP.SecretManager.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.Spanner\NetEvolve.HealthChecks.GCP.Spanner.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.Storage\NetEvolve.HealthChecks.GCP.Storage.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.KurrentDb\NetEvolve.HealthChecks.KurrentDb.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Firebird\NetEvolve.HealthChecks.Firebird.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Garnet\NetEvolve.HealthChecks.Garnet.csproj" />
@@ -208,6 +248,14 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Neo4j\NetEvolve.HealthChecks.Neo4j.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Npgsql.Devart\NetEvolve.HealthChecks.Npgsql.Devart.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Npgsql\NetEvolve.HealthChecks.Npgsql.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Functions\NetEvolve.HealthChecks.OCI.Functions.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.KeyManagement\NetEvolve.HealthChecks.OCI.KeyManagement.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.NoSQL\NetEvolve.HealthChecks.OCI.NoSQL.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Notifications\NetEvolve.HealthChecks.OCI.Notifications.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.ObjectStorage\NetEvolve.HealthChecks.OCI.ObjectStorage.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Queue\NetEvolve.HealthChecks.OCI.Queue.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Secrets\NetEvolve.HealthChecks.OCI.Secrets.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Streaming\NetEvolve.HealthChecks.OCI.Streaming.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Odbc\NetEvolve.HealthChecks.Odbc.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Ollama\NetEvolve.HealthChecks.Ollama.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OpenSearch\NetEvolve.HealthChecks.OpenSearch.csproj" />
@@ -220,7 +268,10 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.RavenDb\NetEvolve.HealthChecks.RavenDb.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Redis\NetEvolve.HealthChecks.Redis.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Redpanda\NetEvolve.HealthChecks.Redpanda.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SendGrid\NetEvolve.HealthChecks.SendGrid.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Seq\NetEvolve.HealthChecks.Seq.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Sftp\NetEvolve.HealthChecks.Sftp.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Smtp\NetEvolve.HealthChecks.Smtp.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Devart\NetEvolve.HealthChecks.SQLite.Devart.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Legacy\NetEvolve.HealthChecks.SQLite.Legacy.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite\NetEvolve.HealthChecks.SQLite.csproj" />
@@ -234,6 +285,10 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Kusto\NetEvolve.HealthChecks.Azure.Kusto.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.PubSub\NetEvolve.HealthChecks.GCP.PubSub.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.Solr\NetEvolve.HealthChecks.Apache.Solr.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Temporal\NetEvolve.HealthChecks.Temporal.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Typesense\NetEvolve.HealthChecks.Typesense.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Vault\NetEvolve.HealthChecks.Vault.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Weaviate\NetEvolve.HealthChecks.Weaviate.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="NetEvolve.Extensions.TUnit.IntegrationTestAttribute" />

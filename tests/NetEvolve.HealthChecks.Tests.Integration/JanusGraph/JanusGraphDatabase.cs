@@ -11,6 +11,9 @@ public sealed class JanusGraphDatabase : IAsyncInitializer, IAsyncDisposable
         /*dockerimage*/"janusgraph/janusgraph:1.2.0-20261011-174708.8899de0"
     )
         .WithLogger(NullLogger.Instance)
+        // The image reserves a heap of 4 GB. The test run starts one container per target framework at the same time,
+        // which uses up the memory of the GitHub-hosted runners.
+        .WithEnvironment("JAVA_OPTIONS", "-Xms256m -Xmx512m")
         .Build();
 
     public GremlinServer Server =>
