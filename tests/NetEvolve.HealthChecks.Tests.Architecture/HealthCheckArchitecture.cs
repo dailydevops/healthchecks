@@ -53,6 +53,7 @@ internal static class HealthCheckArchitecture
             typeof(GCP.Firestore.FirestoreHealthCheck).Assembly,
             typeof(GCP.PubSub.PubSubHealthCheck).Assembly,
             // OCI
+            typeof(OCI.Functions.FunctionsHealthCheck).Assembly,
             typeof(OCI.KeyManagement.KeyManagementHealthCheck).Assembly,
             typeof(OCI.ObjectStorage.ObjectStorageHealthCheck).Assembly,
             typeof(OCI.Queue.QueueHealthCheck).Assembly,
