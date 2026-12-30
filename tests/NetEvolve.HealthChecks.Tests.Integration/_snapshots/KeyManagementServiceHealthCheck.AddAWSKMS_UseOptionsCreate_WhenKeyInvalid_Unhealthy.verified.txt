@@ -1,0 +1,25 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnhealthy: Unexpected error.,
+      exception: {
+        innerExceptions: [
+          {
+            message: Exception of type 'Amazon.Runtime.Internal.HttpErrorResponseException' was thrown.,
+            type: HttpErrorResponseException
+          }
+        ],
+        message: Invalid keyId 'invalid',
+        type: Amazon.KeyManagementService.Model.NotFoundException
+      },
+      name: TestContainerUnhealthy,
+      status: Unhealthy,
+      tags: [
+        aws,
+        kms,
+        encryption
+      ]
+    }
+  ],
+  status: Unhealthy
+}
