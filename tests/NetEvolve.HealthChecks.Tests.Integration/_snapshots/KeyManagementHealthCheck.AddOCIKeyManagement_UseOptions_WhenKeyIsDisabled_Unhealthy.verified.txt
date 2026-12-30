@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWhenKeyIsDisabledUnhealthy: Unexpected key state: Disabled.,
+      name: TestContainerWhenKeyIsDisabledUnhealthy,
+      status: Unhealthy,
+      tags: [
+        keymanagement,
+        oci
+      ]
+    }
+  ],
+  status: Unhealthy
+}
