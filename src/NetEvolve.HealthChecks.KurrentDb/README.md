@@ -61,7 +61,7 @@ var builder = services.AddHealthChecks();
 
 builder.AddKurrentDb("<name>", options =>
 {
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

@@ -66,7 +66,7 @@ builder.AddActiveMq("<name>", options =>
         options.BrokerAddress = "<broker-uri>"; // required
         options.Username = "<username>"; // optional, default is null
         options.Password = "<password>"; // optional, default is null
-        options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+        options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

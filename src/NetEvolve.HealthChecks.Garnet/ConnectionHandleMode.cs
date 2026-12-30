@@ -11,7 +11,7 @@ public enum ConnectionHandleMode
     ServiceProvider = 0,
 
     /// <summary>
-    /// Specifies that a new connection is created each time.
+    /// Specifies that the health check creates its own connection once per name and reuses it.
     /// </summary>
     Create,
 }

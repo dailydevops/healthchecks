@@ -19,6 +19,10 @@ The health check is a liveness check. It checks that the Garnet server is reacha
 If the server needs longer than the configured timeout to respond, the health check will return `Degraded`. The time to establish the connection is included.
 If the server is not reachable, the health check will return `Unhealthy`.
 
+The `Mode` defines where the client comes from.
+- With `ServiceProvider`, which is the default, the health check uses a `GarnetClient` that is registered in the service collection, and ignores `Hostname` and `Port`.
+- With `Create`, the health check creates its own client. `Hostname` and `Port` are required in this mode.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Garnet` and add the health check to the service collection.
 ```csharp
@@ -44,17 +48,18 @@ The configuration looks like this:
 {
   ..., // other configuration
   "HealthChecks": {
-    "Garnet": {
+    "GarnetDatabase": {
       "<name>": {
-        "Hostname": "<hostname>", // required
-        "Port": "<port>", // required
-        "Mode": "<connection handle mode>", // optional, Default ServiceProvider
+        "Hostname": "<hostname>", // required when `Mode` is `Create`
+        "Port": "<port>", // required when `Mode` is `Create`
+        "Mode": "Create", // optional, default is `ServiceProvider`
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
   }
 }
 ```
+
 ### Variant 2: Builder based
 The second approach is to use the builder based approach. This approach is recommended if you only have one Garnet instance to check or dynamic programmatic values.
 ```csharp
@@ -62,11 +67,11 @@ var builder = services.AddHealthChecks();
 
 builder.AddGarnet("<name>", options =>
 {
-    options.Hostname = "<hostname>"; // required
-    options.Port = <port>; // required
-    options.Timeout = <timeout>; // optional, default is 100 milliseconds
+    options.Hostname = "<hostname>"; // required when `Mode` is `Create`
+    options.Port = <port>; // required when `Mode` is `Create`
+    options.Mode = ConnectionHandleMode.Create; // optional, default is `ServiceProvider`
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
-```
 ```
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.

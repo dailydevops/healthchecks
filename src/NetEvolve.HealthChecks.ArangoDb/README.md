@@ -70,13 +70,6 @@ builder.AddArangoDb("<name>", options =>
     options.Username = "<username>"; // Used when Mode set to 'ArangoDbClientCreationMode.Internal' and required when Password is set
     options.Password = "<password>"; // Used when Mode set to 'ArangoDbClientCreationMode.Internal' and required when Username is set
     options.Timeout = <timeout>; // Optional, defaults to 100 milliseconds
-
-    // Optional, defaults to NetEvolve.HealthChecks.ArangoDb.DefaultCommandAsync
-    options.CommandAsync = async (client, cancellationToken) =>
-    {
-        // Your custom server pinging logic here.
-        // Should return true if the command result is valid, false otherwise.
-    };
 });
 ```
 
