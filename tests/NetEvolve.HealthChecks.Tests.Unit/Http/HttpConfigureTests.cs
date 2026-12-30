@@ -148,4 +148,23 @@ public sealed class HttpConfigureTests
         // Assert
         _ = await Assert.That(string.Join(",", options.ExpectedHttpStatusCodes)).IsEqualTo(expected);
     }
+
+    [Test]
+    [Arguments(null, "The name cannot be null or whitespace.")]
+    [Arguments("Test", "The option cannot be null.")]
+    public async Task Validate_WhenArgumentsAreInvalid_ReturnsFail(string? name, string expectedMessage)
+    {
+        // Arrange
+        var configure = new HttpConfigure(new ConfigurationBuilder().Build());
+
+        // Act
+        var result = configure.Validate(name, null!);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Failed).IsTrue();
+            _ = await Assert.That(result.FailureMessage).IsEqualTo(expectedMessage);
+        }
+    }
 }
