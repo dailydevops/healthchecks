@@ -9,9 +9,13 @@ using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.AWS.CloudWatch;
 using NetEvolve.HealthChecks.AWS.DynamoDB;
 using NetEvolve.HealthChecks.AWS.EC2;
+using NetEvolve.HealthChecks.AWS.Kinesis;
+using NetEvolve.HealthChecks.AWS.KMS;
 using NetEvolve.HealthChecks.AWS.S3;
+using NetEvolve.HealthChecks.AWS.SecretsManager;
 using NetEvolve.HealthChecks.AWS.SNS;
 using NetEvolve.HealthChecks.AWS.SQS;
+using NetEvolve.HealthChecks.AWS.SystemsManager;
 
 [TestGroup(nameof(AWS))]
 public sealed class ClientReuseTests
@@ -20,9 +24,13 @@ public sealed class ClientReuseTests
     [Arguments(typeof(CloudWatchHealthCheck), typeof(CloudWatchOptions))]
     [Arguments(typeof(DynamoDbHealthCheck), typeof(DynamoDbOptions))]
     [Arguments(typeof(ElasticComputeCloudHealthCheck), typeof(ElasticComputeCloudOptions))]
-    [Arguments(typeof(SimpleStorageServiceHealthCheck), typeof(SimpleStorageServiceOptions))]
+    [Arguments(typeof(KeyManagementServiceHealthCheck), typeof(KeyManagementServiceOptions))]
+    [Arguments(typeof(KinesisHealthCheck), typeof(KinesisOptions))]
+    [Arguments(typeof(SecretsManagerHealthCheck), typeof(SecretsManagerOptions))]
     [Arguments(typeof(SimpleNotificationServiceHealthCheck), typeof(SimpleNotificationServiceOptions))]
     [Arguments(typeof(SimpleQueueServiceHealthCheck), typeof(SimpleQueueServiceOptions))]
+    [Arguments(typeof(SimpleStorageServiceHealthCheck), typeof(SimpleStorageServiceOptions))]
+    [Arguments(typeof(SystemsManagerHealthCheck), typeof(SystemsManagerOptions))]
     public async Task GetClient_WhenCalledTwice_ReusesClientUntilDisposed(Type healthCheckType, Type optionsType)
     {
         ArgumentNullException.ThrowIfNull(healthCheckType);

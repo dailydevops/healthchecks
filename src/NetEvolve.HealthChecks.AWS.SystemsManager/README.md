@@ -1,0 +1,88 @@
+# NetEvolve.HealthChecks.AWS.SystemsManager
+
+[![NuGet](https://img.shields.io/nuget/v/NetEvolve.HealthChecks.AWS.SystemsManager?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.SystemsManager/)
+[![NuGet](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.AWS.SystemsManager?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.SystemsManager/)
+
+This package provides a health check for AWS Systems Manager Parameter Store, based on the [AWS SDK for .NET](https://www.nuget.org/packages/AWSSDK.SimpleSystemsManagement/) package.
+The main purpose is to check that the configured parameter is reachable and usable.
+
+:bulb: This package is available for .NET 8.0 and later.
+
+## Installation
+To use this package, you need to add the package to your project. You can do this by using the NuGet package manager or by using the dotnet CLI.
+```powershell
+dotnet add package NetEvolve.HealthChecks.AWS.SystemsManager
+```
+
+## Health Check - AWS SystemsManager Liveness
+The health check is a liveness check. It reads the configured parameter. Encrypted parameters are read without decryption, and the value is never part of the result.
+If the service needs longer than the configured timeout to respond, the health check will return `Degraded`.
+If the service is not reachable or the parameter does not exist or cannot be used, the health check will return `Unhealthy`.
+
+### Usage
+After adding the package, you need to import the namespace `NetEvolve.HealthChecks.AWS.SystemsManager` and add the health check to the service collection.
+```csharp
+using NetEvolve.HealthChecks.AWS.SystemsManager;
+```
+Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
+
+### Parameters
+- `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
+- `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration based approach.
+- `tags`: The tags for the health check. The tags `aws`, `systemsmanager` and `parameterstore` are always used as default and combined with the user input. You can provide additional tags to group or filter the health checks.
+
+### Variant 1: Configuration based
+The first one is to use the configuration based approach. Therefore, you have to add the configuration section `HealthChecks:AWSSystemsManager` to your `appsettings.json` file.
+```csharp
+var builder = services.AddHealthChecks();
+
+builder.AddAWSSystemsManager("<name>");
+```
+
+The configuration looks like this:
+```json
+{
+    ..., // other configuration
+    "HealthChecks": {
+        "AWSSystemsManager": {
+            "<name>": {
+                "ServiceUrl": "<service-url>", // required, for example https://ssm.eu-central-1.amazonaws.com
+                "ParameterName": "<parameter-name>", // required
+                "Mode": "BasicAuthentication", // optional, uses the default AWS credentials if not specified
+                "AccessKey": "<access-key>", // required for BasicAuthentication
+                "SecretKey": "<secret-key>", // required for BasicAuthentication
+                "Timeout": "<timeout>" // optional, default is 100 milliseconds
+            }
+        }
+    }
+}
+```
+
+### Variant 2: Builder based
+The second approach is to use the builder based approach. This approach is recommended if you only have one parameter to check or dynamic programmatic values.
+```csharp
+var builder = services.AddHealthChecks();
+
+builder.AddAWSSystemsManager("<name>", options =>
+{
+    options.ServiceUrl = "<service-url>"; // required
+    options.ParameterName = "<parameter-name>"; // required
+    options.Mode = CreationMode.BasicAuthentication; // optional, uses the default AWS credentials if not specified
+    options.AccessKey = "<access-key>"; // required for BasicAuthentication
+    options.SecretKey = "<secret-key>"; // required for BasicAuthentication
+    options.Timeout = 100; // optional, default is 100 milliseconds
+    ... // other configuration
+});
+```
+
+### :bulb: You can always provide tags to all health checks, for grouping or filtering.
+
+```csharp
+var builder = services.AddHealthChecks();
+
+builder.AddAWSSystemsManager("<name>", options => ..., "systemsmanager");
+```
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](https://raw.githubusercontent.com/dailydevops/healthchecks/refs/heads/main/LICENSE) file for details.

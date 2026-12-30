@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnhealthy: Unexpected key state: Disabled.,
+      name: TestContainerUnhealthy,
+      status: Unhealthy,
+      tags: [
+        aws,
+        kms,
+        encryption
+      ]
+    }
+  ],
+  status: Unhealthy
+}
