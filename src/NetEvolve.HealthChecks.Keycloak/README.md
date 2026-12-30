@@ -15,7 +15,7 @@ dotnet add package NetEvolve.HealthChecks.Keycloak
 
 ## Health Check - Keycloak Liveness
 The health check is a liveness check. It checks if the Keycloak Server is available and if the database is online.
-If the query needs longer than the configured timeout, the health check will return `Degraded`.
+If the query needs longer than the configured timeout, the health check will return `Degraded`. The time for the login counts as well.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
 ### Usage
