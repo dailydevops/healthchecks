@@ -19,6 +19,8 @@ The health check is a liveness check. It will check that the RocketMQ broker is 
 If the broker needs longer than the configured timeout to respond, the health check will return `Degraded`.
 If the broker is not reachable, the health check will return `Unhealthy`.
 
+If the producer cannot be created, for example because the proxy is not reachable or the topic does not exist, the health check retries the creation after 30 seconds at the earliest. Until then, it returns `Unhealthy` without a new attempt, so a recovery can be detected with this delay.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Apache.RocketMQ` and add the health check to the service collection.
 ```csharp
@@ -48,8 +50,8 @@ The configuration looks like this:
             "<name>": {
                 "Endpoint": "<endpoint>", // required, the gRPC endpoint of the RocketMQ proxy (not the NameServer), e.g. "127.0.0.1:8081"
                 "Topic": "<topic>", // required, the topic to send health check messages to
-                "AccessKey": "<access-key>", // optional, default is null
-                "AccessSecret": "<access-secret>", // optional, default is null
+                "AccessKey": "<access-key>", // optional, default is null, must be set together with AccessSecret
+                "AccessSecret": "<access-secret>", // optional, default is null, must be set together with AccessKey
                 "EnableSsl": "<true|false>", // optional, default is true
                 "Timeout": "<timeout>" // optional, default is 100 milliseconds
             }
@@ -67,8 +69,8 @@ builder.AddRocketMQ("<name>", options =>
 {
         options.Endpoint = "<endpoint>"; // required, the gRPC endpoint of the RocketMQ proxy (not the NameServer), e.g. "127.0.0.1:8081"
         options.Topic = "<topic>"; // required, the topic to send health check messages to
-        options.AccessKey = "<access-key>"; // optional, default is null
-        options.AccessSecret = "<access-secret>"; // optional, default is null
+        options.AccessKey = "<access-key>"; // optional, default is null, must be set together with AccessSecret
+        options.AccessSecret = "<access-secret>"; // optional, default is null, must be set together with AccessKey
         options.EnableSsl = true; // optional, default is true
         options.Timeout = 100; // optional, default is 100 milliseconds
 });

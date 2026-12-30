@@ -10,6 +10,8 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(KurrentDbOptions))]
 internal sealed partial class KurrentDbHealthCheck
 {
+    private const string StreamName = "netevolve-healthchecks";
+
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
         HealthStatus failureStatus,
@@ -45,24 +47,16 @@ internal sealed partial class KurrentDbHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        try
-        {
-            var result = client.ReadAllAsync(
-                Direction.Backwards,
-                Position.End,
-                maxCount: 1,
-                cancellationToken: cancellationToken
-            );
+        // Only administrators may read `$all` by default. The stream does not have to exist, any answer is sufficient.
+        using var result = client.ReadStreamAsync(
+            Direction.Backwards,
+            StreamName,
+            StreamPosition.End,
+            maxCount: 1,
+            cancellationToken: cancellationToken
+        );
+        _ = await result.ReadState.ConfigureAwait(false);
 
-            // Refactored to avoid single-iteration loop: check if any message exists
-#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
-            await using var enumerator = result.Messages.WithCancellation(cancellationToken).GetAsyncEnumerator();
-#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
-            return await enumerator.MoveNextAsync();
-        }
-        catch
-        {
-            return false;
-        }
+        return true;
     }
 }

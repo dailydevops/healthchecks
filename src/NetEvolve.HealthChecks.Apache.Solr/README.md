@@ -19,6 +19,8 @@ This health check verifies Solr reachability via the admin ping endpoint.
 - If the server responds slower than the configured timeout, the result is `Degraded`.
 - If the server is not reachable or returns an error, the result is `Unhealthy`.
 
+With `CreationMode` set to `Create`, a request ends 30 seconds after the configured timeout at the latest, and the result is `Unhealthy`. A client from the service provider uses its own request timeout.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Apache.Solr` and add the health check to the service collection.
 ```csharp

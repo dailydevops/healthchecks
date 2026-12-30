@@ -73,10 +73,10 @@ internal sealed partial class ArangoDbHealthCheck
     {
         var addressUri = new Uri(options.TransportAddress!);
 
-        var transport =
-            !string.IsNullOrWhiteSpace(options.Password) && !string.IsNullOrWhiteSpace(options.Username)
-                ? HttpApiTransport.UsingBasicAuth(addressUri, options.Username, options.Password)
-                : HttpApiTransport.UsingNoAuth(addressUri);
+        // The password can be empty, the validation only rejects a username without any password.
+        var transport = !string.IsNullOrWhiteSpace(options.Username)
+            ? HttpApiTransport.UsingBasicAuth(addressUri, options.Username, options.Password)
+            : HttpApiTransport.UsingNoAuth(addressUri);
 
         return new ArangoDBClient(transport);
     }

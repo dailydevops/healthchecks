@@ -45,7 +45,8 @@ The configuration looks like this:
   "HealthChecks": {
     "CouchDb": {
       "<name>": {
-        "ConnectionString": "<connection string>",
+        "ConnectionString": "<connection string>", // required
+        "DatabaseName": "<database name>", // required
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -60,8 +61,9 @@ var builder = services.AddHealthChecks();
 
 builder.AddCouchDb("<name>", options =>
 {
-    options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.ConnectionString = "<connection string>"; // required
+    options.DatabaseName = "<database name>"; // required
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

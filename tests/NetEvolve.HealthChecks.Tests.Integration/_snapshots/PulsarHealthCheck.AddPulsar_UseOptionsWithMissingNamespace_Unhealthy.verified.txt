@@ -1,0 +1,24 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnhealthy: Unexpected error.,
+      exception: {
+        innerExceptions: [
+          {
+            message: Namespace not found,
+            type: TopicNotFoundException
+          }
+        ],
+        message: Reader has faulted,
+        type: DotPulsar.Exceptions.ReaderFaultedException
+      },
+      name: TestContainerUnhealthy,
+      status: Unhealthy,
+      tags: [
+        pulsar,
+        messaging
+      ]
+    }
+  ],
+  status: Unhealthy
+}

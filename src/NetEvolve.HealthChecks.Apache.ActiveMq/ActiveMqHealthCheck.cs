@@ -3,7 +3,6 @@
 using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
-using global::Apache.NMS;
 using global::Apache.NMS.ActiveMQ;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
@@ -23,14 +22,14 @@ internal sealed partial class ActiveMqHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var client = await GetConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-
-        var isTimelyResponse = await client
-            .StartAsync()
+        // The client connects, negotiates and disposes synchronously, even in its asynchronous methods.
+        // The connection is therefore only used on the worker, which a canceled probe leaves behind.
+        var (isTimelyResponse, isStarted) = await Task.Run(() => TryStartConnection(options), cancellationToken)
+            .WaitAsync(cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
-        if (!client.IsStarted)
+        if (!isStarted)
         {
             return HealthCheckUnhealthy(failureStatus, name, "Unable to start ActiveMQ connection.");
         }
@@ -38,22 +37,19 @@ internal sealed partial class ActiveMqHealthCheck
         return HealthCheckState(isTimelyResponse, name);
     }
 
-    private async ValueTask<IConnection> GetConnectionAsync(
-        ActiveMqOptions options,
-        CancellationToken cancellationToken
-    )
+    private bool TryStartConnection(ActiveMqOptions options)
     {
-        ArgumentNullException.ThrowIfNull(options);
-        ArgumentException.ThrowIfNullOrWhiteSpace(options.BrokerAddress);
-        cancellationToken.ThrowIfCancellationRequested();
+        var factory = _factories.GetOrAdd(options.BrokerAddress!, static brokerAddress => new ConnectionFactory(
+            brokerAddress
+        ));
 
-        var factory = _factories.GetOrAdd(options.BrokerAddress, brokerAddress => new ConnectionFactory(brokerAddress));
-
-        var createConnectionTask =
+        using var client =
             options.Username is null && options.Password is null
-                ? factory.CreateConnectionAsync()
-                : factory.CreateConnectionAsync(options.Username, options.Password);
+                ? factory.CreateConnection()
+                : factory.CreateConnection(options.Username, options.Password);
 
-        return await createConnectionTask.WaitAsync(cancellationToken).ConfigureAwait(false);
+        client.Start();
+
+        return client.IsStarted;
     }
 }
