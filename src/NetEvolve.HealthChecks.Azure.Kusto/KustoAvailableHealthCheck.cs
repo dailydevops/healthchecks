@@ -28,10 +28,13 @@ internal sealed partial class KustoAvailableHealthCheck : IDisposable
         cancellationToken.ThrowIfCancellationRequested();
 
         var queryProvider = GetQueryProvider(name, options);
-        var databaseName = string.IsNullOrWhiteSpace(options.DatabaseName) ? "NetDefaultDB" : options.DatabaseName;
+        var databaseName = string.IsNullOrWhiteSpace(options.DatabaseName)
+            ? queryProvider.DefaultDatabaseName
+            : options.DatabaseName;
 
+        // An ordinary query only requires access to the database, `.show databases` requires cluster permissions.
         var (isTimelyResponse, result) = await queryProvider
-            .ExecuteQueryAsync(databaseName, ".show databases", null, cancellationToken)
+            .ExecuteQueryAsync(databaseName, "print 1", null, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 

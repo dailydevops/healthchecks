@@ -23,7 +23,7 @@ public sealed record KustoAvailableOptions
     public Uri? ClusterUri { get; set; }
 
     /// <summary>
-    /// Gets or sets the database name to query.
+    /// Gets or sets the database name to query. Default is the database of the connection string.
     /// </summary>
     public string? DatabaseName { get; set; }
 }

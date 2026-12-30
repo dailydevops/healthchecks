@@ -46,7 +46,8 @@ internal sealed class SearchAvailableConfigure
             return Fail("The timeout value must be a positive number in milliseconds or -1 for an infinite timeout.");
         }
 
-        if (string.IsNullOrWhiteSpace(options.IndexName))
+        // A registered client is already bound to an index.
+        if (options.Mode is not ClientCreationMode.ServiceProvider && string.IsNullOrWhiteSpace(options.IndexName))
         {
             return Fail("The index name cannot be null or whitespace.");
         }
@@ -55,7 +56,7 @@ internal sealed class SearchAvailableConfigure
 
         return options.Mode switch
         {
-            ClientCreationMode.ServiceProvider => ValidateModeServiceProvider(),
+            ClientCreationMode.ServiceProvider => ValidateModeServiceProvider(options),
             ClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             ClientCreationMode.AzureKeyCredential => ValidateModeAzureKeyCredential(options),
             _ => Fail($"The mode `{mode}` is not supported."),
@@ -107,9 +108,13 @@ internal sealed class SearchAvailableConfigure
         return Success;
     }
 
-    private ValidateOptionsResult ValidateModeServiceProvider()
+    private ValidateOptionsResult ValidateModeServiceProvider(SearchAvailableOptions options)
     {
-        if (_serviceProvider.GetService<SearchClient>() is null)
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
+            ? _serviceProvider.GetService<SearchClient>()
+            : _serviceProvider.GetKeyedService<SearchClient>(options.KeyedService);
+
+        if (client is null)
         {
             return Fail(
                 $"No service of type `{nameof(SearchClient)}` registered. Please execute `builder.AddAzureClients()`."
