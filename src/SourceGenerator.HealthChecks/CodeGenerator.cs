@@ -96,6 +96,13 @@ internal static class CodeGenerator
                             "return await ExecuteHealthCheckAsync(name, failureStatus, options, cancellationToken).ConfigureAwait(false);"
                         );
                 }
+                // The health check service tells a caller cancellation and an expired registration timeout apart.
+                using (
+                    cb.ScopeLine("catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)")
+                )
+                {
+                    _ = cb.AppendLine("throw;");
+                }
                 if (withWin32ExceptionHandling)
                 {
                     using (cb.ScopeLine("catch (Exception wex) when (wex.InnerException is Win32Exception)"))
