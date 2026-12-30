@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Confluent.Kafka;
@@ -41,9 +42,15 @@ internal sealed partial class RedpandaHealthCheck : IDisposable
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
-        if (options.Configuration?.EnableDeliveryReports != false && result.Status == PersistenceStatus.NotPersisted)
+        if (result.Status == PersistenceStatus.NotPersisted)
         {
-            return HealthCheckUnhealthy(failureStatus, name, "Message Not Persisted.");
+            return HealthCheckUnhealthy(
+                failureStatus,
+                name,
+                options.Mode == ProducerHandleMode.ServiceProvider
+                    ? "Message Not Persisted. The registered producer must have delivery reports enabled."
+                    : "Message Not Persisted."
+            );
         }
 
         return HealthCheckState(isHealthy, name);
@@ -66,8 +73,17 @@ internal sealed partial class RedpandaHealthCheck : IDisposable
         }
     }
 
-    private static IProducer<string, string> CreateProducer(RedpandaOptions options) =>
-        new ProducerBuilder<string, string>(options.Configuration).Build();
+    private static IProducer<string, string> CreateProducer(RedpandaOptions options)
+    {
+        // Only the delivery report confirms that a broker received the message.
+        // The entries are copied, because the constructors of the configuration share them with the original.
+        var configuration = new ProducerConfig(options.Configuration.ToDictionary(x => x.Key, x => x.Value))
+        {
+            EnableDeliveryReports = true,
+        };
+
+        return new ProducerBuilder<string, string>(configuration).Build();
+    }
 
     [SuppressMessage(
         "Blocker Code Smell",
