@@ -22,9 +22,11 @@ internal sealed partial class KeycloakHealthCheck
         var clientProvider = _serviceProvider.GetRequiredService<KeycloakClientProvider>();
         var client = clientProvider.GetClient(name, options, _serviceProvider);
 
-        var commandTask = options.CommandAsync.Invoke(client, cancellationToken);
-
-        var (isTimelyResponse, resultIsValid) = await commandTask
+        // The client logs in synchronously, so without the worker the login would block the caller and escape the timeout.
+        var (isTimelyResponse, resultIsValid) = await Task.Run(
+                () => options.CommandAsync.Invoke(client, cancellationToken),
+                cancellationToken
+            )
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
