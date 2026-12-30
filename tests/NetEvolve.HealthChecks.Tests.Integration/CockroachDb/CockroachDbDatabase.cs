@@ -7,7 +7,7 @@ using Testcontainers.CockroachDb;
 public sealed class CockroachDbDatabase : IAsyncInitializer, IAsyncDisposable
 {
     private readonly CockroachDbContainer _database = new CockroachDbBuilder(
-        /*dockerimage*/"cockroachdb/cockroach:v26.3.2"
+        /*dockerimage*/"cockroachdb/cockroach:v26.4.3"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
