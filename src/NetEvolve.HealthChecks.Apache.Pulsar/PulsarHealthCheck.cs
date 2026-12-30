@@ -1,5 +1,7 @@
 ﻿namespace NetEvolve.HealthChecks.Apache.Pulsar;
 
+using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using DotPulsar;
@@ -16,6 +18,9 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(PulsarOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class PulsarHealthCheck
 {
+    // An answer after the timeout, but within this period, is reported as degraded.
+    private static readonly TimeSpan _gracePeriod = TimeSpan.FromSeconds(10);
+
     /// <inheritdoc />
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
@@ -30,39 +35,44 @@ internal sealed partial class PulsarHealthCheck
             ? _serviceProvider.GetRequiredService<IPulsarClient>()
             : _serviceProvider.GetRequiredKeyedService<IPulsarClient>(options.KeyedService);
 
-        // Create a temporary reader to test connectivity
-        var (isTimelyResponse, result) = await Task.Run(
-                async () =>
-                {
-                    IAsyncDisposable? reader = null;
-                    try
-                    {
-                        reader = client
-                            .NewReader(Schema.String)
-                            .Topic("persistent://public/default/healthcheck")
-                            .StartMessageId(MessageId.Earliest)
-                            .Create();
-
-                        return true;
-                    }
-                    finally
-                    {
-                        if (reader is not null)
-                        {
-                            await reader.DisposeAsync().ConfigureAwait(false);
-                        }
-                    }
-                },
-                cancellationToken
-            )
-            .WithTimeoutAsync(options.Timeout, cancellationToken)
-            .ConfigureAwait(false);
-
-        if (!result)
+        // The client retries for as long as the broker is unreachable, so the probe needs its own deadline.
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        if (options.Timeout != Timeout.Infinite)
         {
-            return HealthCheckUnhealthy(failureStatus, name, "Failed to create a reader for the health check topic.");
+            deadline.CancelAfter(TimeSpan.FromMilliseconds(options.Timeout) + _gracePeriod);
+        }
+
+        bool isTimelyResponse;
+        try
+        {
+            (isTimelyResponse, _) = await GetLastMessageIdsAsync(client, options.Topic, deadline.Token)
+                .WithTimeoutAsync(options.Timeout, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return HealthCheckUnhealthy(failureStatus, name, "The broker did not respond in time.");
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    private static async Task<IEnumerable<MessageId>> GetLastMessageIdsAsync(
+        IPulsarClient client,
+        string topic,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var reader = client.NewReader(Schema.String).Topic(topic).StartMessageId(MessageId.Earliest).Create();
+        await using (reader.ConfigureAwait(false))
+        {
+            // The reader connects in the background. A request before that would only be repeated after three seconds.
+            _ = await reader.State.OnStateChangeTo(ReaderState.Connected, cancellationToken).ConfigureAwait(false);
+
+            // Needs an answer of the broker, or throws the cause if the reader has faulted.
+            return await reader.GetLastMessageIds(cancellationToken).ConfigureAwait(false);
+        }
     }
 }

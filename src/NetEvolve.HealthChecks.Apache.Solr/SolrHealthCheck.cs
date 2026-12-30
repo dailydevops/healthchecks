@@ -1,5 +1,6 @@
 namespace NetEvolve.HealthChecks.Apache.Solr;
 
+using System;
 using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,6 +17,8 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(SolrOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class SolrHealthCheck
 {
+    private const long RequestGracePeriod = 30_000;
+
     private readonly ConcurrentDictionary<string, ISolrBasicReadOnlyOperations<string>> _clients = new(
         StringComparer.OrdinalIgnoreCase
     );
@@ -41,6 +44,7 @@ internal sealed partial class SolrHealthCheck
 
         var (isTimelyResponse, response) = await client
             .PingAsync()
+            .WaitAsync(cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
@@ -84,6 +88,11 @@ internal sealed partial class SolrHealthCheck
     private static SolrBasicServer<string> CreateClient(SolrOptions options)
     {
         var connection = new SolrConnection(options.BaseUrl);
+        if (options.Timeout != Timeout.Infinite)
+        {
+            // Ends the request of an abandoned probe, but leaves time for an answer that is reported as degraded.
+            connection.Timeout = (int)Math.Min(options.Timeout + RequestGracePeriod, int.MaxValue);
+        }
 
         return new SolrBasicServer<string>(
             connection,

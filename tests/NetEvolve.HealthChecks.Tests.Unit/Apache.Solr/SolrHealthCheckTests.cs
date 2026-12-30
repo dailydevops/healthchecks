@@ -1,6 +1,8 @@
 namespace NetEvolve.HealthChecks.Tests.Unit.Apache.Solr;
 
 using System;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -82,5 +84,40 @@ public sealed class SolrHealthCheckTests
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: Missing configuration.");
         }
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenCancelledAfterTimeout_ShouldStopWaiting(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        // The operating system accepts the connection, but nobody ever answers the request.
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var options = new SolrOptions
+        {
+            CreationMode = ClientCreationMode.Create,
+            BaseUrl = $"http://{listener.LocalEndpoint}/solr/core",
+            Timeout = 100,
+        };
+        var optionsMonitor = IOptionsMonitor<SolrOptions>.Mock();
+        _ = optionsMonitor.Get(TestName).Returns(options);
+        var check = new SolrHealthCheck(IServiceProvider.Mock(), optionsMonitor);
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, null, null),
+        };
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        cancellation.CancelAfter(TimeSpan.FromSeconds(1));
+
+        // Act
+        var probe = check.CheckHealthAsync(context, cancellation.Token);
+        var completed = await Task.WhenAny(probe, Task.Delay(TimeSpan.FromSeconds(6), cancellationToken));
+
+        // Assert
+        _ = await Assert.That(ReferenceEquals(completed, probe)).IsTrue();
     }
 }

@@ -16,6 +16,7 @@ public sealed class PulsarConfigureTests
         {
             ["HealthChecks:Pulsar:TestName:KeyedService"] = "test-key",
             ["HealthChecks:Pulsar:TestName:Timeout"] = "200",
+            ["HealthChecks:Pulsar:TestName:Topic"] = "persistent://tenant/namespace/topic",
         };
 
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(configValues).Build();
@@ -29,6 +30,7 @@ public sealed class PulsarConfigureTests
         {
             _ = await Assert.That(options.KeyedService).IsEqualTo("test-key");
             _ = await Assert.That(options.Timeout).IsEqualTo(200);
+            _ = await Assert.That(options.Topic).IsEqualTo("persistent://tenant/namespace/topic");
         }
     }
 
@@ -110,6 +112,24 @@ public sealed class PulsarConfigureTests
         {
             _ = await Assert.That(result.Succeeded).IsFalse();
             _ = await Assert.That(result.FailureMessage).IsEqualTo("The option cannot be null.");
+        }
+    }
+
+    [Test]
+    [Arguments(null)]
+    [Arguments(" ")]
+    public async Task Validate_WithoutTopic_ReturnsFail(string? topic)
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        var options = new PulsarOptions { Topic = topic! };
+        var configure = new PulsarConfigure(configuration);
+
+        var result = configure.Validate("TestName", options);
+
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Succeeded).IsFalse();
+            _ = await Assert.That(result.FailureMessage).IsEqualTo("The topic cannot be null or whitespace.");
         }
     }
 

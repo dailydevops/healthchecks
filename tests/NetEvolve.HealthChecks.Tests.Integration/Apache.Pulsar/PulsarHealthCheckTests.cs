@@ -1,5 +1,6 @@
 ﻿namespace NetEvolve.HealthChecks.Tests.Integration.Apache.Pulsar;
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -131,5 +132,35 @@ public sealed class PulsarHealthCheckTests : HealthCheckTestBase
             serviceBuilder: services => services.AddSingleton(client),
             cancellationToken: cancellationToken
         );
+    }
+
+    [Test]
+    public async Task AddPulsar_UseOptions_Unhealthy(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Nothing listens on this port.
+        await using var client = PulsarClient.Builder().ServiceUrl(new Uri("pulsar://127.0.0.1:1")).Build();
+
+        await RunAndVerify(
+            healthChecks => healthChecks.AddPulsar("TestContainerUnhealthy", options => options.Timeout = 200),
+            HealthStatus.Unhealthy,
+            serviceBuilder: services => services.AddSingleton(client),
+            cancellationToken: cancellationToken
+        );
+    }
+
+    [Test]
+    public async Task AddPulsar_UseOptionsWithMissingNamespace_Unhealthy(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await using var client = PulsarClient.Builder().ServiceUrl(_container.ServiceUrl).Build();
+
+        await RunAndVerify(healthChecks => healthChecks.AddPulsar("TestContainerUnhealthy", options =>
+                {
+                    options.Topic = "persistent://missing/namespace/topic";
+                    options.Timeout = 10000;
+                }), HealthStatus.Unhealthy, serviceBuilder: services => services.AddSingleton(client), cancellationToken: cancellationToken);
     }
 }

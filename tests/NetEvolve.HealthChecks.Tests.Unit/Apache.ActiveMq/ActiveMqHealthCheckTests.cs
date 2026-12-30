@@ -1,6 +1,8 @@
 ﻿namespace NetEvolve.HealthChecks.Tests.Unit.Apache.ActiveMq;
 
 using System;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -82,5 +84,39 @@ public sealed class ActiveMqHealthCheckTests
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: Missing configuration.");
         }
+    }
+
+    [Test]
+    [Timeout(15_000)]
+    public async Task CheckHealthAsync_WhenBrokerNeverAnswers_ShouldEndAfterCancellation(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        // The operating system completes the TCP connect, but nobody ever sends a wire format.
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+
+        var optionsMonitor = IOptionsMonitor<ActiveMqOptions>.Mock();
+        _ = optionsMonitor
+            .Get(TestName)
+            .Returns(new ActiveMqOptions { BrokerAddress = $"tcp://{listener.LocalEndpoint}", Timeout = 250 });
+        var check = new ActiveMqHealthCheck(IServiceProvider.Mock(), optionsMonitor);
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, null, null),
+        };
+
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        cancellation.CancelAfter(TimeSpan.FromMilliseconds(500));
+
+        // Act
+        var probe = check.CheckHealthAsync(context, cancellation.Token);
+        var completed = await Task.WhenAny(probe, Task.Delay(TimeSpan.FromSeconds(5), cancellationToken));
+
+        // Assert
+        _ = await Assert.That(ReferenceEquals(completed, probe)).IsTrue();
     }
 }
