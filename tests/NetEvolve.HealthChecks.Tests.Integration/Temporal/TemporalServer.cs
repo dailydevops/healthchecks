@@ -10,7 +10,7 @@ using TUnit.Core.Interfaces;
 public sealed class TemporalServer : IAsyncInitializer, IAsyncDisposable
 {
     private readonly TemporalContainer _container = new TemporalBuilder(
-        /*dockerimage*/"temporalio/temporal:1.5.1"
+        /*dockerimage*/"temporalio/temporal:1.11.0"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
