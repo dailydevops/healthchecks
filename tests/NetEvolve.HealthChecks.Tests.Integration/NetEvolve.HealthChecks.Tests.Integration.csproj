@@ -74,6 +74,7 @@
     <PackageReference Include="OCI.DotNetSDK.Nosql" />
     <PackageReference Include="OCI.DotNetSDK.Objectstorage" />
     <PackageReference Include="OCI.DotNetSDK.Queue" />
+    <PackageReference Include="OCI.DotNetSDK.Streaming" />
     <PackageReference Include="OCI.DotNetSDK.Vault" />
     <PackageReference Include="OllamaSharp" />
     <PackageReference Include="OpenSearch.Client" />
@@ -229,6 +230,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.ObjectStorage\NetEvolve.HealthChecks.OCI.ObjectStorage.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Queue\NetEvolve.HealthChecks.OCI.Queue.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Secrets\NetEvolve.HealthChecks.OCI.Secrets.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Streaming\NetEvolve.HealthChecks.OCI.Streaming.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Odbc\NetEvolve.HealthChecks.Odbc.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Ollama\NetEvolve.HealthChecks.Ollama.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OpenSearch\NetEvolve.HealthChecks.OpenSearch.csproj" />

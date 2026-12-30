@@ -98,6 +98,7 @@
     <Project Path="src/NetEvolve.HealthChecks.OCI.ObjectStorage/NetEvolve.HealthChecks.OCI.ObjectStorage.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.OCI.Queue/NetEvolve.HealthChecks.OCI.Queue.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.OCI.Secrets/NetEvolve.HealthChecks.OCI.Secrets.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.OCI.Streaming/NetEvolve.HealthChecks.OCI.Streaming.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Odbc/NetEvolve.HealthChecks.Odbc.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Ollama/NetEvolve.HealthChecks.Ollama.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.OpenSearch/NetEvolve.HealthChecks.OpenSearch.csproj" />

@@ -115,6 +115,7 @@
     <PackageVersion Include="OCI.DotNetSDK.Nosql" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Objectstorage" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Queue" Version="157.0.0" />
+    <PackageVersion Include="OCI.DotNetSDK.Streaming" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Vault" Version="157.0.0" />
     <PackageVersion Include="OllamaSharp" Version="5.5.7" />
     <PackageVersion Include="OpenSearch.Client" Version="2.4.0" />
