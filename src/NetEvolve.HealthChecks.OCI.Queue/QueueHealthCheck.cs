@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
+using Oci.Common.Retry;
 using Oci.QueueService;
 using Oci.QueueService.Requests;
 using SourceGenerator.Attributes;
@@ -12,6 +13,9 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(QueueOptions))]
 internal sealed partial class QueueHealthCheck
 {
+    // One request per check. The client forwards the cancellation token only if a retry configuration is set.
+    private static readonly RetryConfiguration _noRetry = new RetryConfiguration { MaxAttempts = 0 };
+
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
 #pragma warning disable IDE0060 // The generated code passes this parameter
@@ -28,7 +32,7 @@ internal sealed partial class QueueHealthCheck
             : _serviceProvider.GetRequiredKeyedService<QueueClient>(options.KeyedService);
 
         var (isTimelyResponse, _) = await client
-            .GetStats(new GetStatsRequest { QueueId = options.QueueId }, cancellationToken: cancellationToken)
+            .GetStats(new GetStatsRequest { QueueId = options.QueueId }, _noRetry, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 

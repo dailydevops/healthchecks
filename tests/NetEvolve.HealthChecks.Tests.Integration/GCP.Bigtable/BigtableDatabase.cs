@@ -3,6 +3,7 @@ namespace NetEvolve.HealthChecks.Tests.Integration.GCP.Bigtable;
 using System;
 using System.Threading.Tasks;
 using Google.Cloud.Bigtable.Admin.V2;
+using Google.Cloud.Bigtable.Common.V2;
 using Grpc.Core;
 using Microsoft.Extensions.Logging.Abstractions;
 using Testcontainers.Bigtable;
@@ -43,7 +44,12 @@ public sealed class BigtableDatabase : IAsyncInitializer, IAsyncDisposable
         _client = await clientBuilder.BuildAsync().ConfigureAwait(false);
 
         _ = await _client
-            .CreateTableAsync(ProjectId, InstanceId, new Table(), CancellationToken.None)
+            .CreateTableAsync(
+                new InstanceName(ProjectId, InstanceId),
+                "healthcheck",
+                new Table(),
+                CancellationToken.None
+            )
             .ConfigureAwait(false);
     }
 }

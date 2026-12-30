@@ -17,6 +17,7 @@ dotnet add package NetEvolve.HealthChecks.OCI.Functions
 The health check is a liveness check. It reads the metadata of the configured function. The function is not invoked, so the result does not say whether its code works.
 If the operation needs longer than the configured timeout, the health check will return `Degraded`.
 If the function does not exist, cannot be accessed or is not active, the health check will return `Unhealthy`.
+Every check sends exactly one request. A retry configuration of the registered client does not apply to it.
 
 ## Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.

@@ -22,7 +22,15 @@ public sealed record BigtableOptions
     public string? KeyedService { get; set; }
 
     /// <summary>
-    /// Gets or sets the Google Cloud Project ID.
+    /// Gets or sets the ID of the Google Cloud project that contains the instance. This value is required.
     /// </summary>
+    /// <remarks>
+    /// Only the project ID, for example <c>my-project</c>, not the resource name of the instance.
+    /// </remarks>
     public string? ProjectName { get; set; }
+
+    /// <summary>
+    /// Gets or sets the ID of the Bigtable instance whose tables are listed. This value is required.
+    /// </summary>
+    public string? InstanceId { get; set; }
 }

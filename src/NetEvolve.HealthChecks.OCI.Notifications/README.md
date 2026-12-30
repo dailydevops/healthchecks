@@ -17,6 +17,7 @@ dotnet add package NetEvolve.HealthChecks.OCI.Notifications
 The health check is a liveness check. It reads the metadata of the configured topic. No message is published.
 If the operation needs longer than the configured timeout, the health check will return `Degraded`.
 If the topic does not exist, cannot be accessed or is not active, the health check will return `Unhealthy`.
+Every check sends exactly one request. A retry configuration of the registered client does not apply to it.
 
 ## Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
