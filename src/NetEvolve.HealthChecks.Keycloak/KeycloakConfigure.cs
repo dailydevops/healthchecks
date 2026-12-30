@@ -62,7 +62,7 @@ internal sealed class KeycloakConfigure : IConfigureNamedOptions<KeycloakOptions
 
     private ValidateOptionsResult ValidateCreationModeServiceProvider(KeycloakOptions options)
     {
-        var client = options.KeyedService is null
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
             ? _serviceProvider.GetService<KeycloakClient>()
             : _serviceProvider.GetKeyedService<KeycloakClient>(options.KeyedService);
 

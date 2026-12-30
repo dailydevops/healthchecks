@@ -54,7 +54,7 @@ internal sealed class SeqConfigure : IConfigureNamedOptions<SeqOptions>, IValida
 
     private ValidateOptionsResult ValidateCreationModeServiceProvider(SeqOptions options)
     {
-        var client = options.KeyedService is null
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
             ? _serviceProvider.GetService<SeqConnection>()
             : _serviceProvider.GetKeyedService<SeqConnection>(options.KeyedService);
 
