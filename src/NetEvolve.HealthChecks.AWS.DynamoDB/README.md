@@ -47,8 +47,9 @@ The configuration looks like this:
             "<name>": {
                 "ServiceUrl": "<service-url>", // required if RegionEndpoint is not set, for example https://dynamodb.eu-central-1.amazonaws.com
                 "RegionEndpoint": "<aws-region>", // required if ServiceUrl is not set, for example eu-central-1
-                "AccessKey": "<access-key>", // optional, uses default AWS credentials if not specified
-                "SecretKey": "<secret-key>", // optional, uses default AWS credentials if not specified
+                "Mode": "BasicAuthentication", // optional, uses the default AWS credentials if not specified
+                "AccessKey": "<access-key>", // required for BasicAuthentication
+                "SecretKey": "<secret-key>", // required for BasicAuthentication
                 "TableName": "<table-name>", // required
                 "Timeout": "<timeout>" // optional, default is 100 milliseconds
             }
@@ -67,8 +68,9 @@ builder.AddAWSDynamoDB("<name>", options =>
         options.TableName = "<table-name>"; // required
         options.ServiceUrl = "<service-url>"; // required if RegionEndpoint is not set, for example https://dynamodb.eu-central-1.amazonaws.com
         options.RegionEndpoint = RegionEndpoint.EUCentral1; // required if ServiceUrl is not set
-        options.AccessKey = "<access-key>"; // optional, uses default AWS credentials if not specified
-        options.SecretKey = "<secret-key>"; // optional, uses default AWS credentials if not specified
+        options.Mode = CreationMode.BasicAuthentication; // optional, uses the default AWS credentials if not specified
+        options.AccessKey = "<access-key>"; // required for BasicAuthentication
+        options.SecretKey = "<secret-key>"; // required for BasicAuthentication
         options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
         ... // other configuration
 });
@@ -80,6 +82,11 @@ builder.AddAWSDynamoDB("<name>", options =>
 - At least one of the two values is required.
 
 :warning: Earlier versions ignored `ServiceUrl` if `RegionEndpoint` was set as well. If you only want to use the region, remove any placeholder from `ServiceUrl`. They also ignored `RegionEndpoint` in the configuration section, it takes effect now.
+
+### Credentials
+Without `Mode`, the health check uses the default AWS credentials. To use `AccessKey` and `SecretKey`, set `Mode` to `BasicAuthentication`.
+
+:warning: Keys without `Mode` are rejected, and the health check returns `Unhealthy`. Earlier versions ignored them and used the default AWS credentials.
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 

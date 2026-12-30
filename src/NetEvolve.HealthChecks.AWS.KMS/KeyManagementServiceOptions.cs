@@ -16,6 +16,10 @@ public sealed record KeyManagementServiceOptions
     /// <summary>
     /// Gets or sets the creation mode for the KMS client.
     /// </summary>
+    /// <remarks>
+    /// Required if <see cref="AccessKey"/> or <see cref="SecretKey"/> is set.
+    /// Without a mode, the default AWS credentials are used.
+    /// </remarks>
     public CreationMode? Mode { get; set; }
 
     /// <summary>

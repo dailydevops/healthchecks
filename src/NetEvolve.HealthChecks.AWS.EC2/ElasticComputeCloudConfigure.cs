@@ -57,6 +57,12 @@ internal sealed class ElasticComputeCloudConfigure
                 return ValidateOptionsResult.Fail("The secret key cannot be null or whitespace.");
             }
         }
+        else if (!string.IsNullOrWhiteSpace(options.AccessKey) || !string.IsNullOrWhiteSpace(options.SecretKey))
+        {
+            return ValidateOptionsResult.Fail(
+                "The access key and the secret key require the mode. Set `Mode` to `BasicAuthentication` or remove the keys."
+            );
+        }
 
         if (string.IsNullOrWhiteSpace(options.KeyName))
         {

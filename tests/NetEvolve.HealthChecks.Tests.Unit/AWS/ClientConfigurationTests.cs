@@ -144,6 +144,40 @@ public sealed class ClientConfigurationTests
         }
     }
 
+    [Test]
+    [MethodDataSource(nameof(OptionsTypes))]
+    public async Task Validate_WhenKeysAreSetWithoutMode_ReturnsFailWithMode(Type optionsType)
+    {
+        ArgumentNullException.ThrowIfNull(optionsType);
+
+        // Arrange
+        var noKeys = CreateOptions(optionsType, Endpoint);
+        var accessKey = CreateOptions(optionsType, Endpoint);
+        Set(accessKey, "AccessKey", "test");
+        var secretKey = CreateOptions(optionsType, Endpoint);
+        Set(secretKey, "SecretKey", "test");
+        var bothKeys = CreateOptions(optionsType, Endpoint);
+        Set(bothKeys, "AccessKey", "test");
+        Set(bothKeys, "SecretKey", "test");
+
+        // Act
+        var noKeysResult = Validate(noKeys);
+        var accessKeyResult = Validate(accessKey);
+        var secretKeyResult = Validate(secretKey);
+        var bothKeysResult = Validate(bothKeys);
+
+        // Assert
+        const string expected =
+            "The access key and the secret key require the mode. Set `Mode` to `BasicAuthentication` or remove the keys.";
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(noKeysResult.FailureMessage).IsNull();
+            _ = await Assert.That(accessKeyResult.FailureMessage).IsEqualTo(expected);
+            _ = await Assert.That(secretKeyResult.FailureMessage).IsEqualTo(expected);
+            _ = await Assert.That(bothKeysResult.FailureMessage).IsEqualTo(expected);
+        }
+    }
+
     private static object CreateOptions(Type optionsType, string? endpoint = null, RegionEndpoint? region = null)
     {
         var options = Activator.CreateInstance(optionsType)!;

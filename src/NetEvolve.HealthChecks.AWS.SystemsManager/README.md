@@ -84,6 +84,11 @@ builder.AddAWSSystemsManager("<name>", options =>
 
 :warning: Earlier versions ignored `ServiceUrl` if `RegionEndpoint` was set as well. If you only want to use the region, remove any placeholder from `ServiceUrl`. They also ignored `RegionEndpoint` in the configuration section, it takes effect now.
 
+### Credentials
+Without `Mode`, the health check uses the default AWS credentials. To use `AccessKey` and `SecretKey`, set `Mode` to `BasicAuthentication`.
+
+:warning: Keys without `Mode` are rejected, and the health check returns `Unhealthy`. Earlier versions ignored them and used the default AWS credentials.
+
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 
 ```csharp
