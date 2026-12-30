@@ -29,7 +29,7 @@ Therefore, you can use two different approaches. In both approaches you have to 
 - `tags`: The tags for the health check. The tags `search`, `azure` and `cognitive` are always used as default and combined with the user input. You can provide additional tags to group or filter the health checks.
 
 ### Variant 1: Configuration based
-The first one is to use the configuration based approach. Therefore, you have to add the configuration section `HealthChecks:SearchAvailable` to your `appsettings.json` file.
+The first one is to use the configuration based approach. Therefore, you have to add the configuration section `HealthChecks:AzureSearchIndex` to your `appsettings.json` file.
 ```csharp
 var builder = services.AddHealthChecks();
 
@@ -41,7 +41,7 @@ The configuration looks like this:
 {
   ..., // other configuration
   "HealthChecks": {
-    "SearchAvailable": {
+    "AzureSearchIndex": {
       "<name>": {
         "ServiceUri": "https://your-search-service.search.windows.net", // required
         "IndexName": "<index-name>", // required, not used when Mode is ServiceProvider
