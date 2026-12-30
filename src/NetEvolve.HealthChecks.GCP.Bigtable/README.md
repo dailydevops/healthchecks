@@ -16,7 +16,7 @@ dotnet add package NetEvolve.HealthChecks.GCP.Bigtable
 ## Health Check - Bigtable Liveness
 The health check is a liveness check. It checks if the Bigtable database is available and accessible.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
-If the query fails, for whatever reason, the health check will return `Unhealthy`.
+If the query fails, for whatever reason, the health check will return `Unhealthy`. An empty list of tables is a valid answer.
 
 ### Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
