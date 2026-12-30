@@ -48,8 +48,8 @@ The configuration looks like this:
             "<name>": {
                 "Endpoint": "<endpoint>", // required, the gRPC endpoint of the RocketMQ proxy (not the NameServer), e.g. "127.0.0.1:8081"
                 "Topic": "<topic>", // required, the topic to send health check messages to
-                "AccessKey": "<access-key>", // optional, default is null
-                "AccessSecret": "<access-secret>", // optional, default is null
+                "AccessKey": "<access-key>", // optional, default is null, must be set together with AccessSecret
+                "AccessSecret": "<access-secret>", // optional, default is null, must be set together with AccessKey
                 "EnableSsl": "<true|false>", // optional, default is true
                 "Timeout": "<timeout>" // optional, default is 100 milliseconds
             }
@@ -67,8 +67,8 @@ builder.AddRocketMQ("<name>", options =>
 {
         options.Endpoint = "<endpoint>"; // required, the gRPC endpoint of the RocketMQ proxy (not the NameServer), e.g. "127.0.0.1:8081"
         options.Topic = "<topic>"; // required, the topic to send health check messages to
-        options.AccessKey = "<access-key>"; // optional, default is null
-        options.AccessSecret = "<access-secret>"; // optional, default is null
+        options.AccessKey = "<access-key>"; // optional, default is null, must be set together with AccessSecret
+        options.AccessSecret = "<access-secret>"; // optional, default is null, must be set together with AccessKey
         options.EnableSsl = true; // optional, default is true
         options.Timeout = 100; // optional, default is 100 milliseconds
 });
