@@ -13,7 +13,7 @@ public sealed record CouchDbOptions
     public string? ConnectionString { get; set; }
 
     /// <summary>
-    /// Gets or sets the database name to connect to.
+    /// Gets or sets the database name to connect to. This value is required.
     /// </summary>
     public string? DatabaseName { get; set; }
 

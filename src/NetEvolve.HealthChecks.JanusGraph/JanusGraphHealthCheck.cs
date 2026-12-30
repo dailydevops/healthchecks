@@ -23,7 +23,9 @@ internal sealed partial class JanusGraphHealthCheck
             ? _serviceProvider.GetRequiredService<IGremlinClient>()
             : _serviceProvider.GetRequiredKeyedService<IGremlinClient>(options.KeyedService);
 
-        var commandTask = options.CommandAsync.Invoke(client, cancellationToken);
+        // The client blocks the calling thread while it reconnects and observes neither the timeout nor the token.
+        var commandTask = Task.Run(() => options.CommandAsync.Invoke(client, cancellationToken), cancellationToken)
+            .WaitAsync(cancellationToken);
 
         var (isTimelyResponse, result) = await commandTask
             .WithTimeoutAsync(options.Timeout, cancellationToken)
@@ -41,9 +43,8 @@ internal sealed partial class JanusGraphHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        _ = await client
-            .SubmitAsync<long>("g.V().limit(1).count()", cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
+        // A traversal over vertices needs a graph scan, which servers with `query.force-index=true` reject.
+        _ = await client.SubmitAsync<int>("g.inject(1)", cancellationToken: cancellationToken).ConfigureAwait(false);
 
         return true;
     }
