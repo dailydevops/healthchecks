@@ -8,9 +8,17 @@ using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using Amazon.EC2;
 using Amazon.EC2.Model;
+using Amazon.KeyManagementService;
+using Amazon.KeyManagementService.Model;
+using Amazon.Kinesis;
+using Amazon.Kinesis.Model;
 using Amazon.S3;
 using Amazon.S3.Model;
+using Amazon.SecretsManager;
+using Amazon.SecretsManager.Model;
 using Amazon.SimpleNotificationService;
+using Amazon.SimpleSystemsManagement;
+using Amazon.SimpleSystemsManagement.Model;
 using Amazon.SQS;
 using Microsoft.Extensions.Logging.Abstractions;
 using Testcontainers.Floci;
@@ -27,6 +35,12 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
     internal const string QueueName = "test-queue";
     internal const string TableName = "test-table";
     internal const string AlarmName = "test-alarm";
+    internal const string KeyAlias = "alias/test-key";
+    internal const string DisabledKeyAlias = "alias/disabled-key";
+    internal const string StreamName = "test-stream";
+    internal const string ParameterName = "test-parameter";
+    internal const string SecretName = "test-secret";
+    internal const string DeletedSecretName = "deleted-secret";
 
     private readonly TestContainer _container = new FlociBuilder(
         /*dockerimage*/"floci/floci:2.5.0"
@@ -54,6 +68,10 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
                 CreateSQSDefaults(cancellationToken),
                 CreateS3Defaults(cancellationToken),
                 CreateDynamoDBDefaults(cancellationToken),
+                CreateSecretsManagerDefaults(cancellationToken),
+                CreateSystemsManagerDefaults(cancellationToken),
+                CreateKinesisDefaults(cancellationToken),
+                CreateKMSDefaults(cancellationToken),
                 CreateCloudWatchDefaults(cancellationToken)
             )
             .ConfigureAwait(false);
@@ -256,6 +274,93 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
         catch
         {
             // Ignore
+        }
+    }
+
+    private async Task CreateSecretsManagerDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var client = new AmazonSecretsManagerClient(
+            AccessKey,
+            SecretKey,
+            new AmazonSecretsManagerConfig { ServiceURL = ConnectionString }
+        );
+        _ = await client
+            .CreateSecretAsync(new CreateSecretRequest { Name = SecretName, SecretString = "test" }, cancellationToken)
+            .ConfigureAwait(false);
+        _ = await client
+            .CreateSecretAsync(
+                new CreateSecretRequest { Name = DeletedSecretName, SecretString = "test" },
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        _ = await client
+            .DeleteSecretAsync(new DeleteSecretRequest { SecretId = DeletedSecretName }, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task CreateSystemsManagerDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var client = new AmazonSimpleSystemsManagementClient(
+            AccessKey,
+            SecretKey,
+            new AmazonSimpleSystemsManagementConfig { ServiceURL = ConnectionString }
+        );
+        _ = await client
+            .PutParameterAsync(
+                new PutParameterRequest
+                {
+                    Name = ParameterName,
+                    Value = "test",
+                    Type = ParameterType.String,
+                },
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    private async Task CreateKinesisDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var client = new AmazonKinesisClient(
+            AccessKey,
+            SecretKey,
+            new AmazonKinesisConfig { ServiceURL = ConnectionString }
+        );
+        _ = await client
+            .CreateStreamAsync(new CreateStreamRequest { StreamName = StreamName, ShardCount = 1 }, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task CreateKMSDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var client = new AmazonKeyManagementServiceClient(
+            AccessKey,
+            SecretKey,
+            new AmazonKeyManagementServiceConfig { ServiceURL = ConnectionString }
+        );
+        foreach (var alias in new[] { KeyAlias, DisabledKeyAlias })
+        {
+            var key = await client.CreateKeyAsync(new CreateKeyRequest(), cancellationToken).ConfigureAwait(false);
+            _ = await client
+                .CreateAliasAsync(
+                    new CreateAliasRequest { AliasName = alias, TargetKeyId = key.KeyMetadata.KeyId },
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+
+            if (alias == DisabledKeyAlias)
+            {
+                _ = await client
+                    .DisableKeyAsync(new DisableKeyRequest { KeyId = key.KeyMetadata.KeyId }, cancellationToken)
+                    .ConfigureAwait(false);
+            }
         }
     }
 }

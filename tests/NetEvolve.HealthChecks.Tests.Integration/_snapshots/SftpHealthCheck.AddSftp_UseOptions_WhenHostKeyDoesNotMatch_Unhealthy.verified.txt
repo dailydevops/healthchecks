@@ -1,0 +1,18 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWhenHostKeyDoesNotMatchUnhealthy: Unexpected error.,
+      exception: {
+        message: Host key could not be verified.,
+        type: Renci.SshNet.Common.SshConnectionException
+      },
+      name: TestContainerWhenHostKeyDoesNotMatchUnhealthy,
+      status: Unhealthy,
+      tags: [
+        sftp,
+        ssh
+      ]
+    }
+  ],
+  status: Unhealthy
+}

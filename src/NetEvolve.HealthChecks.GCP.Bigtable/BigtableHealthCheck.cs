@@ -24,21 +24,13 @@ internal sealed partial class BigtableHealthCheck
             ? _serviceProvider.GetRequiredService<BigtableTableAdminClient>()
             : _serviceProvider.GetRequiredKeyedService<BigtableTableAdminClient>(options.KeyedService);
 
-        var listTablesTask = Task.Run(
-            async () =>
-            {
-                var result = client.ListTablesAsync(options.ProjectName);
-                var pages = await result.ReadPageAsync(1, cancellationToken).ConfigureAwait(false);
-                return pages?.GetEnumerator().MoveNext() ?? false;
-            },
-            cancellationToken
-        );
-
-        var (isTimelyResponse, result) = await listTablesTask
+        var (isTimelyResponse, tables) = await client
+            .ListTablesAsync(options.ProjectName)
+            .ReadPageAsync(1, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
-        if (!result)
+        if (!tables.GetEnumerator().MoveNext())
         {
             return HealthCheckUnhealthy(
                 failureStatus,

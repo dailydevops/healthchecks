@@ -1,0 +1,18 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWhenFunctionDoesNotExistUnhealthy: Unexpected error.,
+      exception: {
+        message: Authorization failed or requested resource not found: function invalid,
+        type: Oci.Common.Model.OciException
+      },
+      name: TestContainerWhenFunctionDoesNotExistUnhealthy,
+      status: Unhealthy,
+      tags: [
+        functions,
+        oci
+      ]
+    }
+  ],
+  status: Unhealthy
+}

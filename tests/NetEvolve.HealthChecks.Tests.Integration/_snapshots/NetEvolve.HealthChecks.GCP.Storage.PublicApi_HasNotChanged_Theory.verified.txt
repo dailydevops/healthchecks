@@ -1,0 +1,14 @@
+﻿namespace NetEvolve.HealthChecks.GCP.Storage
+{
+    public sealed class CloudStorageOptions : System.IEquatable<NetEvolve.HealthChecks.GCP.Storage.CloudStorageOptions>
+    {
+        public CloudStorageOptions() { }
+        public string? BucketName { get; set; }
+        public string? KeyedService { get; set; }
+        public int Timeout { get; set; }
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddCloudStorage([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.GCP.Storage.CloudStorageOptions>? options = null, params string[] tags) { }
+    }
+}
