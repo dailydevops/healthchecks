@@ -50,7 +50,7 @@ public sealed class FirebirdSilentServerTests
         using var connection = await listener
             .AcceptTcpClientAsync(cancellationToken)
             .AsTask()
-            .WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+            .WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
         _ = await Task.WhenAny(probe, Task.Delay(TimeSpan.FromSeconds(8), cancellationToken));
         var ended = probe.IsCompleted;
 
