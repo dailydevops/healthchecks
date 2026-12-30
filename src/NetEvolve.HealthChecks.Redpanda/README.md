@@ -19,7 +19,9 @@ The health check is a liveness check. It will check that the Redpanda cluster is
 If the cluster needs longer than the configured timeout to respond, the health check will return `Degraded`.
 If the cluster is not reachable, the health check will return `Unhealthy`.
 
-The health check sends a message to the configured topic and needs its delivery report as confirmation.
+Every execution of the health check writes a message with the key and the value `HealthCheck` to the configured topic and needs its delivery report as confirmation.
+- The client needs write permission for the topic.
+- Use a dedicated topic with a short retention. Otherwise, the consumers of the topic receive these messages.
 - With `Mode` set to `Create`, delivery reports are always enabled for the producer of the health check, regardless of `EnableDeliveryReports`.
 - With `Mode` set to `ServiceProvider`, the registered producer must have delivery reports enabled, which is the default of `Confluent.Kafka`. Otherwise, the health check always returns `Unhealthy`.
 
