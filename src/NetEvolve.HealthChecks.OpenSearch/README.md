@@ -65,7 +65,7 @@ builder.AddOpenSearch("<name>", options =>
     options.KeyedService = "<key>"; // Optional, used when Mode set to 'OpenSearchClientCreationMode.ServiceProvider'
     options.Username = "<username>"; // Used when Mode set to 'OpenSearchClientCreationMode.UsernameAndPassword' and required when Password is set
     options.Password = "<password>"; // Used when Mode set to 'OpenSearchClientCreationMode.UsernameAndPassword' and required when Username is set
-    options.Timeout = <timeout>; // Optional, defaults to 100 milliseconds
+    options.Timeout = 100; // Optional, defaults to 100 milliseconds
     
     foreach (var connectionString in connectionStrings) {
         options.ConnectionStrings.Add(connectionString); // Required when Mode set to 'OpenSearchClientCreationMode.UsernameAndPassword'

@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: ServiceBusQueueConnectionStringHealthy: Healthy,
+      name: ServiceBusQueueConnectionStringHealthy,
+      status: Healthy,
+      tags: [
+        azure,
+        servicebus,
+        messaging
+      ]
+    }
+  ],
+  status: Healthy
+}

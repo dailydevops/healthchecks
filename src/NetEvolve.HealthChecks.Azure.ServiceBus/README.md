@@ -21,6 +21,16 @@ using NetEvolve.HealthChecks.Azure.ServiceBus;
 ```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
+### Client and required rights
+The checks for queues and subscriptions read the runtime properties of the entity by default. Set `EnablePeekMode` to peek a message instead, which needs fewer rights. The check for topics has no peek mode.
+
+| | Client | Required claim | Built-in role |
+| --- | --- | --- | --- |
+| Default | `ServiceBusAdministrationClient` | `Manage` | [Azure Service Bus Data Owner](https://learn.microsoft.com/azure/role-based-access-control/built-in-roles#azure-service-bus-data-owner) |
+| `EnablePeekMode` | `ServiceBusClient` | `Listen` | [Azure Service Bus Data Receiver](https://learn.microsoft.com/azure/role-based-access-control/built-in-roles#azure-service-bus-data-receiver) |
+
+In the mode `ServiceProvider`, this client must be registered in the service collection. See also [Rights required for Service Bus operations](https://learn.microsoft.com/azure/service-bus-messaging/service-bus-sas#rights-required-for-service-bus-operations).
+
 ## Health Check - Azure ServiceBus Queue
 
 The health check is a readiness check. It will check that the Azure ServiceBus queue is reachable and that the client can connect to it. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable, the health check will return `Unhealthy`.
@@ -45,10 +55,12 @@ The configuration looks like this:
   "HealthChecks": {
     "AzureServiceBusQueue": {
       "<name>": {
-        "KeyedService": "<key>", // optional, must be given if you want to access a keyed service
-        "ConnectionString": "<connection-string>", // required
+        "KeyedService": "<key>", // optional, only used when Mode is ServiceProvider
+        "ConnectionString": "<connection-string>", // required when Mode is ConnectionString
+        "FullyQualifiedNamespace": "<fully-qualified-namespace>", // required when Mode is DefaultAzureCredentials
         "Mode": "<mode>", // required, to specify the client creation mode, either `ServiceProvider`, `DefaultAzureCredentials` or `ConnectionString`
         "QueueName": "<queue-name>", // required
+        "EnablePeekMode": false, // optional, default is false
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -63,10 +75,12 @@ var builder = services.AddHealthChecks();
 
 builder.AddAzureServiceBusQueue("<name>", options =>
 {
-    options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
-    options.ConnectionString = "<connection-string>";
-    options.Mode = ClientCreationMode.ServiceProvider; // or DefaultAzureCredentials or ConnectionString
-    options.QueueName = "<queue-name>";
+    options.KeyedService = "<key>"; // optional, only used when Mode is ServiceProvider
+    options.ConnectionString = "<connection-string>"; // required when Mode is ConnectionString
+    options.FullyQualifiedNamespace = "<fully-qualified-namespace>"; // required when Mode is DefaultAzureCredentials
+    options.Mode = ClientCreationMode.ServiceProvider; // required, or DefaultAzureCredentials or ConnectionString
+    options.QueueName = "<queue-name>"; // required
+    options.EnablePeekMode = false; // optional, default is false
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
@@ -95,11 +109,13 @@ The configuration looks like this:
   "HealthChecks": {
     "AzureServiceBusSubscription": {
       "<name>": {
-        "KeyedService": "<key>", // optional, must be given if you want to access a keyed service
-        "ConnectionString": "<connection-string>", // required
+        "KeyedService": "<key>", // optional, only used when Mode is ServiceProvider
+        "ConnectionString": "<connection-string>", // required when Mode is ConnectionString
+        "FullyQualifiedNamespace": "<fully-qualified-namespace>", // required when Mode is DefaultAzureCredentials
         "Mode": "<mode>", // required, to specify the client creation mode, either `ServiceProvider`, `DefaultAzureCredentials` or `ConnectionString`
         "TopicName": "<topic-name>", // required
         "SubscriptionName": "<subscription-name>", // required
+        "EnablePeekMode": false, // optional, default is false
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -115,11 +131,13 @@ var builder = services.AddHealthChecks();
 
 builder.AddAzureServiceBusSubscription("<name>", options =>
 {
-    options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
-    options.ConnectionString = "<connection-string>";
-    options.Mode = ClientCreationMode.ServiceProvider; // or DefaultAzureCredentials or ConnectionString
-    options.TopicName = "<topic-name>";
-    options.SubscriptionName = "<subscription-name>";
+    options.KeyedService = "<key>"; // optional, only used when Mode is ServiceProvider
+    options.ConnectionString = "<connection-string>"; // required when Mode is ConnectionString
+    options.FullyQualifiedNamespace = "<fully-qualified-namespace>"; // required when Mode is DefaultAzureCredentials
+    options.Mode = ClientCreationMode.ServiceProvider; // required, or DefaultAzureCredentials or ConnectionString
+    options.TopicName = "<topic-name>"; // required
+    options.SubscriptionName = "<subscription-name>"; // required
+    options.EnablePeekMode = false; // optional, default is false
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
@@ -148,8 +166,9 @@ The configuration looks like this:
   "HealthChecks": {
     "AzureServiceBusTopic": {
       "<name>": {
-        "KeyedService": "<key>", // optional, must be given if you want to access a keyed service
-        "ConnectionString": "<connection-string>", // required
+        "KeyedService": "<key>", // optional, only used when Mode is ServiceProvider
+        "ConnectionString": "<connection-string>", // required when Mode is ConnectionString
+        "FullyQualifiedNamespace": "<fully-qualified-namespace>", // required when Mode is DefaultAzureCredentials
         "Mode": "<mode>", // required, to specify the client creation mode, either `ServiceProvider`, `DefaultAzureCredentials` or `ConnectionString`
         "TopicName": "<topic-name>", // required
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
@@ -167,10 +186,11 @@ var builder = services.AddHealthChecks();
 
 builder.AddAzureServiceBusTopic("<name>", options =>
 {
-    options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
-    options.ConnectionString = "<connection-string>";
-    options.Mode = ClientCreationMode.ServiceProvider; // or DefaultAzureCredentials or ConnectionString
-    options.TopicName = "<topic-name>";
+    options.KeyedService = "<key>"; // optional, only used when Mode is ServiceProvider
+    options.ConnectionString = "<connection-string>"; // required when Mode is ConnectionString
+    options.FullyQualifiedNamespace = "<fully-qualified-namespace>"; // required when Mode is DefaultAzureCredentials
+    options.Mode = ClientCreationMode.ServiceProvider; // required, or DefaultAzureCredentials or ConnectionString
+    options.TopicName = "<topic-name>"; // required
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```

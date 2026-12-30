@@ -3,10 +3,15 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Google.Cloud.Firestore;
+using Google.Cloud.Firestore.V1;
+using Grpc.Core;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.GCP.Firestore;
+using NetEvolve.HealthChecks.Tests.Unit.Internals;
 using TUnit.Mocks;
 
 [TestGroup($"GCP.{nameof(Firestore)}")]
@@ -81,6 +86,39 @@ public sealed class FirestoreHealthCheckTests
         {
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: Missing configuration.");
+        }
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenConnectionIsRefused_ShouldReturnUnhealthy(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var endpoint = new RefusedEndpoint();
+        var client = await new FirestoreClientBuilder
+        {
+            Endpoint = $"127.0.0.1:{endpoint.Port}",
+            ChannelCredentials = ChannelCredentials.Insecure,
+        }.BuildAsync(cancellationToken);
+        var database = await FirestoreDb.CreateAsync("test-project", client);
+
+        // Act
+        var entry = await HealthCheckRunner.RunAsync(
+            healthChecks =>
+                healthChecks
+                    .AddFirestore(TestName, options => options.Timeout = 10_000)
+                    .Services.AddSingleton(database),
+            cancellationToken
+        );
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(entry.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(entry.Exception).IsTypeOf<RpcException>();
         }
     }
 }

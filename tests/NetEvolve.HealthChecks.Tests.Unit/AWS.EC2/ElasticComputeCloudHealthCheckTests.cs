@@ -10,12 +10,14 @@ using Amazon;
 using Amazon.EC2;
 using Amazon.EC2.Model;
 using Amazon.Runtime;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.AWS.EC2;
+using NetEvolve.HealthChecks.Tests.Unit.Internals;
 using TUnit.Mocks;
 
 [TestGroup($"{nameof(AWS)}.{nameof(EC2)}")]
@@ -216,5 +218,47 @@ public sealed class ElasticComputeCloudHealthCheckTests
                         : [.. Enumerable.Repeat(new KeyPairInfo { KeyName = "test" }, keyPairCount.Value)],
                 }
             );
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenKeyPairIsNotFound_ShouldReturnUnhealthy(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        // The client repeats refused connections for several seconds, but not a rejected request.
+        await using var server = await LocalHttpServer.StartAsync(
+            context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                return context.Response.WriteAsync(
+                    "<Response><Errors><Error><Code>InvalidKeyPair.NotFound</Code></Error></Errors></Response>",
+                    context.RequestAborted
+                );
+            },
+            cancellationToken
+        );
+
+        // Act
+        var entry = await HealthCheckRunner.RunAsync(healthChecks => healthChecks.AddAWSEC2("Test", options =>
+                {
+                    options.Mode = CreationMode.BasicAuthentication;
+                    options.AccessKey = "test";
+                    options.SecretKey = "test";
+                    options.ServiceUrl = server.GetAddress();
+                    options.KeyName = "missing";
+                    options.Timeout = 10_000;
+                }), cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(entry.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert
+                .That((entry.Exception as AmazonEC2Exception)?.ErrorCode)
+                .IsEqualTo("InvalidKeyPair.NotFound");
+        }
     }
 }

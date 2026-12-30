@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: ConfigurationDegraded: Degraded,
+      name: ConfigurationDegraded,
+      status: Degraded,
+      tags: [
+        azure,
+        servicebus,
+        messaging
+      ]
+    }
+  ],
+  status: Degraded
+}

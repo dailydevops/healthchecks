@@ -71,7 +71,7 @@ builder.AddKeycloak("<name>", options =>
     options.Username = "<username>"; // Required when Mode set to 'KeycloakClientCreationMode.UsernameAndPassword'
     options.Password = "<password>"; // Required when Mode set to 'KeycloakClientCreationMode.UsernameAndPassword'
     options.ClientSecret = "<client_secret>"; // Required when Mode set to 'KeycloakClientCreationMode.ClientSecret'
-    options.Timeout = <timeout>; // Optional, defaults to 100 milliseconds
+    options.Timeout = 100; // Optional, defaults to 100 milliseconds
 
     // Optional, defaults to NetEvolve.HealthChecks.Keycloak.DefaultCommandAsync
     options.CommandAsync = async (client, cancellationToken) => {

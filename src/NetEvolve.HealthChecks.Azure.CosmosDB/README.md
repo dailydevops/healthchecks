@@ -23,6 +23,8 @@ using NetEvolve.HealthChecks.Azure.CosmosDB;
 ```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
+In the mode `ServiceProvider`, the health check uses the `CosmosClient` that is registered in the service collection. Set `KeyedService` if it is registered with a service key.
+
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
 - `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration based approach.
@@ -47,6 +49,7 @@ The configuration looks like this:
         "AccountEndpoint": "<account-endpoint>", // required for DefaultAzureCredentials or AccountKey mode
         "AccountKey": "<account-key>", // required for AccountKey mode
         "DatabaseId": "<database-id>", // optional, if you want to check a specific database
+        "KeyedService": "<key>", // optional, only used for ServiceProvider mode, when multiple clients are registered
         "Mode": "ConnectionString", // required, one of: ServiceProvider, ConnectionString, DefaultAzureCredentials, AccountKey
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
@@ -65,7 +68,7 @@ builder.AddCosmosDbAvailability("<name>", options =>
     options.ConnectionString = "<connection-string>";
     options.Mode = CosmosDbClientCreationMode.ConnectionString;
     ...
-    options.Timeout = "<timeout>";
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
