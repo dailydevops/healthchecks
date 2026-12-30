@@ -69,7 +69,7 @@ var builder = services.AddHealthChecks();
 builder.AddDB2("<name>", options =>
 {
     options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

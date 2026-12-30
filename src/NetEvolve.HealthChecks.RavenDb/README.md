@@ -23,6 +23,12 @@ After adding the package, you need to import the namespace and add the health ch
 ```csharp
 using NetEvolve.HealthChecks.RavenDb;
 ```
+The health check uses the `IDocumentStore` that is registered in the service collection. Set `KeyedService` if it is registered with a service key.
+```csharp
+using Raven.Client.Documents;
+
+services.AddSingleton<IDocumentStore>(new DocumentStore { Urls = ["<url>"] }.Initialize());
+```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
 ### Parameters
@@ -45,7 +51,7 @@ The configuration looks like this:
   "HealthChecks": {
     "RavenDb": {
       "<name>": {
-        "ConnectionString": "<connection string>",
+        "KeyedService": "<key>", // optional, must be given if you want to access a keyed service
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -60,8 +66,8 @@ var builder = services.AddHealthChecks();
 
 builder.AddRavenDb("<name>", options =>
 {
-    options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

@@ -25,6 +25,8 @@ using NetEvolve.HealthChecks.GCP.PubSub;
 ```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
+The health check uses the `PublisherServiceApiClient` that is registered in the service collection.
+
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
 - `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration based approach.
@@ -46,7 +48,9 @@ The configuration looks like this:
     "GCP": {
       "PubSub": {
         "<name>": {
-          "Timeout": <timeout> // optional, default is 100 milliseconds
+          "ProjectName": "<project-id>", // required
+          "KeyedService": "<key>", // optional, used when multiple clients are registered
+          "Timeout": 100 // optional, default is 100 milliseconds
         }
       }
     }
@@ -61,7 +65,9 @@ var builder = services.AddHealthChecks();
 
 builder.AddPubSub("<name>", options =>
 {
-    options.Timeout = <timeout>; // optional, default is 100 milliseconds
+    options.ProjectName = "<project-id>"; // required
+    options.KeyedService = "<key>"; // optional, used when multiple clients are registered
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

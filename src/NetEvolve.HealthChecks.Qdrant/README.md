@@ -61,7 +61,7 @@ builder.AddQdrant("<name>", options =>
 {
         options.KeyedService = "<name>"; // optional, must be given if you want to access a keyed service
         ...
-        options.Timeout = "<timeout>";
+        options.Timeout = 100;
 });
 ```
 

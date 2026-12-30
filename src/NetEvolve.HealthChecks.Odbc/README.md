@@ -63,7 +63,7 @@ var builder = services.AddHealthChecks();
 builder.AddOdbc("<name>", options =>
 {
     options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
     options.Command = "<command>"; // optional, default is "SELECT 1;"
 });
 ```
