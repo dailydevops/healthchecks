@@ -7,7 +7,7 @@ using Testcontainers.Redis;
 public sealed class RedisContainer : IAsyncInitializer, IAsyncDisposable
 {
     private readonly Testcontainers.Redis.RedisContainer _database = new RedisBuilder(
-        /*dockerimage*/"redis:7.4.12"
+        /*dockerimage*/"redis:8.12.2"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
