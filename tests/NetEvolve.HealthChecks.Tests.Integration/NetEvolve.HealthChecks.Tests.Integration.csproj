@@ -26,8 +26,10 @@
     <PackageReference Include="AWSSDK.SQS" />
     <PackageReference Include="Apache.NMS.ActiveMQ" />
     <PackageReference Include="ArangoDBNetStandard" />
+    <PackageReference Include="Azure.Data.AppConfiguration" />
     <PackageReference Include="Azure.Data.Tables" />
     <PackageReference Include="Azure.Storage.Queues" />
+    <PackageReference Include="Floci.Testcontainers.Az" />
     <PackageReference Include="Floci.Testcontainers.Gcp" />
     <PackageReference Include="Google.Cloud.SecretManager.V1" />
     <PackageReference Include="Google.Cloud.Storage.V1" />
@@ -175,6 +177,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SNS\NetEvolve.HealthChecks.AWS.SNS.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SQS\NetEvolve.HealthChecks.AWS.SQS.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SystemsManager\NetEvolve.HealthChecks.AWS.SystemsManager.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.AppConfiguration\NetEvolve.HealthChecks.Azure.AppConfiguration.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.ApplicationInsights\NetEvolve.HealthChecks.Azure.ApplicationInsights.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Blobs\NetEvolve.HealthChecks.Azure.Blobs.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.CosmosDB\NetEvolve.HealthChecks.Azure.CosmosDB.csproj" />

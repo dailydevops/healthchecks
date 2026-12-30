@@ -37,6 +37,7 @@ internal static class HealthCheckArchitecture
             typeof(AWS.SQS.SimpleQueueServiceHealthCheck).Assembly,
             typeof(AWS.SystemsManager.SystemsManagerHealthCheck).Assembly,
             // Azure
+            typeof(Azure.AppConfiguration.AppConfigurationHealthCheck).Assembly,
             typeof(Azure.ApplicationInsights.ApplicationInsightsAvailabilityHealthCheck).Assembly,
             typeof(Azure.Blobs.BlobContainerAvailableHealthCheck).Assembly,
             typeof(Azure.CosmosDB.CosmosDbAvailableHealthCheck).Assembly,
