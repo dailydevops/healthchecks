@@ -167,8 +167,11 @@
     <PackageReference Include="Testcontainers.ServiceBus" />
     <PackageReference Include="Testcontainers.Sftp" />
     <PackageReference Include="Testcontainers.Temporal" />
+    <PackageReference Include="Testcontainers.Typesense" />
     <PackageReference Include="Testcontainers.Vault" />
+    <PackageReference Include="Testcontainers.Weaviate" />
     <PackageReference Include="TUnit" />
+    <PackageReference Include="Typesense" />
     <PackageReference Include="VaultSharp" />
     <PackageReference Include="Verify.TUnit" />
   </ItemGroup>
@@ -180,6 +183,7 @@
   </ItemGroup>
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <PackageReference Include="Net.IBM.Data.Db2" />
+    <PackageReference Include="Weaviate.Client" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.ActiveMq\NetEvolve.HealthChecks.Apache.ActiveMq.csproj" />
@@ -281,7 +285,9 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.PubSub\NetEvolve.HealthChecks.GCP.PubSub.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.Solr\NetEvolve.HealthChecks.Apache.Solr.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Temporal\NetEvolve.HealthChecks.Temporal.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Typesense\NetEvolve.HealthChecks.Typesense.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Vault\NetEvolve.HealthChecks.Vault.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Weaviate\NetEvolve.HealthChecks.Weaviate.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="NetEvolve.Extensions.TUnit.IntegrationTestAttribute" />
