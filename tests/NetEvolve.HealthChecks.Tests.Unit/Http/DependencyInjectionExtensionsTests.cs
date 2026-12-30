@@ -88,4 +88,30 @@ public sealed class DependencyInjectionExtensionsTests
 
         _ = await Assert.That(healthCheckService).IsNotNull();
     }
+
+    [Test]
+    [Arguments("")]
+    [Arguments(" ")]
+    public void AddHttp_WhenArgumentNameEmptyOrWhitespace_ThrowArgumentException(string name)
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        var builder = services.AddHealthChecks();
+
+        // Act & Assert
+        _ = Assert.Throws<ArgumentException>(nameof(name), () => builder.AddHttp(name));
+    }
+
+    [Test]
+    public void AddHttp_WhenNameIsAlreadyUsed_ThrowArgumentException()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        _ = services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        const string name = "Test";
+        var builder = services.AddHealthChecks().AddHttp(name);
+
+        // Act & Assert
+        _ = Assert.Throws<ArgumentException>(nameof(name), () => builder.AddHttp(name));
+    }
 }

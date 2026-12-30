@@ -17,6 +17,7 @@ dotnet add package NetEvolve.HealthChecks.Sftp
 The health check is a liveness check. It verifies the host key of the server, authenticates, and optionally checks that a path exists. No file is read or written.
 If the operation needs longer than the configured timeout, the health check will return `Degraded`.
 If the server is unreachable, its host key does not match, the credentials are rejected or the path does not exist, the health check will return `Unhealthy`.
+A server that stops answering is reported as `Unhealthy` after 30 seconds, or after the configured timeout if it is longer.
 
 ## Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.

@@ -3,6 +3,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Net.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SourceGenerator.Attributes;
@@ -24,6 +25,8 @@ public static partial class DependencyInjectionExtensions
     /// <param name="tags">A list of additional tags that can be used to filter sets of health checks. Optional.</param>
     /// <exception cref="ArgumentNullException">The <paramref name="builder"/> is <see langword="null" />.</exception>
     /// <exception cref="ArgumentNullException">The <paramref name="name"/> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentException">The <paramref name="name"/> is empty or <c>whitespace</c>.</exception>
+    /// <exception cref="ArgumentException">The <paramref name="name"/> is already in use.</exception>
     /// <exception cref="ArgumentNullException">The <paramref name="tags"/> is <see langword="null" />.</exception>
     public static IHealthChecksBuilder AddHttp(
         [NotNull] this IHealthChecksBuilder builder,
@@ -33,7 +36,7 @@ public static partial class DependencyInjectionExtensions
     )
     {
         ArgumentNullException.ThrowIfNull(builder);
-        ArgumentNullException.ThrowIfNull(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(tags);
 
         if (!builder.IsServiceTypeRegistered<HttpMarker>())
@@ -45,7 +48,12 @@ public static partial class DependencyInjectionExtensions
 
             // Ensure HttpClient is available
             _ = builder.Services.AddHttpClient();
+            _ = builder
+                .Services.AddHttpClient(HttpHealthCheck.NoRedirectClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         }
+
+        builder.ThrowIfNameIsAlreadyUsed<HttpHealthCheck>(name);
 
         if (options is not null)
         {
