@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/NetEvolve.HealthChecks.NATS?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.NATS/)
 [![NuGet](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.NATS?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.NATS/)
 
-This package provides a health check for NATS, based on the [NATS.Client](https://www.nuget.org/packages/NATS.Client/) package. The main purpose is to check that the NATS service is reachable and that the client can connect to it.
+This package provides a health check for NATS, based on the [NATS.Net](https://www.nuget.org/packages/NATS.Net/) package. The main purpose is to check that the NATS service is reachable and that the client can connect to it.
 
 :bulb: This package is available for .NET 8.0 and later.
 
@@ -15,6 +15,8 @@ dotnet add package NetEvolve.HealthChecks.NATS
 
 ## Health Check - NATS Service Availability
 The health check is a liveness check. It will check that the NATS service is reachable and that the client can connect to it. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable, the health check will return `Unhealthy`.
+
+The health check uses the `INatsConnection` that is registered in the service collection, optionally as a keyed service. `NATS.Net` connects on first use, therefore the health check opens the connection if that has not happened yet.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.NATS` and add the health check to the service collection.
