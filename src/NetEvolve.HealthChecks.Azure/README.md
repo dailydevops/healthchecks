@@ -15,6 +15,7 @@ This bundle package provides health checks for various Azure services. For speci
 - [Azure CosmosDB](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.CosmosDB/)
 - [Azure Digital Twins](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.DigitalTwin/)
 - [Azure Event Hubs](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.EventHubs/)
+- [Azure Files](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Files/)
 - [Azure Key Vault](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.KeyVault/)
 - [Azure Kusto](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Kusto/)
 - [Azure Search](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Search/)

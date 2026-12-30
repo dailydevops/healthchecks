@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: FilesServiceProviderDegraded: Degraded,
+      name: FilesServiceProviderDegraded,
+      status: Degraded,
+      tags: [
+        storage,
+        azure,
+        files
+      ]
+    }
+  ],
+  status: Degraded
+}

@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: FilesConnectionStringHealthy: Healthy,
+      name: FilesConnectionStringHealthy,
+      status: Healthy,
+      tags: [
+        storage,
+        azure,
+        files
+      ]
+    }
+  ],
+  status: Healthy
+}

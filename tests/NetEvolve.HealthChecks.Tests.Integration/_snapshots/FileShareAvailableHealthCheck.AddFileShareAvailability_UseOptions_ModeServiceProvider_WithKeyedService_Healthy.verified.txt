@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: FilesKeyedServiceHealthy: Healthy,
+      name: FilesKeyedServiceHealthy,
+      status: Healthy,
+      tags: [
+        storage,
+        azure,
+        files
+      ]
+    }
+  ],
+  status: Healthy
+}
