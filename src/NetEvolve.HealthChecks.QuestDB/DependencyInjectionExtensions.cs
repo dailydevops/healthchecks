@@ -16,7 +16,7 @@ public static partial class DependencyInjectionExtensions
     private static readonly string[] _defaultTags = ["questdb", "database"];
 
     /// <summary>
-    /// Add a health check for the QuestDB database, based on <c>net-questdb-client</c>.
+    /// Add a health check for the QuestDB database, based on <c>HttpClient</c>.
     /// </summary>
     /// <param name="builder">The <see cref="IHealthChecksBuilder"/>.</param>
     /// <param name="name">The name of the <see cref="QuestDBHealthCheck"/>.</param>
