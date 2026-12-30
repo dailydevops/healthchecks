@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/NetEvolve.HealthChecks.RavenDb?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.RavenDb/)
 [![NuGet](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.RavenDb?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.RavenDb/)
 
-This package provides a health check for RavenDb databases, based on the [RavenDB.Client](https://www.nuget.org/packages/RavenDB.Client/) package. The main purpose is to check if the database is available and if the database is online.
+This package provides a health check for RavenDb databases, based on the [RavenDB.Client](https://www.nuget.org/packages/RavenDB.Client/) package. The main purpose is to check if the server is available.
 
 :bulb: This package is available for .NET 8.0 and later.
 
@@ -14,7 +14,7 @@ dotnet add package NetEvolve.HealthChecks.RavenDb
 ```
 
 ## Health Check - RavenDb Liveness
-The health check is a liveness check. It checks if the RavenDb Server is available and if the database is online.
+The health check is a liveness check. It checks if the RavenDb Server is available and responds. The state of a single database is not checked.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
