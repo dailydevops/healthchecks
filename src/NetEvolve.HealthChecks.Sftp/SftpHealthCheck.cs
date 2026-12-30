@@ -1,6 +1,8 @@
 namespace NetEvolve.HealthChecks.Sftp;
 
 using System;
+using System.Collections.Concurrent;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -9,9 +11,13 @@ using Renci.SshNet;
 using SourceGenerator.Attributes;
 
 [ConfigurableHealthCheck(typeof(SftpOptions))]
-internal sealed partial class SftpHealthCheck
+internal sealed partial class SftpHealthCheck : IDisposable
 {
-    private static async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
+    private readonly ConcurrentDictionary<string, CachedPrivateKey> _privateKeys = new(
+        StringComparer.OrdinalIgnoreCase
+    );
+
+    private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
         HealthStatus failureStatus,
         SftpOptions options,
@@ -20,7 +26,10 @@ internal sealed partial class SftpHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var (isTimelyResponse, exists) = await ProbeAsync(options, cancellationToken)
+        var (isTimelyResponse, exists) = await Task.Run(
+                () => ProbeAsync(name, options, cancellationToken),
+                cancellationToken
+            )
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
@@ -32,13 +41,13 @@ internal sealed partial class SftpHealthCheck
         return HealthCheckState(isTimelyResponse, name);
     }
 
-    private static async Task<bool> ProbeAsync(SftpOptions options, CancellationToken cancellationToken)
+    private async Task<bool> ProbeAsync(string name, SftpOptions options, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var privateKey = string.IsNullOrWhiteSpace(options.PrivateKeyPath)
+        var privateKey = string.IsNullOrWhiteSpace(options.PrivateKeyPath)
             ? null
-            : new PrivateKeyFile(options.PrivateKeyPath, options.PrivateKeyPassphrase);
+            : await GetPrivateKeyAsync(name, options, cancellationToken).ConfigureAwait(false);
         using var client = privateKey is null
             ? new SftpClient(options.Host!, options.Port, options.Username!, options.Password!)
             : new SftpClient(options.Host!, options.Port, options.Username!, privateKey);
@@ -58,6 +67,44 @@ internal sealed partial class SftpHealthCheck
             || await client.ExistsAsync(options.Path, cancellationToken).ConfigureAwait(false);
     }
 
+    internal async Task<PrivateKeyFile> GetPrivateKeyAsync(
+        string name,
+        SftpOptions options,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Compares the content, because the time stamp of a link does not change together with its target.
+        var content = await File.ReadAllBytesAsync(options.PrivateKeyPath!, cancellationToken).ConfigureAwait(false);
+        if (
+            _privateKeys.TryGetValue(name, out var cached)
+            && string.Equals(cached.Passphrase, options.PrivateKeyPassphrase, StringComparison.Ordinal)
+            && content.AsSpan().SequenceEqual(cached.Content)
+        )
+        {
+            return cached.PrivateKey;
+        }
+
+        using var stream = new MemoryStream(content);
+        var privateKey = new PrivateKeyFile(stream, options.PrivateKeyPassphrase);
+
+        // A concurrent probe can still use the replaced key, so it is left to the garbage collector.
+        _privateKeys[name] = new CachedPrivateKey(content, options.PrivateKeyPassphrase, privateKey);
+
+        return privateKey;
+    }
+
+    void IDisposable.Dispose()
+    {
+        foreach (var cached in _privateKeys.Values)
+        {
+            cached.PrivateKey.Dispose();
+        }
+
+        _privateKeys.Clear();
+    }
+
     private static bool IsTrusted(string fingerprint, SftpOptions options)
     {
         const string prefix = "SHA256:";
@@ -68,4 +115,6 @@ internal sealed partial class SftpHealthCheck
 
         return string.Equals(expected.TrimEnd('='), fingerprint.TrimEnd('='), StringComparison.Ordinal);
     }
+
+    private sealed record CachedPrivateKey(byte[] Content, string? Passphrase, PrivateKeyFile PrivateKey);
 }

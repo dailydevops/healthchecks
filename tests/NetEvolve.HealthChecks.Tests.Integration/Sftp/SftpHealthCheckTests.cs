@@ -3,11 +3,15 @@ namespace NetEvolve.HealthChecks.Tests.Integration.Sftp;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using DotNet.Testcontainers.Builders;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging.Abstractions;
 using NetEvolve.Extensions.TUnit;
@@ -217,5 +221,61 @@ public sealed class SftpHealthCheckTests : HealthCheckTestBase
                 cancellationToken
             )
             .WaitAsync(TimeSpan.FromSeconds(60), cancellationToken);
+    }
+
+    [Test]
+    public async Task AddSftp_WhenPrivateKeyFileIsReplaced_ShouldUseNewKey(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var keyPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.pem");
+        using var unknownKey = RSA.Create(2048);
+        var services = new ServiceCollection();
+        _ = services
+            .AddLogging()
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
+            .AddHealthChecks()
+            .AddSftp("TestContainer", options =>
+            {
+                options.Host = _container.Host;
+                options.Port = _container.Port;
+                options.HostKeyFingerprint = _container.HostKeyFingerprint;
+                options.Username = SftpServer.Username;
+                options.Path = "/upload";
+                options.Timeout = 10000;
+                options.PrivateKeyPath = keyPath;
+            });
+        await using var provider = services.BuildServiceProvider();
+        var service = provider.GetRequiredService<HealthCheckService>();
+
+        try
+        {
+            // Act
+            File.Copy(_container.PrivateKeyPath, keyPath);
+            var first = await service.CheckHealthAsync(cancellationToken);
+            var concurrent = await Task.WhenAll(
+                Enumerable.Range(0, 5).Select(_ => service.CheckHealthAsync(cancellationToken))
+            );
+            await File.WriteAllTextAsync(keyPath, unknownKey.ExportRSAPrivateKeyPem(), cancellationToken);
+            var unknown = await service.CheckHealthAsync(cancellationToken);
+            File.Copy(_container.PrivateKeyPath, keyPath, overwrite: true);
+            var restored = await service.CheckHealthAsync(cancellationToken);
+
+            // Assert
+            using (Assert.Multiple())
+            {
+                _ = await Assert.That(first.Status).IsEqualTo(HealthStatus.Healthy);
+                _ = await Assert.That(concurrent.All(x => x.Status == HealthStatus.Healthy)).IsTrue();
+                _ = await Assert.That(unknown.Status).IsEqualTo(HealthStatus.Unhealthy);
+                _ = await Assert.That(restored.Status).IsEqualTo(HealthStatus.Healthy);
+            }
+        }
+        finally
+        {
+            File.Delete(keyPath);
+        }
     }
 }
