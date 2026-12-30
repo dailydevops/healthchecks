@@ -8,7 +8,7 @@ using Testcontainers.MySql;
 public sealed class MySqlDatabase : IAsyncInitializer, IAsyncDisposable
 {
     private readonly MySqlContainer _database = new MySqlBuilder(
-        /*dockerimage*/"mysql:26.7.0"
+        /*dockerimage*/"mysql:26.10.0"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
