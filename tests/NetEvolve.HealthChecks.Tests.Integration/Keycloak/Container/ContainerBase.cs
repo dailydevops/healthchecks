@@ -15,7 +15,7 @@ public abstract class ContainerBase : IAsyncInitializer, IAsyncDisposable
     )
     {
         _container = new KeycloakBuilder(
-            /*dockerimage*/"quay.io/keycloak/keycloak:26.8.0"
+            /*dockerimage*/"quay.io/keycloak/keycloak:26.8.4"
         )
             .WithLogger(NullLogger.Instance)
             .WithPassword(password)

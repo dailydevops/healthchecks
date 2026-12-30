@@ -40,7 +40,9 @@ internal sealed partial class KeycloakHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var serverInfo = await client.GetServerInfoAsync("master", cancellationToken).ConfigureAwait(false);
-        return serverInfo is not null;
+        // Logs in like every other call. The server info is not used here, because it lists all providers of the server
+        // and can no longer be read as soon as a new Keycloak version adds a property type unknown to the client.
+        var configuration = await client.GetOpenIDConfigurationAsync("master", cancellationToken).ConfigureAwait(false);
+        return configuration?.Issuer is not null;
     }
 }
