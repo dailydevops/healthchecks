@@ -67,7 +67,7 @@ builder.AddSeq("<name>", options =>
     options.KeyedService = "<key>"; // Optional, used when Mode set to 'SeqClientCreationMode.ServiceProvider'
     options.ServerUrl = "<server_url>"; // Required when Mode set to 'SeqClientCreationMode.ServerUrl'
     options.ApiKey = "<api_key>"; // Optional, used when Mode set to 'SeqClientCreationMode.ServerUrl'
-    options.Timeout = <timeout>; // Optional, defaults to 100 milliseconds
+    options.Timeout = 100; // Optional, defaults to 100 milliseconds
 
     // Optional, defaults to NetEvolve.HealthChecks.Seq.SeqHealthCheck.DefaultCommandAsync
     options.CommandAsync = async (connection, cancellationToken) => {

@@ -29,7 +29,7 @@ Therefore, you can use two different approaches. In both approaches you have to 
 - `tags`: The tags for the health check. The tags `search`, `azure` and `cognitive` are always used as default and combined with the user input. You can provide additional tags to group or filter the health checks.
 
 ### Variant 1: Configuration based
-The first one is to use the configuration based approach. Therefore, you have to add the configuration section `HealthChecks:SearchAvailable` to your `appsettings.json` file.
+The first one is to use the configuration based approach. Therefore, you have to add the configuration section `HealthChecks:AzureSearchIndex` to your `appsettings.json` file.
 ```csharp
 var builder = services.AddHealthChecks();
 
@@ -41,11 +41,11 @@ The configuration looks like this:
 {
   ..., // other configuration
   "HealthChecks": {
-    "SearchAvailable": {
+    "AzureSearchIndex": {
       "<name>": {
-        "ServiceUri": "https://your-search-service.search.windows.net", // required
+        "ServiceUri": "https://your-search-service.search.windows.net", // required, not used when Mode is ServiceProvider
         "IndexName": "<index-name>", // required, not used when Mode is ServiceProvider
-        "Mode": "DefaultAzureCredentials", // optional, default is ServiceProvider
+        "Mode": "DefaultAzureCredentials", // required, one of the client creation modes below
         "ApiKey": "<api-key>", // optional, required when Mode is AzureKeyCredential
         ..., // other configuration
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
@@ -66,7 +66,7 @@ builder.AddAzureSearch("<name>", options =>
     options.IndexName = "<index-name>";
     options.Mode = ClientCreationMode.DefaultAzureCredentials;
     ...
-    options.Timeout = "<timeout>";
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
@@ -76,7 +76,7 @@ builder.AddAzureSearch("<name>", options =>
 
 The package supports three different modes to create the `SearchClient`:
 
-- **ServiceProvider** (default): Retrieves the client from the service provider. This requires registering `SearchClient` in the dependency injection container.
+- **ServiceProvider**: Retrieves the client from the service provider. This requires registering `SearchClient` in the dependency injection container.
 - **DefaultAzureCredentials**: Creates a client using Azure Default Credentials. This is recommended for production environments and supports managed identities.
 - **AzureKeyCredential**: Creates a client using an API key. This is useful for development and testing scenarios.
 

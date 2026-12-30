@@ -10,7 +10,7 @@ using global::Azure.Identity;
 public enum TableClientCreationMode
 {
     /// <summary>
-    /// The default mode. The <see cref="TableServiceClient"/> is loading the preregistered instance from the <see cref="IServiceProvider"/>.
+    /// The <see cref="TableServiceClient"/> is loading the preregistered instance from the <see cref="IServiceProvider"/>.
     /// </summary>
     ServiceProvider = 0,
 

@@ -19,6 +19,8 @@ If the operation needs longer than the configured timeout, the health check will
 If the key does not exist, cannot be accessed or is not enabled, the health check will return `Unhealthy`.
 Every check sends exactly one request. A retry configuration of the registered client does not apply to it.
 
+:warning: Every check counts against the limit for management read operations. Oracle might throttle requests if a tenancy exceeds 10 of these operations per second, and a throttled check is reported as `Unhealthy`. Use a longer probe interval if you have many replicas or keys.
+
 ## Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
 ```csharp

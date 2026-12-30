@@ -26,6 +26,20 @@ using NetEvolve.HealthChecks.Minio;
 ```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
+The health check uses the `IMinioClient` that is registered in the service collection. Set `KeyedService` if it is registered with a service key.
+```csharp
+services.AddSingleton<IMinioClient>(_ => new MinioClient()
+    .WithEndpoint("<endpoint>")
+    .WithCredentials("<access-key>", "<secret-key>")
+    .Build());
+
+// or with a service key
+services.AddKeyedSingleton<IMinioClient>("<key>", (_, _) => new MinioClient()
+    .WithEndpoint("<endpoint>")
+    .WithCredentials("<access-key>", "<secret-key>")
+    .Build());
+```
+
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
 - `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration-based approach.
@@ -46,6 +60,7 @@ The configuration looks like this:
   "HealthChecks": {
     "Minio": {
       "<name>": {
+        "KeyedService": "<key>", // optional, must be given if you want to access a keyed service
         "BucketName": "<bucket-name>", // required
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
@@ -61,8 +76,9 @@ var builder = services.AddHealthChecks();
 
 builder.AddMinio("<name>", options =>
 {
+    options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
     options.BucketName = "<bucket-name>"; // required
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
