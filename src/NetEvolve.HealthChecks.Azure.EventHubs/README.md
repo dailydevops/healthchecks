@@ -25,6 +25,8 @@ Therefore, you can use two different approaches. In both approaches you have to 
 
 The health check is a readiness check. It will check that the Azure Event Hubs namespace is reachable and that the client can connect to it. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable, the health check will return `Unhealthy`.
 
+In the mode `ServiceProvider`, the registered `EventHubProducerClient` is already bound to an event hub. If its name differs from `EventHubName` (ignoring case), the health check will return `Unhealthy`.
+
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
 - `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration based approach.
@@ -47,7 +49,7 @@ The configuration looks like this:
       "<name>": {
         "ConnectionString": "<connection-string>", // required when Mode is ConnectionString
         "Mode": "<mode>", // required, to specify the client creation mode, either `ServiceProvider`, `DefaultAzureCredentials` or `ConnectionString`
-        "EventHubName": "<event-hub-name>", // required
+        "EventHubName": "<event-hub-name>", // required, must match the hub of the registered client when Mode is ServiceProvider
         "FullyQualifiedNamespace": "<fully-qualified-namespace>", // required when Mode is DefaultAzureCredentials
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }

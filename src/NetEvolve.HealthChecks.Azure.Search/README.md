@@ -44,7 +44,7 @@ The configuration looks like this:
     "SearchAvailable": {
       "<name>": {
         "ServiceUri": "https://your-search-service.search.windows.net", // required
-        "IndexName": "<index-name>", // required
+        "IndexName": "<index-name>", // required, not used when Mode is ServiceProvider
         "Mode": "DefaultAzureCredentials", // optional, default is ServiceProvider
         "ApiKey": "<api-key>", // optional, required when Mode is AzureKeyCredential
         ..., // other configuration
@@ -82,7 +82,7 @@ The package supports three different modes to create the `SearchClient`:
 
 ### Mode: ServiceProvider
 
-When using the `ServiceProvider` mode, you need to register the `SearchClient` in the service collection:
+When using the `ServiceProvider` mode, you need to register the `SearchClient` in the service collection. The health check uses the index of this client, `IndexName` is not required:
 
 ```csharp
 // Register SearchClient

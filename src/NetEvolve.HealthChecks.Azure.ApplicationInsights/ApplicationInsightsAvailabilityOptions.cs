@@ -31,5 +31,8 @@ public sealed record ApplicationInsightsAvailabilityOptions : IApplicationInsigh
     /// <summary>
     /// Gets or sets the lambda to configure the <see cref="TelemetryConfiguration"/>.
     /// </summary>
+    /// <remarks>
+    /// Live metrics are disabled by default, because the client only serves the health check.
+    /// </remarks>
     public Action<TelemetryConfiguration>? ConfigureConfiguration { get; set; }
 }

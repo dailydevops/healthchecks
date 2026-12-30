@@ -55,7 +55,7 @@ internal sealed class QueueClientAvailableConfigure
 
         return options.Mode switch
         {
-            QueueClientCreationMode.ServiceProvider => ValidateModeServiceProvider(),
+            QueueClientCreationMode.ServiceProvider => ValidateModeServiceProvider(options),
             QueueClientCreationMode.ConnectionString => ValidateModeConnectionString(options),
             QueueClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             QueueClientCreationMode.SharedKey => ValidateModeSharedKey(options),
@@ -154,9 +154,13 @@ internal sealed class QueueClientAvailableConfigure
         return Success;
     }
 
-    private ValidateOptionsResult ValidateModeServiceProvider()
+    private ValidateOptionsResult ValidateModeServiceProvider(QueueClientAvailableOptions options)
     {
-        if (_serviceProvider.GetService<QueueServiceClient>() is null)
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
+            ? _serviceProvider.GetService<QueueServiceClient>()
+            : _serviceProvider.GetKeyedService<QueueServiceClient>(options.KeyedService);
+
+        if (client is null)
         {
             return Fail(
                 $"No service of type `{nameof(QueueServiceClient)}` registered. Please execute `builder.AddAzureClients()`."
