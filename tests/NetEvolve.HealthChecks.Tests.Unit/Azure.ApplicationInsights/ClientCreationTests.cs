@@ -56,6 +56,59 @@ public sealed class ClientCreationTests
     }
 
     [Test]
+    [Arguments(ApplicationInsightsClientCreationMode.ConnectionString)]
+    [Arguments(ApplicationInsightsClientCreationMode.InstrumentationKey)]
+    public async Task CreateTelemetryClient_WhenLiveMetricsAreNotConfigured_ShouldDisableThem(
+        ApplicationInsightsClientCreationMode mode
+    )
+    {
+        // Arrange
+        var options = CreateOptions(mode);
+
+        // Act
+        using var configuration = ClientCreation.CreateTelemetryClient(options).TelemetryConfiguration;
+
+        // Assert
+        _ = await Assert.That(configuration.EnableLiveMetrics).IsFalse();
+    }
+
+    [Test]
+    [Arguments(ApplicationInsightsClientCreationMode.ConnectionString)]
+    [Arguments(ApplicationInsightsClientCreationMode.InstrumentationKey)]
+    public async Task CreateTelemetryClient_WhenLiveMetricsAreEnabledByTheUser_ShouldKeepThem(
+        ApplicationInsightsClientCreationMode mode
+    )
+    {
+        // Arrange
+        bool? valueBefore = null;
+        var options = CreateOptions(mode);
+        options.ConfigureConfiguration = configuration =>
+        {
+            valueBefore = configuration.EnableLiveMetrics;
+            configuration.EnableLiveMetrics = true;
+        };
+
+        // Act
+        using var configuration = ClientCreation.CreateTelemetryClient(options).TelemetryConfiguration;
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(valueBefore).IsFalse();
+            _ = await Assert.That(configuration.EnableLiveMetrics).IsTrue();
+        }
+    }
+
+    private static ApplicationInsightsAvailabilityOptions CreateOptions(ApplicationInsightsClientCreationMode mode) =>
+        new()
+        {
+            Mode = mode,
+            ConnectionString =
+                "InstrumentationKey=00000000-0000-0000-0000-000000000001;IngestionEndpoint=http://127.0.0.1:1/",
+            InstrumentationKey = "00000000-0000-0000-0000-000000000001",
+        };
+
+    [Test]
     public void CreateTelemetryClient_WhenInvalidMode_ThrowsException()
     {
         // Arrange
