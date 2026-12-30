@@ -67,7 +67,7 @@ builder.AddAzureIotHub("<name>", options =>
 
 ### Client creation modes
 - `ServiceProvider`: Retrieves the `ServiceClient` from the service provider, optionally as a keyed service (`KeyedService`).
-- `DefaultAzureCredentials`: Uses the registered `TokenCredential`, or the `DefaultAzureCredential`. Requires `HostName`.
+- `DefaultAzureCredentials`: Uses the registered `TokenCredential`, or the `DefaultAzureCredential`. Requires `HostName`. The time to acquire a token counts toward the timeout.
 - `ConnectionString`: Requires `ConnectionString`.
 
 The identity or the shared access policy needs read access to the registry.

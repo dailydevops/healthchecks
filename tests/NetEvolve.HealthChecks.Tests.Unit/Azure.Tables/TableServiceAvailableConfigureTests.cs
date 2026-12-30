@@ -65,6 +65,8 @@ public sealed class TableServiceAvailableConfigureTests
                 new TableServiceAvailableOptions { Timeout = -2 }
             );
         yield return () =>
+            (false, "The client creation mode cannot be null.", "name", new TableServiceAvailableOptions());
+        yield return () =>
             (
                 false,
                 "The mode `13` is not supported.",

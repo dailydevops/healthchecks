@@ -101,11 +101,11 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
 
         if (candidate.AsyncImplementation)
         {
-            GenerateExecuteCommand(builder, connectionType, candidate.OptionsTypeName);
+            GenerateExecuteCommand(builder, connectionType, candidate);
         }
     }
 
-    private static void GenerateExecuteCommand(CSharpCodeBuilder builder, string connectionType, string optionsType)
+    private static void GenerateExecuteCommand(CSharpCodeBuilder builder, string connectionType, Candidate candidate)
     {
         _ = builder
             .AppendLine()
@@ -115,14 +115,20 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
             .Append("private static async Task<HealthCheckResult> ExecuteCommandAsync(")
             .Append(connectionType)
             .Append(" connection, long startTimestamp, string name, HealthStatus failureStatus, ")
-            .Append(optionsType)
+            .Append(candidate.OptionsTypeName)
             .AppendLine(" options, CancellationToken cancellationToken)");
         using (builder.Scope())
         using (builder.ScopeLine("await using (connection.ConfigureAwait(false))"))
         {
-            _ = builder
-                .AppendLine("await connection.OpenAsync(cancellationToken).ConfigureAwait(false);")
-                .AppendLine("var command = connection.CreateCommand();");
+            _ = builder.AppendLine("await connection.OpenAsync(cancellationToken).ConfigureAwait(false);");
+
+            if (candidate.OpenRunsQuery)
+            {
+                _ = builder.AppendLine(IsTimelyResponse).AppendLine().HealthCheckState("isTimelyResponse");
+                return;
+            }
+
+            _ = builder.AppendLine("var command = connection.CreateCommand();");
 
             using (builder.ScopeLine("await using (command.ConfigureAwait(false))"))
             {
@@ -185,6 +191,7 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
         return new Candidate
         {
             AsyncImplementation = attributeData.ConstructorArguments[2].Value is bool value && value,
+            OpenRunsQuery = attributeData.NamedArguments.Any(x => x is { Key: "OpenRunsQuery", Value.Value: true }),
             Namespace = classSymbol.ContainingNamespace.ToDisplayString(),
             Name = classDeclaration.Identifier.Text,
             ConnectionTypeName = connectionType.Name,
@@ -201,6 +208,7 @@ internal sealed class SqlHealthCheckGenerator : IIncrementalGenerator
     private sealed record Candidate : ICandidate
     {
         public bool AsyncImplementation { get; set; }
+        public bool OpenRunsQuery { get; set; }
         public string Namespace { get; set; } = default!;
         public string Name { get; set; } = default!;
         public string? ConnectionTypeName { get; set; }

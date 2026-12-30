@@ -37,4 +37,11 @@ using System.Diagnostics.CodeAnalysis;
 #pragma warning disable CS9113, CA1019 // Parameter is unread.
 public sealed class GenerateSqlHealthCheckAttribute(Type connectionType, Type optionsType, bool asyncImplementation)
 #pragma warning restore CS9113, CA1019 // Parameter is unread.
-    : Attribute;
+    : Attribute
+{
+    /// <summary>
+    /// Gets or sets a value indicating whether the command is skipped, because opening a connection already runs a query
+    /// on the server. Only supported by the asynchronous implementation.
+    /// </summary>
+    public bool OpenRunsQuery { get; set; }
+}

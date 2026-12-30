@@ -69,6 +69,13 @@ public sealed class QueueClientAvailableConfigureTests
         yield return () =>
             (
                 false,
+                "The client creation mode cannot be null.",
+                "name",
+                new QueueClientAvailableOptions { QueueName = "test" }
+            );
+        yield return () =>
+            (
+                false,
                 "The mode `13` is not supported.",
                 "name",
                 new QueueClientAvailableOptions { Mode = (QueueClientCreationMode)13, QueueName = "test" }

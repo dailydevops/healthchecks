@@ -15,8 +15,13 @@ using NetEvolve.HealthChecks.Tests.Integration.Internals;
 
 [TestGroup($"{nameof(Azure)}.{nameof(ApplicationInsights)}")]
 [TestGroup("Z02TestGroup")]
+[ClassDataSource<IngestionServer>(Shared = SharedType.PerClass)]
 public class ApplicationInsightsAvailabilityHealthCheckTests : HealthCheckTestBase
 {
+    private readonly IngestionServer _server;
+
+    public ApplicationInsightsAvailabilityHealthCheckTests(IngestionServer server) => _server = server;
+
     [Test]
     public async Task AddApplicationInsightsAvailability_UseOptions_ModeServiceProvider_Healthy(
         CancellationToken cancellationToken = default
@@ -35,7 +40,9 @@ public class ApplicationInsightsAvailabilityHealthCheckTests : HealthCheckTestBa
                 services
                     .AddSingleton(_ => new TelemetryConfiguration
                     {
-                        ConnectionString = "InstrumentationKey=12345678-1234-1234-1234-123456789abc",
+                        ConnectionString = _server.ConnectionString,
+                        DisableOfflineStorage = true,
+                        EnableLiveMetrics = false,
                     })
                     .AddSingleton<TelemetryClient>(),
             cancellationToken: cancellationToken
@@ -69,12 +76,30 @@ public class ApplicationInsightsAvailabilityHealthCheckTests : HealthCheckTestBa
                 _ = healthChecks.AddApplicationInsightsAvailability("AppInsightsConnectionStringHealthy", options =>
                 {
                     options.Mode = ApplicationInsightsClientCreationMode.ConnectionString;
-                    options.ConnectionString =
-                        "InstrumentationKey=12345678-1234-1234-1234-123456789abc;IngestionEndpoint=https://westus-0.in.applicationinsights.azure.com/";
+                    options.ConnectionString = _server.ConnectionString;
                     options.Timeout = 10000;
                 });
             },
             HealthStatus.Healthy,
+            cancellationToken: cancellationToken
+        );
+
+    [Test]
+    public async Task AddApplicationInsightsAvailability_UseOptions_ModeConnectionString_WithUnknownKey_Unhealthy(
+        CancellationToken cancellationToken = default
+    ) =>
+        await RunAndVerify(
+            healthChecks =>
+            {
+                _ = healthChecks.AddApplicationInsightsAvailability("AppInsightsUnknownKeyUnhealthy", options =>
+                {
+                    options.Mode = ApplicationInsightsClientCreationMode.ConnectionString;
+                    options.ConnectionString =
+                        $"InstrumentationKey=00000000-0000-0000-0000-000000000001;IngestionEndpoint={_server.Endpoint}";
+                    options.Timeout = 10000;
+                });
+            },
+            HealthStatus.Unhealthy,
             cancellationToken: cancellationToken
         );
 
@@ -88,11 +113,12 @@ public class ApplicationInsightsAvailabilityHealthCheckTests : HealthCheckTestBa
                 _ = healthChecks.AddApplicationInsightsAvailability("AppInsightsInstrumentationKeyHealthy", options =>
                 {
                     options.Mode = ApplicationInsightsClientCreationMode.InstrumentationKey;
-                    options.InstrumentationKey = "12345678-1234-1234-1234-123456789abc";
+                    options.InstrumentationKey = IngestionServer.InstrumentationKey;
                     options.Timeout = 10000;
                 });
             },
             HealthStatus.Healthy,
+            serviceBuilder: _server.Intercept,
             cancellationToken: cancellationToken
         );
 
@@ -110,7 +136,7 @@ public class ApplicationInsightsAvailabilityHealthCheckTests : HealthCheckTestBa
                 {
                     {
                         "HealthChecks:ApplicationInsightsAvailability:ConfigurationHealthy:ConnectionString",
-                        "InstrumentationKey=12345678-1234-1234-1234-123456789abc;IngestionEndpoint=https://westus-0.in.applicationinsights.azure.com/"
+                        _server.ConnectionString
                     },
                     {
                         "HealthChecks:ApplicationInsightsAvailability:ConfigurationHealthy:Mode",
@@ -136,7 +162,7 @@ public class ApplicationInsightsAvailabilityHealthCheckTests : HealthCheckTestBa
                 {
                     {
                         "HealthChecks:ApplicationInsightsAvailability:ConfigurationInstrumentationKey:InstrumentationKey",
-                        "12345678-1234-1234-1234-123456789abc"
+                        IngestionServer.InstrumentationKey
                     },
                     {
                         "HealthChecks:ApplicationInsightsAvailability:ConfigurationInstrumentationKey:Mode",
@@ -146,6 +172,7 @@ public class ApplicationInsightsAvailabilityHealthCheckTests : HealthCheckTestBa
                 };
                 _ = config.AddInMemoryCollection(values);
             },
+            serviceBuilder: _server.Intercept,
             cancellationToken: cancellationToken
         );
 

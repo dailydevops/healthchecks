@@ -28,7 +28,8 @@ public sealed record ClickHouseOptions
     /// The SQL command to execute. Default value is defined by <see cref="ClickHouseHealthCheck.DefaultCommand"/>.
     /// </value>
     /// <remarks>
-    /// This property is for internal use only.
+    /// This property is for internal use only. The health check does not execute the command,
+    /// because the client already runs a query on the server to open the connection.
     /// </remarks>
     public string Command { get; internal set; } = ClickHouseHealthCheck.DefaultCommand;
 }

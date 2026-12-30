@@ -18,6 +18,7 @@ dotnet add package NetEvolve.HealthChecks.ClickHouse
 The health check is a liveness check. It checks if the ClickHouse is available and if the database is online.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
+A probe opens a connection, for which the client runs one query on the server.
 The health check never uses a session, the setting `UseSession` of the connection string is ignored.
 
 ### Usage

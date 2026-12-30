@@ -52,6 +52,8 @@ internal sealed partial class CosmosDbAvailableHealthCheck : IDisposable
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        // Also required if a database is configured: the client retries a database read for minutes when the gateway is
+        // unreachable, and in direct mode the read bypasses the gateway. The account read reports this quickly.
         _ = await client.ReadAccountAsync().ConfigureAwait(false);
 
         if (!string.IsNullOrWhiteSpace(options.DatabaseId))

@@ -23,11 +23,11 @@ public sealed class SimpleNotificationServiceHealthCheckTests
         cancellationToken.ThrowIfCancellationRequested();
 
         // Arrange
-        using var client = new PagedClient(TimeSpan.Zero);
+        using var client = new PagedClient();
         var options = new SimpleNotificationServiceOptions { Subscription = "first", Timeout = Timeout.Infinite };
 
         // Act
-        var (isTimely, found) = await SimpleNotificationServiceHealthCheck.FindSubscriptionAsync(
+        var found = await SimpleNotificationServiceHealthCheck.FindSubscriptionAsync(
             client,
             "topic",
             options,
@@ -38,24 +38,23 @@ public sealed class SimpleNotificationServiceHealthCheckTests
         using (Assert.Multiple())
         {
             _ = await Assert.That(found).IsTrue();
-            _ = await Assert.That(isTimely).IsTrue();
             _ = await Assert.That(client.Requests).IsEqualTo(1);
         }
     }
 
     [Test]
-    public async Task FindSubscriptionAsync_WhenEarlierPageIsSlow_ShouldNotBeTimely(
+    public async Task FindSubscriptionAsync_WhenFirstPageDoesNotMatch_ShouldReadNextPage(
         CancellationToken cancellationToken = default
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         // Arrange
-        using var client = new PagedClient(TimeSpan.FromSeconds(1));
-        var options = new SimpleNotificationServiceOptions { Subscription = "second", Timeout = 500 };
+        using var client = new PagedClient();
+        var options = new SimpleNotificationServiceOptions { Subscription = "second", Timeout = Timeout.Infinite };
 
         // Act
-        var (isTimely, found) = await SimpleNotificationServiceHealthCheck.FindSubscriptionAsync(
+        var found = await SimpleNotificationServiceHealthCheck.FindSubscriptionAsync(
             client,
             "topic",
             options,
@@ -66,7 +65,6 @@ public sealed class SimpleNotificationServiceHealthCheckTests
         using (Assert.Multiple())
         {
             _ = await Assert.That(found).IsTrue();
-            _ = await Assert.That(isTimely).IsFalse();
             _ = await Assert.That(client.Requests).IsEqualTo(2);
         }
     }
@@ -83,11 +81,7 @@ public sealed class SimpleNotificationServiceHealthCheckTests
         var options = new SimpleNotificationServiceOptions { TopicName = "topic", Timeout = Timeout.Infinite };
 
         // Act
-        var (_, topicArn) = await SimpleNotificationServiceHealthCheck.FindTopicArnAsync(
-            client,
-            options,
-            cancellationToken
-        );
+        var topicArn = await SimpleNotificationServiceHealthCheck.FindTopicArnAsync(client, options, cancellationToken);
 
         // Assert
         _ = await Assert.That(topicArn).IsEqualTo("arn:topic");
@@ -122,7 +116,7 @@ public sealed class SimpleNotificationServiceHealthCheckTests
         var options = new SimpleNotificationServiceOptions { Subscription = "first", Timeout = Timeout.Infinite };
 
         // Act
-        var (_, found) = await SimpleNotificationServiceHealthCheck.FindSubscriptionAsync(
+        var found = await SimpleNotificationServiceHealthCheck.FindSubscriptionAsync(
             client,
             "topic",
             options,
@@ -133,13 +127,13 @@ public sealed class SimpleNotificationServiceHealthCheckTests
         _ = await Assert.That(found).IsFalse();
     }
 
-    // Returns two pages, only the first one is delayed.
-    private sealed class PagedClient(TimeSpan firstPageDelay)
+    // Returns two pages.
+    private sealed class PagedClient()
         : AmazonSimpleNotificationServiceClient(new AnonymousAWSCredentials(), RegionEndpoint.EUWest1)
     {
         public int Requests { get; private set; }
 
-        public override async Task<ListSubscriptionsByTopicResponse> ListSubscriptionsByTopicAsync(
+        public override Task<ListSubscriptionsByTopicResponse> ListSubscriptionsByTopicAsync(
             ListSubscriptionsByTopicRequest request,
             CancellationToken cancellationToken = default
         )
@@ -147,17 +141,15 @@ public sealed class SimpleNotificationServiceHealthCheckTests
             cancellationToken.ThrowIfCancellationRequested();
 
             var isFirstPage = ++Requests == 1;
-            if (isFirstPage)
-            {
-                await Task.Delay(firstPageDelay, cancellationToken);
-            }
 
-            return new ListSubscriptionsByTopicResponse
-            {
-                HttpStatusCode = HttpStatusCode.OK,
-                NextToken = isFirstPage ? "next" : null,
-                Subscriptions = [new Subscription { SubscriptionArn = isFirstPage ? "arn:first" : "arn:second" }],
-            };
+            return Task.FromResult(
+                new ListSubscriptionsByTopicResponse
+                {
+                    HttpStatusCode = HttpStatusCode.OK,
+                    NextToken = isFirstPage ? "next" : null,
+                    Subscriptions = [new Subscription { SubscriptionArn = isFirstPage ? "arn:first" : "arn:second" }],
+                }
+            );
         }
     }
 

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.AWS.SNS;
@@ -258,6 +259,55 @@ public class SimpleNotificationServiceHealthCheckTests : HealthCheckTestBase
                 },
                 cancellationToken: cancellationToken
             );
+        }
+    }
+
+    [Test]
+    public async Task AddSimpleNotificationService_WhenTopicIsDeleted_ShouldBecomeUnhealthy(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        const string topicName = "DeletedLater";
+        var subscription = "";
+        var services = new ServiceCollection();
+        _ = services
+            .AddLogging()
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
+            .AddHealthChecks()
+            .AddSimpleNotificationService("TestContainer", options =>
+            {
+                options.AccessKey = FlociStackInstance.AccessKey;
+                options.SecretKey = FlociStackInstance.SecretKey;
+                options.ServiceUrl = _instance.ConnectionString;
+                options.TopicName = topicName;
+                options.Subscription = subscription;
+                options.Mode = CreationMode.BasicAuthentication;
+                options.Timeout = 10000;
+            });
+        await using var provider = services.BuildServiceProvider();
+        var service = provider.GetRequiredService<HealthCheckService>();
+
+        // Act
+        HealthReport first;
+        HealthReport second;
+        await using (var created = await _instance.CreateNumberOfSubscriptions(topicName, 1, cancellationToken))
+        {
+            subscription = created.SubscriptionArn;
+            first = await service.CheckHealthAsync(cancellationToken);
+            second = await service.CheckHealthAsync(cancellationToken);
+        }
+
+        var deleted = await service.CheckHealthAsync(cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(first.Status).IsEqualTo(HealthStatus.Healthy);
+            _ = await Assert.That(second.Status).IsEqualTo(HealthStatus.Healthy);
+            _ = await Assert.That(deleted.Status).IsEqualTo(HealthStatus.Unhealthy);
         }
     }
 }
