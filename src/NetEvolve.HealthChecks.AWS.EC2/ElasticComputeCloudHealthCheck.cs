@@ -43,7 +43,7 @@ internal sealed partial class ElasticComputeCloudHealthCheck : IDisposable
             );
         }
 
-        if (response.KeyPairs.Count == 0)
+        if (response.KeyPairs is not { Count: > 0 })
         {
             return HealthCheckUnhealthy(failureStatus, name, $"No key pair with name '{options.KeyName}' found.");
         }
@@ -72,16 +72,20 @@ internal sealed partial class ElasticComputeCloudHealthCheck : IDisposable
 
     private static AmazonEC2Client CreateClient(ElasticComputeCloudOptions options)
     {
-        var config = new AmazonEC2Config { ServiceURL = options.ServiceUrl };
+        var config = new AmazonEC2Config();
+        // Both properties reset each other, even if the assigned value is null.
+        if (!string.IsNullOrWhiteSpace(options.ServiceUrl))
+        {
+            config.ServiceURL = options.ServiceUrl;
+            config.AuthenticationRegion = options.RegionEndpoint?.SystemName;
+        }
+        else if (options.RegionEndpoint is not null)
+        {
+            config.RegionEndpoint = options.RegionEndpoint;
+        }
 
         var credentials = options.GetCredentials();
 
-        return (credentials is not null, options.RegionEndpoint is not null) switch
-        {
-            (true, true) => new AmazonEC2Client(credentials, options.RegionEndpoint),
-            (true, false) => new AmazonEC2Client(credentials, config),
-            (false, true) => new AmazonEC2Client(options.RegionEndpoint),
-            _ => new AmazonEC2Client(config),
-        };
+        return credentials is null ? new AmazonEC2Client(config) : new AmazonEC2Client(credentials, config);
     }
 }

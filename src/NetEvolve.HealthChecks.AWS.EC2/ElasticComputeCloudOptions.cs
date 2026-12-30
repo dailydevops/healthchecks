@@ -21,9 +21,15 @@ public sealed record ElasticComputeCloudOptions
     /// <summary>
     /// Gets or sets the creation mode for the EC2 client.
     /// </summary>
+    /// <remarks>
+    /// Required if <see cref="AccessKey"/> or <see cref="SecretKey"/> is set.
+    /// Without a mode, the default AWS credentials are used.
+    /// </remarks>
     public CreationMode? Mode { get; set; }
 
-    /// <inheritdoc cref="ClientConfig.RegionEndpoint"/>
+    /// <summary>
+    /// Gets or sets the AWS region. If <see cref="ServiceUrl"/> is set as well, the region is only used to sign requests.
+    /// </summary>
     public RegionEndpoint? RegionEndpoint { get; set; }
 
     /// <summary>
@@ -32,7 +38,9 @@ public sealed record ElasticComputeCloudOptions
     public string? SecretKey { get; set; }
 
 #pragma warning disable CA1056 // URI-like properties should not be strings
-    /// <inheritdoc cref="ClientConfig.ServiceURL"/>
+    /// <summary>
+    /// Gets or sets the URL of the service. It takes precedence over the endpoint of <see cref="RegionEndpoint"/>.
+    /// </summary>
     public string? ServiceUrl { get; set; }
 #pragma warning restore CA1056 // URI-like properties should not be strings
 
