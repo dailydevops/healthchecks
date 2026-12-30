@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: DigitalTwinServiceProviderDegraded: Degraded,
+      name: DigitalTwinServiceProviderDegraded,
+      status: Degraded,
+      tags: [
+        azure,
+        digitaltwin,
+        iot
+      ]
+    }
+  ],
+  status: Degraded
+}
