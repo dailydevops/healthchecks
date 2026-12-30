@@ -307,7 +307,7 @@ public sealed class RabbitMQHealthCheckTests
         _ = mockConnection
             .CreateChannelAsync(Any(), Any())
             .ReturnsAsync(
-                (CreateChannelOptions? _, CancellationToken token) =>
+                (CreateChannelOptions? channelOptions, CancellationToken token) =>
                 {
                     _ = opening.TrySetResult();
                     return OpenChannelAsync(mockChannel, openOk, token);
