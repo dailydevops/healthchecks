@@ -91,9 +91,10 @@ internal static class CodeGenerator
                         _ = cb.HealthCheckUnhealthy("Missing configuration.");
                     }
 
+                    // Not every client accepts a token, so a canceled check has to stop waiting on its own.
                     _ = cb.AppendLine()
                         .AppendLine(
-                            "return await ExecuteHealthCheckAsync(name, failureStatus, options, cancellationToken).ConfigureAwait(false);"
+                            "return await ExecuteHealthCheckAsync(name, failureStatus, options, cancellationToken).AsTask().WaitAsync(cancellationToken).ConfigureAwait(false);"
                         );
                 }
                 // The health check service tells a caller cancellation and an expired registration timeout apart.
