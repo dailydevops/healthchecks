@@ -1,5 +1,7 @@
 ﻿namespace NetEvolve.HealthChecks.AWS.EC2;
 
+using System;
+using System.Collections.Concurrent;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,9 +12,11 @@ using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
 [ConfigurableHealthCheck(typeof(ElasticComputeCloudOptions))]
-internal sealed partial class ElasticComputeCloudHealthCheck
+internal sealed partial class ElasticComputeCloudHealthCheck : IDisposable
 {
-    private static async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
+    private readonly ConcurrentDictionary<string, AmazonEC2Client> _clients = new(StringComparer.OrdinalIgnoreCase);
+
+    private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
         HealthStatus failureStatus,
         ElasticComputeCloudOptions options,
@@ -21,7 +25,7 @@ internal sealed partial class ElasticComputeCloudHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var client = CreateClient(options);
+        var client = GetClient(name, options);
 
         var request = new DescribeKeyPairsRequest { KeyNames = [options.KeyName] };
 
@@ -45,6 +49,25 @@ internal sealed partial class ElasticComputeCloudHealthCheck
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    private AmazonEC2Client GetClient(string name, ElasticComputeCloudOptions options)
+    {
+        // GetOrAdd alone can run the factory concurrently and would leak the surplus client.
+        lock (_clients)
+        {
+            return _clients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
+    }
+
+    public void Dispose()
+    {
+        foreach (var client in _clients.Values)
+        {
+            client.Dispose();
+        }
+
+        _clients.Clear();
     }
 
     private static AmazonEC2Client CreateClient(ElasticComputeCloudOptions options)
