@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: FilesShareMissing: File share `missing-share` does not exist.,
+      name: FilesShareMissing,
+      status: Unhealthy,
+      tags: [
+        storage,
+        azure,
+        files
+      ]
+    }
+  ],
+  status: Unhealthy
+}

@@ -1,0 +1,19 @@
+﻿{
+  results: [
+    {
+      description: FilesServiceProviderUnhealthy: Unexpected error.,
+      exception: {
+        message: No service of type `ShareServiceClient` registered.,
+        type: Microsoft.Extensions.Options.OptionsValidationException
+      },
+      name: FilesServiceProviderUnhealthy,
+      status: Unhealthy,
+      tags: [
+        storage,
+        azure,
+        files
+      ]
+    }
+  ],
+  status: Unhealthy
+}
