@@ -3,6 +3,10 @@ namespace NetEvolve.HealthChecks.Tests.Unit.GCP.BigQuery;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Google.Api.Gax;
+using Google.Apis.Bigquery.v2.Data;
+using Google.Cloud.BigQuery.V2;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NetEvolve.Extensions.TUnit;
@@ -81,6 +85,66 @@ public sealed class BigQueryHealthCheckTests
         {
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert.That(result.Description).IsEqualTo($"{TestName}: Missing configuration.");
+        }
+    }
+
+    [Test]
+    [Arguments(0, HealthStatus.Unhealthy)]
+    [Arguments(1, HealthStatus.Healthy)]
+    public async Task CheckHealthAsync_WhenResponseContainsItems_ShouldReturnExpectedStatus(
+        int count,
+        HealthStatus expected,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        using var client = new StaticBigQueryClient(count);
+        var services = new ServiceCollection();
+        _ = services.AddSingleton<BigQueryClient>(client);
+        _ = services.Configure<BigQueryOptions>(TestName, options =>
+        {
+            options.Timeout = Timeout.Infinite;
+        });
+        await using var serviceProvider = services.BuildServiceProvider();
+        var check = new BigQueryHealthCheck(
+            serviceProvider,
+            serviceProvider.GetRequiredService<IOptionsMonitor<BigQueryOptions>>()
+        );
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, null, null),
+        };
+
+        // Act
+        var result = await check.CheckHealthAsync(context, cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Status).IsEqualTo(expected);
+            _ = await Assert.That(result.Exception).IsNull();
+        }
+    }
+
+    private sealed class StaticBigQueryClient(int count) : BigQueryClient
+    {
+        public override PagedAsyncEnumerable<DatasetList, BigQueryDataset> ListDatasetsAsync(
+            ListDatasetsOptions options = null!
+        ) => new StaticPages(count);
+    }
+
+    private sealed class StaticPages(int count) : PagedAsyncEnumerable<DatasetList, BigQueryDataset>
+    {
+        public override Task<Page<BigQueryDataset>> ReadPageAsync(
+            int pageSize,
+            CancellationToken cancellationToken = default
+        )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult(new Page<BigQueryDataset>(new BigQueryDataset[count], string.Empty));
         }
     }
 }

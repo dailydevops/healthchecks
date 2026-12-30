@@ -30,19 +30,13 @@ internal sealed partial class PubSubHealthCheck
         var projectName = new ProjectName(options.ProjectName);
 
         // Attempt a lightweight operation with timeout
-        var (isTimelyResponse, result) = await Task.Run(
-                async () =>
-                {
-                    var result = client.ListTopicsAsync(projectName);
-                    var topics = await result.ReadPageAsync(1, cancellationToken).ConfigureAwait(false);
-                    return topics?.GetEnumerator().MoveNext() ?? false;
-                },
-                cancellationToken
-            )
+        var (isTimelyResponse, topics) = await client
+            .ListTopicsAsync(projectName)
+            .ReadPageAsync(1, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
-        if (!result)
+        if (!topics.GetEnumerator().MoveNext())
         {
             return HealthCheckUnhealthy(failureStatus, name, "Pub/Sub service is not responding as expected.");
         }

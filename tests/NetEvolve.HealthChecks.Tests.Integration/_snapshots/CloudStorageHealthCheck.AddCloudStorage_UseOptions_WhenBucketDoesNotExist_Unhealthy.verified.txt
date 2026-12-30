@@ -1,0 +1,18 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWhenBucketDoesNotExistUnhealthy: Unexpected error.,
+      exception: {
+        message: The service storage has thrown an exception. HttpStatusCode is NotFound. Bucket not found: invalid,
+        type: Google.GoogleApiException
+      },
+      name: TestContainerWhenBucketDoesNotExistUnhealthy,
+      status: Unhealthy,
+      tags: [
+        storage,
+        gcp
+      ]
+    }
+  ],
+  status: Unhealthy
+}
