@@ -11,7 +11,7 @@ public abstract class ContainerBase : IAsyncInitializer, IAsyncDisposable
     protected ContainerBase(string? password)
     {
         var builder = new ElasticsearchBuilder(
-            /*dockerimage*/"elasticsearch:9.5.7"
+            /*dockerimage*/"elasticsearch:9.6.0"
         );
 
         builder = string.IsNullOrWhiteSpace(password)
