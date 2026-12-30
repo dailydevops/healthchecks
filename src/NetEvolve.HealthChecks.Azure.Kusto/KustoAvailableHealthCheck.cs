@@ -1,18 +1,24 @@
 namespace NetEvolve.HealthChecks.Azure.Kusto;
 
 using System;
+using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Kusto.Data;
+using global::Kusto.Data.Common;
 using global::Kusto.Data.Net.Client;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
 [ConfigurableHealthCheck(typeof(KustoAvailableOptions))]
-internal sealed partial class KustoAvailableHealthCheck
+internal sealed partial class KustoAvailableHealthCheck : IDisposable
 {
-    private static async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
+    private readonly ConcurrentDictionary<string, ICslQueryProvider> _queryProviders = new(
+        StringComparer.OrdinalIgnoreCase
+    );
+
+    private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
         HealthStatus failureStatus,
         KustoAvailableOptions options,
@@ -21,10 +27,7 @@ internal sealed partial class KustoAvailableHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var connectionString = GetConnectionString(options);
-        var kcsb = new KustoConnectionStringBuilder(connectionString);
-        using var queryProvider = KustoClientFactory.CreateCslQueryProvider(kcsb);
-
+        var queryProvider = GetQueryProvider(name, options);
         var databaseName = string.IsNullOrWhiteSpace(options.DatabaseName) ? "NetDefaultDB" : options.DatabaseName;
 
         var (isTimelyResponse, result) = await queryProvider
@@ -32,12 +35,40 @@ internal sealed partial class KustoAvailableHealthCheck
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
-        if (result is null)
+        using var reader = result;
+
+        if (reader is null)
         {
             return HealthCheckUnhealthy(failureStatus, name, "Kusto query returned no result.");
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    private ICslQueryProvider GetQueryProvider(string name, KustoAvailableOptions options)
+    {
+        // GetOrAdd alone can run the factory concurrently and would leak the surplus query provider.
+        lock (_queryProviders)
+        {
+            return _queryProviders.GetOrAdd(
+                name,
+                static (_, options) =>
+                    KustoClientFactory.CreateCslQueryProvider(
+                        new KustoConnectionStringBuilder(GetConnectionString(options))
+                    ),
+                options
+            );
+        }
+    }
+
+    void IDisposable.Dispose()
+    {
+        foreach (var queryProvider in _queryProviders.Values)
+        {
+            queryProvider.Dispose();
+        }
+
+        _queryProviders.Clear();
     }
 
     private static string GetConnectionString(KustoAvailableOptions options)

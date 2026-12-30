@@ -1,5 +1,7 @@
 ﻿namespace NetEvolve.HealthChecks.AWS.SQS;
 
+using System;
+using System.Collections.Concurrent;
 using System.Net;
 using Amazon.SQS;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -7,9 +9,11 @@ using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
 [ConfigurableHealthCheck(typeof(SimpleQueueServiceOptions))]
-internal sealed partial class SimpleQueueServiceHealthCheck
+internal sealed partial class SimpleQueueServiceHealthCheck : IDisposable
 {
-    private static async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
+    private readonly ConcurrentDictionary<string, AmazonSQSClient> _clients = new(StringComparer.OrdinalIgnoreCase);
+
+    private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
         HealthStatus failureStatus,
         SimpleQueueServiceOptions options,
@@ -18,7 +22,7 @@ internal sealed partial class SimpleQueueServiceHealthCheck
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var client = CreateClient(options);
+        var client = GetClient(name, options);
         var (isTimelyResponse, response) = await client
             .GetQueueUrlAsync(options.QueueName, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
@@ -34,6 +38,25 @@ internal sealed partial class SimpleQueueServiceHealthCheck
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    private AmazonSQSClient GetClient(string name, SimpleQueueServiceOptions options)
+    {
+        // GetOrAdd alone can run the factory concurrently and would leak the surplus client.
+        lock (_clients)
+        {
+            return _clients.GetOrAdd(name, static (_, options) => CreateClient(options), options);
+        }
+    }
+
+    void IDisposable.Dispose()
+    {
+        foreach (var client in _clients.Values)
+        {
+            client.Dispose();
+        }
+
+        _clients.Clear();
     }
 
     private static AmazonSQSClient CreateClient(SimpleQueueServiceOptions options)

@@ -28,7 +28,7 @@ $testGroups = Get-ChildItem -Path "tests/NetEvolve.HealthChecks.Tests.Integratio
 
   # Also validate that each direct subdirectory has a .testgroup file, excluding nested ones and the folder bin, obj, _snapshots and Internals
   Get-ChildItem -Path $projectDir -Directory | Where-Object {
-    $_.Name -notin @("bin", "obj", "_snapshots", "Internals", "Apache", "AWS", "Azure", "GCP")
+    $_.Name -notin @("bin", "obj", "_snapshots", "Internals", "Apache", "AWS", "Azure", "GCP", "OCI")
   } | ForEach-Object {
     $nestedTestGroupFile = Join-Path -Path $_.FullName -ChildPath ".testgroup"
     if (-Not (Test-Path -Path $nestedTestGroupFile)) {

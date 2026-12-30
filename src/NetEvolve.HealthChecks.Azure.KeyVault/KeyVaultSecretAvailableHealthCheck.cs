@@ -29,10 +29,14 @@ internal sealed partial class KeyVaultSecretAvailableHealthCheck
 
         var secretClient = GetSecretClient(name, options, _serviceProvider);
 
-        var (isTimelyResponse, result) = await secretClient
+#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
+        await using var enumerator = secretClient
             .GetPropertiesOfSecretsAsync(cancellationToken: cancellationToken)
             .AsPages(pageSizeHint: 1)
-            .GetAsyncEnumerator(cancellationToken)
+            .GetAsyncEnumerator(cancellationToken);
+#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
+
+        var (isTimelyResponse, result) = await enumerator
             .MoveNextAsync()
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);

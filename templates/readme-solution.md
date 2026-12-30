@@ -262,6 +262,17 @@ All communication related to bugs, features, and project coordination occurs thr
 - **Issues**: Report bugs or request features on [GitHub Issues](https://github.com/dailydevops/YourRepo/issues)
 - **Documentation**: Read the full documentation in this repository
 
+## Further reading
+
+<!--
+Link one or two articles from https://daily-devops.net that fit this solution.
+Use absolute URLs and add a short description (one line each).
+Remove this section if there is no matching article.
+Replace the example entry with an actual article.
+-->
+
+- [Article title](https://daily-devops.net/posts/article-slug/): what readers learn from it
+
 ## License
 
 <!--
@@ -275,4 +286,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 > [!NOTE]
 > **Made with ❤️ by the NetEvolve Team**
-> Visit us at [https://www.daily-devops.net](https://www.daily-devops.net) for more information about our services and solutions.
+> Visit us at [https://daily-devops.net](https://daily-devops.net) for more information about our services and solutions.
