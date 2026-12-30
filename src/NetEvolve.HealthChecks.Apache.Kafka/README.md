@@ -22,8 +22,8 @@ If the cluster is not reachable, the health check will return `Unhealthy`.
 Every execution of the health check writes a message with the key and the value `HealthCheck` to the configured topic and needs its delivery report as confirmation.
 - The client needs write permission for the topic.
 - Use a dedicated topic with a short retention. Otherwise, the consumers of the topic receive these messages.
-- With `Mode` set to `Create`, the health check creates its own producer from `Configuration`, which is required in this mode. Delivery reports are always enabled for the producer of the health check, regardless of `EnableDeliveryReports`.
-- With `Mode` set to `ServiceProvider`, which is the default, the health check uses the `IProducer<string, string>` that is registered in the service collection, and ignores `Configuration`. The registered producer must have delivery reports enabled, which is the default of `Confluent.Kafka`. Otherwise, the health check always returns `Unhealthy`.
+- With `Mode` set to `Create`, the health check creates its own producer from `Configuration`, which is required in this mode. Delivery reports are always enabled for the producer of the health check, regardless of `EnableDeliveryReports`. Unless `MessageTimeoutMs` is configured, an undelivered message is discarded after 30 seconds, or after the configured timeout if that is longer. With a timeout of `-1`, the default of the client applies.
+- With `Mode` set to `ServiceProvider`, which is the default, the health check uses the `IProducer<string, string>` that is registered in the service collection, and ignores `Configuration`. The registered producer must have delivery reports enabled, which is the default of `Confluent.Kafka`. Otherwise, the health check always returns `Unhealthy`. While the cluster is not reachable, every execution leaves a message in the queue of this producer until its `message.timeout.ms` has elapsed, which is 5 minutes by default.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Apache.Kafka` and add the health check to the service collection.

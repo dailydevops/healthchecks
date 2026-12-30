@@ -4,6 +4,11 @@ using NetEvolve.CodeBuilder;
 
 internal static class CodeGenerator
 {
+    /// <summary>
+    /// Upper bound of a probe in milliseconds, unless the configured timeout is longer or infinite.
+    /// </summary>
+    private const string ProbeLimit = "30_000";
+
     public static CSharpCodeBuilder ConfigurableHealthCheck(
         ICandidate candidate,
         Action<CSharpCodeBuilder>? additionalCode = null,
@@ -55,6 +60,9 @@ internal static class CodeGenerator
                     $"private readonly {candidate.OptionsTypeNamespace}.{candidate.OptionsTypeName} _defaultConfiguration = new {candidate.OptionsTypeNamespace}.{candidate.OptionsTypeName}();"
                 )
                 .AppendLine()
+                // Lets the tests reach the limit of a probe without waiting for it.
+                .AppendLine("internal TimeProvider TimeProvider { get; init; } = TimeProvider.System;")
+                .AppendLine()
                 .AppendXmlDocInheritDoc();
 
             using (
@@ -91,11 +99,33 @@ internal static class CodeGenerator
                         _ = cb.HealthCheckUnhealthy("Missing configuration.");
                     }
 
-                    // Not every client accepts a token, so a canceled check has to stop waiting on its own.
                     _ = cb.AppendLine()
+                        .AppendLine("var limit = options.Timeout == global::System.Threading.Timeout.Infinite")
+                        .Indent()
+                        .AppendLine("? global::System.Threading.Timeout.Infinite")
+                        .Indent()
+                        .AppendLine($": Math.Max(options.Timeout, {ProbeLimit});")
+                        .AppendLine("var abort = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);")
+                        // Some clients block the calling thread, so the probe needs its own to be able to stop waiting.
                         .AppendLine(
-                            "return await ExecuteHealthCheckAsync(name, failureStatus, options, cancellationToken).AsTask().WaitAsync(cancellationToken).ConfigureAwait(false);"
+                            "var probe = Task.Run(() => ExecuteHealthCheckAsync(name, failureStatus, options, abort.Token).AsTask(), CancellationToken.None);"
                         );
+                    using (cb.ScopeLine("try"))
+                    {
+                        // Not every client accepts or observes a token, so the check has to stop waiting on its own.
+                        _ = cb.AppendLine(
+                            "return await probe.WaitAsync(TimeSpan.FromMilliseconds(limit), TimeProvider, cancellationToken).ConfigureAwait(false);"
+                        );
+                    }
+                    // A faulted probe means that the client itself threw the exception.
+                    using (cb.ScopeLine("catch (TimeoutException) when (!probe.IsFaulted)"))
+                    {
+                        _ = cb.HealthCheckUnhealthy("No response within the limit of {limit} ms.");
+                    }
+                    using (cb.ScopeLine("finally"))
+                    {
+                        _ = cb.AppendLine("_ = EndProbeAsync(probe, abort);");
+                    }
                 }
                 // The health check service tells a caller cancellation and an expired registration timeout apart.
                 using (
@@ -118,6 +148,8 @@ internal static class CodeGenerator
             }
 
             _ = cb.AppendLine();
+            GenerateEndProbe(cb);
+            _ = cb.AppendLine();
 
             if (additionalCode is not null)
             {
@@ -127,5 +159,22 @@ internal static class CodeGenerator
         _ = cb.AppendLine("#nullable disable");
 
         return cb;
+    }
+
+    /// <summary>
+    /// Cancels a probe that is still running, and observes its exception, because nobody else does.
+    /// </summary>
+    private static void GenerateEndProbe(CSharpCodeBuilder cb)
+    {
+        using (cb.ScopeLine("private static async Task EndProbeAsync(Task probe, CancellationTokenSource abort)"))
+        {
+            using (cb.ScopeLine("using (abort)"))
+            using (cb.ScopeLine("if (!probe.IsCompleted)"))
+            {
+                // Callbacks of the client can block, so they must not run on the thread of the check.
+                _ = cb.AppendLine("await abort.CancelAsync().ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);");
+            }
+            _ = cb.AppendLine("await probe.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);");
+        }
     }
 }

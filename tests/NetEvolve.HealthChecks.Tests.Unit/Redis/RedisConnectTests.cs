@@ -42,15 +42,20 @@ public sealed class RedisConnectTests
         );
         using var caller = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
-        // Act
-        var probe = check.CheckHealthAsync(CreateContext(check), caller.Token);
-        await caller.CancelAsync();
-        var first = await Task.WhenAny(probe, Task.Delay(TimeSpan.FromSeconds(3), cancellationToken));
-        var stoppedWaiting = ReferenceEquals(first, probe);
         var connections = (IDictionary)
             typeof(RedisHealthCheck)
                 .GetField("_connections", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .GetValue(check)!;
+
+        // Act
+        var probe = check.CheckHealthAsync(CreateContext(check), caller.Token);
+        while (connections.Count == 0)
+        {
+            await Task.Delay(10, cancellationToken);
+        }
+        await caller.CancelAsync();
+        var first = await Task.WhenAny(probe, Task.Delay(TimeSpan.FromSeconds(3), cancellationToken));
+        var stoppedWaiting = ReferenceEquals(first, probe);
         var sharedConnects = connections.Count;
 
         // Cleanup, ends at the latest with the connect timeout of the client
