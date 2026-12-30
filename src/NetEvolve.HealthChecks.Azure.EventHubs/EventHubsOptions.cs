@@ -23,6 +23,9 @@ public sealed record EventHubsOptions
     /// <summary>
     /// Gets or sets the name of the Event Hub to check.
     /// </summary>
+    /// <remarks>
+    /// When <see cref="Mode"/> is <see cref="ClientCreationMode.ServiceProvider"/>, the name must match the Event Hub of the registered <c>EventHubProducerClient</c>, ignoring case.
+    /// </remarks>
     public string? EventHubName { get; set; }
 
     /// <summary>
