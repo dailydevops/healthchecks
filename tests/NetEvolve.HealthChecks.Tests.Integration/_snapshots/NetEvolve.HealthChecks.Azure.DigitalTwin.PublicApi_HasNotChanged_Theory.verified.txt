@@ -1,0 +1,21 @@
+﻿namespace NetEvolve.HealthChecks.Azure.DigitalTwin
+{
+    public enum ClientCreationMode
+    {
+        ServiceProvider = 0,
+        DefaultAzureCredentials = 1,
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddAzureDigitalTwin([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Azure.DigitalTwin.DigitalTwinAvailableOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class DigitalTwinAvailableOptions : System.IEquatable<NetEvolve.HealthChecks.Azure.DigitalTwin.DigitalTwinAvailableOptions>
+    {
+        public DigitalTwinAvailableOptions() { }
+        public System.Action<Azure.DigitalTwins.Core.DigitalTwinsClientOptions>? ConfigureClientOptions { get; set; }
+        public string? KeyedService { get; set; }
+        public NetEvolve.HealthChecks.Azure.DigitalTwin.ClientCreationMode? Mode { get; set; }
+        public System.Uri? ServiceUri { get; set; }
+        public int Timeout { get; set; }
+    }
+}
