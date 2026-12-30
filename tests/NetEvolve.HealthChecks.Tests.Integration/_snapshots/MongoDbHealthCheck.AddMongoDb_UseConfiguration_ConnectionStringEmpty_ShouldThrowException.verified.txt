@@ -3,7 +3,7 @@
     {
       description: TestNoValues: Unexpected error.,
       exception: {
-        message: No service for type 'MongoDB.Driver.MongoClient' has been registered.,
+        message: No service for type 'MongoDB.Driver.IMongoClient' has been registered.,
         type: System.InvalidOperationException
       },
       name: TestNoValues,

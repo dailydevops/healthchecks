@@ -2,6 +2,7 @@ namespace NetEvolve.HealthChecks.Tests.Unit.Internals;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,12 +19,14 @@ public sealed class EmptyKeyedServiceTests
     private const string TestName = "Test";
 
     [Test]
-    public async Task Validate_WhenKeyedServiceIsEmptyAndUnkeyedClientIsRegistered_Succeeds()
+    [Arguments("")]
+    [Arguments("key")]
+    public async Task Validate_WhenClientIsRegisteredForKeyedService_Succeeds(string keyedService)
     {
         // Arrange
         var address = new Uri("http://localhost");
         var configuration = new ConfigurationBuilder().Build();
-        var services = new ServiceCollection();
+        IServiceCollection services = new ServiceCollection();
         _ = services
             .AddSingleton(_ => new global::ArangoDBNetStandard.ArangoDBClient(
                 global::ArangoDBNetStandard.Transport.Http.HttpApiTransport.UsingNoAuth(address)
@@ -33,6 +36,15 @@ public sealed class EmptyKeyedServiceTests
             .AddSingleton(_ => new global::Meilisearch.MeilisearchClient("http://localhost"))
             .AddSingleton(_ => new global::OpenSearch.Client.OpenSearchClient(address))
             .AddSingleton(_ => new global::Seq.Api.SeqConnection("http://localhost", "test"));
+        foreach (var descriptor in services.ToArray())
+        {
+            services.Add(
+                ServiceDescriptor.KeyedSingleton(descriptor.ServiceType, "key", (innerProvider, _) =>
+                    descriptor.ImplementationFactory!(innerProvider)
+                )
+            );
+        }
+
         await using var provider = services.BuildServiceProvider();
 
         // Act
@@ -40,27 +52,27 @@ public sealed class EmptyKeyedServiceTests
         {
             ["ArangoDb"] = new ArangoDbConfigure(configuration, provider).Validate(
                 TestName,
-                new ArangoDbOptions { KeyedService = string.Empty }
+                new ArangoDbOptions { KeyedService = keyedService }
             ),
             ["Elasticsearch"] = new ElasticsearchConfigure(configuration, provider).Validate(
                 TestName,
-                new ElasticsearchOptions { KeyedService = string.Empty }
+                new ElasticsearchOptions { KeyedService = keyedService }
             ),
             ["Keycloak"] = new KeycloakConfigure(configuration, provider).Validate(
                 TestName,
-                new KeycloakOptions { KeyedService = string.Empty }
+                new KeycloakOptions { KeyedService = keyedService }
             ),
             ["Meilisearch"] = new MeilisearchConfigure(configuration, provider).Validate(
                 TestName,
-                new MeilisearchOptions { KeyedService = string.Empty }
+                new MeilisearchOptions { KeyedService = keyedService }
             ),
             ["OpenSearch"] = new OpenSearchConfigure(configuration, provider).Validate(
                 TestName,
-                new OpenSearchOptions { KeyedService = string.Empty }
+                new OpenSearchOptions { KeyedService = keyedService }
             ),
             ["Seq"] = new SeqConfigure(configuration, provider).Validate(
                 TestName,
-                new SeqOptions { KeyedService = string.Empty }
+                new SeqOptions { KeyedService = keyedService }
             ),
         };
 
