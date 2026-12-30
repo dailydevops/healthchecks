@@ -3,7 +3,8 @@
 using global::ClickHouse.Client.ADO;
 using SourceGenerator.Attributes;
 
-[GenerateSqlHealthCheck(typeof(ClickHouseConnection), typeof(ClickHouseOptions), true)]
+// The client queries the version and the time zone of the server to open a connection, a second query proves nothing more.
+[GenerateSqlHealthCheck(typeof(ClickHouseConnection), typeof(ClickHouseOptions), true, OpenRunsQuery = true)]
 internal sealed partial class ClickHouseHealthCheck
 {
     /// <summary>
