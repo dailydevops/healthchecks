@@ -31,10 +31,7 @@ internal sealed partial class GarnetHealthCheck : IDisposable
 
         var connection = GetConnection(name, options, _serviceProvider);
 
-        await EnsureConnectedAsync(connection, cancellationToken).ConfigureAwait(false);
-
-        var (isTimelyResponse, result) = await connection
-            .PingAsync(cancellationToken)
+        var (isTimelyResponse, result) = await ConnectAndPingAsync(connection, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
@@ -48,6 +45,15 @@ internal sealed partial class GarnetHealthCheck : IDisposable
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    private async Task<string> ConnectAndPingAsync(GarnetClient connection, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await EnsureConnectedAsync(connection, cancellationToken).ConfigureAwait(false);
+
+        return await connection.PingAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task EnsureConnectedAsync(GarnetClient connection, CancellationToken cancellationToken)
