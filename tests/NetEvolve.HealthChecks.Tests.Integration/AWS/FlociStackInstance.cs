@@ -8,6 +8,8 @@ using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 using Amazon.EC2;
 using Amazon.EC2.Model;
+using Amazon.Kinesis;
+using Amazon.Kinesis.Model;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Amazon.SecretsManager;
@@ -31,6 +33,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
     internal const string QueueName = "test-queue";
     internal const string TableName = "test-table";
     internal const string AlarmName = "test-alarm";
+    internal const string StreamName = "test-stream";
     internal const string ParameterName = "test-parameter";
     internal const string SecretName = "test-secret";
     internal const string DeletedSecretName = "deleted-secret";
@@ -63,6 +66,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
                 CreateDynamoDBDefaults(cancellationToken),
                 CreateSecretsManagerDefaults(cancellationToken),
                 CreateSystemsManagerDefaults(cancellationToken),
+                CreateKinesisDefaults(cancellationToken),
                 CreateCloudWatchDefaults(cancellationToken)
             )
             .ConfigureAwait(false);
@@ -310,6 +314,20 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
                 },
                 cancellationToken
             )
+            .ConfigureAwait(false);
+    }
+
+    private async Task CreateKinesisDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var client = new AmazonKinesisClient(
+            AccessKey,
+            SecretKey,
+            new AmazonKinesisConfig { ServiceURL = ConnectionString }
+        );
+        _ = await client
+            .CreateStreamAsync(new CreateStreamRequest { StreamName = StreamName, ShardCount = 1 }, cancellationToken)
             .ConfigureAwait(false);
     }
 }

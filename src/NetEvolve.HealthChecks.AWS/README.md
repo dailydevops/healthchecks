@@ -9,6 +9,7 @@ This bundle package provides health checks for various AWS services. For specifi
 
 ## Supported AWS Services
 
+- [Amazon Kinesis Data Streams](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.Kinesis/)
 - [AWS CloudWatch](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.CloudWatch/)
 - [AWS DynamoDB](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.DynamoDB/)
 - [AWS Elastic Compute Cloud (EC2)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.EC2/)

@@ -33,6 +33,7 @@ internal static class HealthCheckArchitecture
             typeof(AWS.SNS.SimpleNotificationServiceHealthCheck).Assembly,
             typeof(AWS.SQS.SecretsManagerHealthCheck).Assembly,
             typeof(AWS.SQS.SecretsManagerHealthCheck).Assembly,
+            typeof(AWS.SQS.SecretsManagerHealthCheck).Assembly,
             typeof(AWS.SQS.SimpleQueueServiceHealthCheck).Assembly,
             // Azure
             typeof(Azure.ApplicationInsights.ApplicationInsightsAvailabilityHealthCheck).Assembly,

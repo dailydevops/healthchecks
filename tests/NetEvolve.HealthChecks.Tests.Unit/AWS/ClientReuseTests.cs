@@ -9,6 +9,7 @@ using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.AWS.CloudWatch;
 using NetEvolve.HealthChecks.AWS.DynamoDB;
 using NetEvolve.HealthChecks.AWS.EC2;
+using NetEvolve.HealthChecks.AWS.Kinesis;
 using NetEvolve.HealthChecks.AWS.S3;
 using NetEvolve.HealthChecks.AWS.SecretsManager;
 using NetEvolve.HealthChecks.AWS.SNS;
@@ -22,6 +23,7 @@ public sealed class ClientReuseTests
     [Arguments(typeof(CloudWatchHealthCheck), typeof(CloudWatchOptions))]
     [Arguments(typeof(DynamoDbHealthCheck), typeof(DynamoDbOptions))]
     [Arguments(typeof(ElasticComputeCloudHealthCheck), typeof(ElasticComputeCloudOptions))]
+    [Arguments(typeof(KinesisHealthCheck), typeof(KinesisOptions))]
     [Arguments(typeof(SecretsManagerHealthCheck), typeof(SecretsManagerOptions))]
     [Arguments(typeof(SimpleNotificationServiceHealthCheck), typeof(SimpleNotificationServiceOptions))]
     [Arguments(typeof(SimpleQueueServiceHealthCheck), typeof(SimpleQueueServiceOptions))]
