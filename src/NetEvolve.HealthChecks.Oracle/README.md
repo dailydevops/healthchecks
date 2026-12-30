@@ -18,7 +18,7 @@ dotnet add package NetEvolve.HealthChecks.Oracle
 The health check is a liveness check. It checks if the Oracle database is available and if the database is online.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
-If the server does not answer, the health check will return `Unhealthy` after the `Connection Timeout` of the connection string, or after the configured timeout if that is longer. A `Connection Timeout` of `0` disables this limit.
+If the server does not answer, the health check will return `Unhealthy` after the `Connection Timeout` of the connection string, or after the configured timeout if that is longer. In any case, it stops waiting after 30 seconds, unless the configured timeout is longer or `-1`.
 A short `Connection Timeout` is recommended, because an abandoned connection attempt occupies a thread until the driver gives up.
 
 ### Usage

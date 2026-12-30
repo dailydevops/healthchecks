@@ -25,9 +25,9 @@ using System.Diagnostics.CodeAnalysis;
 /// A value indicating whether the generated implementation should use asynchronous database operations.
 /// When <see langword="true"/>, the generated code uses <see langword="async"/>/<see langword="await"/> patterns with methods like
 /// <c>OpenAsync</c>, <c>ExecuteNonQueryAsync</c>, and includes <c>await using</c> for resource disposal.
-/// It also integrates timeout handling via <c>WithTimeoutAsync</c>.
+/// It stops waiting after the connection timeout, or after the configured timeout if that is longer.
 /// When <see langword="false"/>, the generated code uses synchronous operations (<c>Open</c>, <c>ExecuteNonQuery</c>)
-/// with traditional <see langword="using"/> statements and <c>Stopwatch</c>-based timeout validation.
+/// with traditional <see langword="using"/> statements. Only the general limit of all probes ends the wait.
 /// Choose <see langword="true"/> for modern async database providers and better scalability, or <see langword="false"/>
 /// for legacy providers or environments where async operations are not supported or necessary.
 /// </param>
