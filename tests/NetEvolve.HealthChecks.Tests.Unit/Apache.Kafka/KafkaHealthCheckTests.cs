@@ -1,6 +1,8 @@
 ﻿namespace NetEvolve.HealthChecks.Tests.Unit.Apache.Kafka;
 
 using System;
+using System.Collections.Concurrent;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Confluent.Kafka;
@@ -158,5 +160,105 @@ public sealed class KafkaHealthCheckTests
             _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert.That(result.Description).Contains("delivery reports");
         }
+    }
+
+    [Test]
+    [Arguments(true, 1)]
+    [Arguments(false, 2)]
+    public async Task CheckHealthAsync_WhenProduceFails_ShouldReplaceProducerOnlyAfterFatalError(
+        bool isFatal,
+        int expectedCalls,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var options = new KafkaOptions
+        {
+            Mode = ProducerHandleMode.Create,
+            Topic = "health",
+            Timeout = 10_000,
+            // Nothing listens on this port. The replacement producer gives up after one second.
+            Configuration = new ProducerConfig { BootstrapServers = "127.0.0.1:1", MessageTimeoutMs = 1000 },
+        };
+        var optionsMonitor = IOptionsMonitor<KafkaOptions>.Mock();
+        _ = optionsMonitor.Get(TestName).Returns(options);
+        using var check = new KafkaHealthCheck(IServiceProvider.Mock(), optionsMonitor);
+        var producer = CreateFailingProducer(isFatal);
+
+        // A fatal error cannot be provoked without a broker, so the producer is placed in the cache.
+        var producers =
+            (ConcurrentDictionary<string, IProducer<string, string>>)
+                typeof(KafkaHealthCheck)
+                    .GetField("_producers", BindingFlags.Instance | BindingFlags.NonPublic)!
+                    .GetValue(check)!;
+        producers[TestName] = producer.Object;
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, null, null),
+        };
+
+        // Act
+        var first = await check.CheckHealthAsync(context, cancellationToken);
+        var second = await check.CheckHealthAsync(context, cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(first.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(second.Status).IsEqualTo(HealthStatus.Unhealthy);
+        }
+
+        producer
+            .ProduceAsync(Any<string>(), Any<Message<string, string>>(), Any<CancellationToken>())
+            .WasCalled(Times.Exactly(expectedCalls));
+        producer.Dispose().WasCalled(isFatal ? Times.Once : Times.Never);
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenRegisteredProducerFailsFatally_ShouldNotDisposeProducer(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var producer = CreateFailingProducer(isFatal: true);
+        var serviceProvider = IServiceProvider.Mock();
+        _ = serviceProvider.GetService(Any<Type>()).Returns(producer.Object);
+        var optionsMonitor = IOptionsMonitor<KafkaOptions>.Mock();
+        _ = optionsMonitor.Get(TestName).Returns(new KafkaOptions { Topic = "health", Timeout = 10_000 });
+        using var check = new KafkaHealthCheck(serviceProvider, optionsMonitor);
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, null, null),
+        };
+
+        // Act
+        var result = await check.CheckHealthAsync(context, cancellationToken);
+
+        // Assert
+        _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
+        producer.Dispose().WasCalled(Times.Never);
+    }
+
+    private static Mock<IProducer<string, string>> CreateFailingProducer(bool isFatal)
+    {
+        var producer = IProducer<string, string>.Mock();
+        _ = producer
+            .ProduceAsync(Any<string>(), Any<Message<string, string>>(), Any<CancellationToken>())
+            .Throws(
+                new ProduceException<string, string>(
+                    new Error(
+                        isFatal ? ErrorCode.Local_Fatal : ErrorCode.Local_MsgTimedOut,
+                        "Simulated error.",
+                        isFatal
+                    ),
+                    new DeliveryResult<string, string>()
+                )
+            );
+
+        return producer;
     }
 }

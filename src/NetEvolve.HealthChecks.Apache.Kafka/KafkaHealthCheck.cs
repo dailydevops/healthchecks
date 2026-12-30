@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
@@ -37,10 +38,20 @@ internal sealed partial class KafkaHealthCheck : IDisposable
 
         var producer = GetProducer(name, options, _serviceProvider);
 
-        var (isTimelyResponse, result) = await producer
-            .ProduceAsync(options.Topic, _message, cancellationToken)
-            .WithTimeoutAsync(options.Timeout, cancellationToken)
-            .ConfigureAwait(false);
+        bool isTimelyResponse;
+        DeliveryResult<string, string> result;
+        try
+        {
+            (isTimelyResponse, result) = await producer
+                .ProduceAsync(options.Topic, _message, cancellationToken)
+                .WithTimeoutAsync(options.Timeout, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (KafkaException ex) when (ex.Error.IsFatal && options.Mode == ProducerHandleMode.Create)
+        {
+            RemoveProducer(name, producer);
+            throw;
+        }
 
         if (result.Status == PersistenceStatus.NotPersisted)
         {
@@ -66,6 +77,22 @@ internal sealed partial class KafkaHealthCheck : IDisposable
         lock (_producers)
         {
             return _producers.GetOrAdd(name, static (_, options) => CreateProducer(options), options);
+        }
+    }
+
+    /// <summary>
+    /// Removes a producer after a fatal error, because it rejects every further message.
+    /// </summary>
+    private void RemoveProducer(string name, IProducer<string, string> producer)
+    {
+        // A parallel probe may already have replaced the producer, so only this instance is removed.
+        if (_producers.TryRemove(KeyValuePair.Create(name, producer)))
+        {
+            using (producer)
+            {
+                // Completes the pending messages of parallel probes, they would wait forever otherwise.
+                _ = producer.Flush(TimeSpan.FromSeconds(5));
+            }
         }
     }
 
