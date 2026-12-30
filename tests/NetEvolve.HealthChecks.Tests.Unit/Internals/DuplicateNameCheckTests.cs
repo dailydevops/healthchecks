@@ -31,20 +31,18 @@ public sealed class DuplicateNameCheckTests
     }
 
     [Test]
-    public async Task Add_WhenNameIsUsedByOtherType_DisposesServiceProvider()
+    public async Task Add_WhenNameIsUsedByOtherType_ThrowsArgumentException()
     {
         // Arrange
-        var isDisposed = false;
-        var services = new ServiceCollection();
-        _ = services.AddSingleton(_ => new DisposeCallback(() => isDisposed = true));
-        var builder = services
+        var isFactoryInvoked = false;
+        var builder = new ServiceCollection()
             .AddHealthChecks()
             .Add(
                 new HealthCheckRegistration(
                     "Test",
-                    provider =>
+                    _ =>
                     {
-                        _ = provider.GetRequiredService<DisposeCallback>();
+                        isFactoryInvoked = true;
                         return IHealthCheck.Mock();
                     },
                     null,
@@ -53,14 +51,10 @@ public sealed class DuplicateNameCheckTests
             );
 
         // Act
-        _ = builder.AddSQLite("test");
+        void Act() => builder.AddSQLite("test");
 
         // Assert
-        _ = await Assert.That(isDisposed).IsTrue();
-    }
-
-    private sealed class DisposeCallback(Action callback) : IDisposable
-    {
-        public void Dispose() => callback();
+        _ = Assert.Throws<ArgumentException>("name", Act);
+        _ = await Assert.That(isFactoryInvoked).IsFalse();
     }
 }

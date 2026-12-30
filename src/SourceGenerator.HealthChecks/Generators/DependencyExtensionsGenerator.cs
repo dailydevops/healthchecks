@@ -73,23 +73,9 @@ internal sealed class DependencyExtensionsGenerator : IIncrementalGenerator
                     _ = builder.AppendLine("configureOptions.Configure(options);");
                 }
 
-                _ = builder.AppendLine(
-                    "var registrations = options.Registrations.Where(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).ToArray();"
-                );
-
-                using (builder.ScopeLine("if (registrations.Length == 0)"))
-                {
-                    _ = builder.AppendLine("return;");
-                }
-
-                // Building a service provider is expensive, it is only required to compare the types.
-                _ = builder
-                    .AppendLine("using var serviceProvider = builder.Services.BuildServiceProvider();")
-                    .AppendLine("using var scope = serviceProvider.CreateScope();");
-
                 using (
                     builder.ScopeLine(
-                        "if (registrations.Any(x => x.Factory(scope.ServiceProvider).GetType() == typeof(T)))"
+                        "if (options.Registrations.Any(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))"
                     )
                 )
                 {
