@@ -47,7 +47,8 @@ The configuration looks like this:
     "Odbc": {
       "<name>": {
         "ConnectionString": "<connection string>",
-        "Timeout": "<timeout>" // optional, default is 100 milliseconds
+        "Timeout": "<timeout>", // optional, default is 100 milliseconds
+        "Command": "<command>" // optional, default is "SELECT 1;"
       }
     }
   }
@@ -63,8 +64,14 @@ builder.AddOdbc("<name>", options =>
 {
     options.ConnectionString = "<connection string>";
     options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.Command = "<command>"; // optional, default is "SELECT 1;"
 });
 ```
+
+### Custom command
+Not every data source accepts the default command `SELECT 1;`. Databases that require a `FROM` clause need their own command, for example `SELECT 1 FROM RDB$DATABASE` for Firebird, `SELECT 1 FROM SYSIBM.SYSDUMMY1` for DB2 or `SELECT 1 FROM dual` for Oracle.
+
+:heavy_exclamation_mark: The command is executed as is. Never build it from untrusted input.
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 

@@ -74,6 +74,9 @@ public sealed record ElasticsearchOptions
     /// <remarks>
     /// Defaults to <c>100 milliseconds</c>.
     /// <br/>
+    /// When <see cref="Mode"/> is set to <see cref="ElasticsearchClientCreationMode.UsernameAndPassword"/>, a request is canceled
+    /// 3 seconds after this timeout, or after 1 minute for an infinite timeout, and the next node is used.
+    /// <br/>
     /// Values below <see cref="Timeout.Infinite"/> (-1) are invalid.
     /// </remarks>
     public int Timeout { get; set; } = 100;

@@ -17,6 +17,7 @@ dotnet add package NetEvolve.HealthChecks.OCI.Streaming
 The health check is a liveness check. It reads the metadata of the configured stream. No message is read or written.
 If the operation needs longer than the configured timeout, the health check will return `Degraded`.
 If the stream does not exist, cannot be accessed or is not active, the health check will return `Unhealthy`.
+Every check sends exactly one request. A retry configuration of the registered client does not apply to it.
 
 ## Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.

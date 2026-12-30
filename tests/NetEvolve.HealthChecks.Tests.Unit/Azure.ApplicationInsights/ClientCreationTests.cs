@@ -122,7 +122,7 @@ public sealed class ClientCreationTests
     public async Task GetTelemetryClient_WhenCalledMultipleTimes_ShouldReturnSameInstance()
     {
         // Arrange
-        var clientCreation = new ClientCreation();
+        using var clientCreation = new ClientCreation();
         var options = new ApplicationInsightsAvailabilityOptions
         {
             Mode = ApplicationInsightsClientCreationMode.ConnectionString,

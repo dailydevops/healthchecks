@@ -3,8 +3,8 @@
     {
       description: TestNoValues: Unexpected error.,
       exception: {
-        message: No service for type 'OllamaSharp.OllamaApiClient' has been registered.,
-        type: System.InvalidOperationException
+        message: No service of type `OllamaApiClient` registered. Please execute `services.AddSingleton<OllamaApiClient>()` or set `ClientMode` to `ClientMode.ServiceUrl`.,
+        type: Microsoft.Extensions.Options.OptionsValidationException
       },
       name: TestNoValues,
       status: Unhealthy,

@@ -259,7 +259,7 @@ public sealed class ElasticsearchHealthCheckTests
     }
 
     [Test]
-    public async Task DefaultCommandAsync_WhenServerUnreachable_ShouldReturnFalse(
+    public async Task DefaultCommandAsync_WhenServerUnreachable_ShouldThrow(
         CancellationToken cancellationToken = default
     )
     {
@@ -268,8 +268,8 @@ public sealed class ElasticsearchHealthCheckTests
         using var settings = new ElasticsearchClientSettings(new Uri("http://127.0.0.1:1"));
         var client = new ElasticsearchClient(settings);
 
-        var result = await ElasticsearchHealthCheck.DefaultCommandAsync(client, cancellationToken);
+        async Task Act() => _ = await ElasticsearchHealthCheck.DefaultCommandAsync(client, cancellationToken);
 
-        _ = await Assert.That(result).IsFalse();
+        _ = await Assert.That(Act).ThrowsException();
     }
 }

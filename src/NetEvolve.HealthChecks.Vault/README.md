@@ -14,9 +14,12 @@ dotnet add package NetEvolve.HealthChecks.Vault
 ```
 
 ## Health Check - HashiCorp Vault Liveness
-The health check is a liveness check. It reads the health status of the Vault server. No secret is read, and the check does not need a valid token.
+The health check is a liveness check. It reads the health status of the Vault server. No secret is read, and the token of the client does not need any permission.
 If the operation needs longer than the configured timeout, the health check will return `Degraded`.
 If the server is unreachable, sealed or not initialized, the health check will return `Unhealthy`. A standby node is `Healthy`.
+
+If the client uses an authentication method with a login, for example AppRole, Kubernetes or UserPass, the client logs in before the first request. This login counts toward the timeout.
+If the login fails, the health check will return `Unhealthy`, and the next check logs in again. Vault counts these attempts, so wrong credentials can lock the user if the user lockout is enabled.
 
 ## Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
