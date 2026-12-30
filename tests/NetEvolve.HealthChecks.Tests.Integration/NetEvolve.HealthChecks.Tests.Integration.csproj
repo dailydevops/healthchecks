@@ -28,6 +28,8 @@
     <PackageReference Include="ArangoDBNetStandard" />
     <PackageReference Include="Azure.Data.Tables" />
     <PackageReference Include="Azure.Storage.Queues" />
+    <PackageReference Include="Floci.Testcontainers.Gcp" />
+    <PackageReference Include="Google.Cloud.Storage.V1" />
     <PackageReference Include="Microsoft.Azure.Cosmos" />
     <PackageReference Include="CassandraCSharpDriver" />
     <PackageReference Include="ClickHouse.Client" />
@@ -189,6 +191,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.DB2\NetEvolve.HealthChecks.DB2.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.DuckDB\NetEvolve.HealthChecks.DuckDB.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Elasticsearch\NetEvolve.HealthChecks.Elasticsearch.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.Storage\NetEvolve.HealthChecks.GCP.Storage.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.KurrentDb\NetEvolve.HealthChecks.KurrentDb.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Firebird\NetEvolve.HealthChecks.Firebird.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Garnet\NetEvolve.HealthChecks.Garnet.csproj" />
