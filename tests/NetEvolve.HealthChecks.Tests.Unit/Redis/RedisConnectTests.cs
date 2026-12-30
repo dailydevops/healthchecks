@@ -54,7 +54,9 @@ public sealed class RedisConnectTests
         var sharedConnects = connections.Count;
 
         // Cleanup, ends at the latest with the connect timeout of the client
-        _ = await probe.WaitAsync(cancellationToken);
+        _ = await Assert
+            .That(async () => await probe.WaitAsync(cancellationToken))
+            .Throws<OperationCanceledException>();
 
         // Assert
         using (Assert.Multiple())

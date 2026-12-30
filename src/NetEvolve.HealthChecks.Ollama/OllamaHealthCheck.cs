@@ -10,7 +10,7 @@ using NetEvolve.Extensions.Tasks;
 using OllamaSharp;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(OllamaOptions))]
+[ConfigurableHealthCheck(typeof(OllamaOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class OllamaHealthCheck : IDisposable
 {
     private readonly ConcurrentDictionary<string, OllamaApiClient> _clients = new(StringComparer.OrdinalIgnoreCase);

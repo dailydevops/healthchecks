@@ -1,7 +1,11 @@
 ﻿{
   results: [
     {
-      description: TestNoValues: Missing configuration.,
+      description: TestNoValues: Unexpected error.,
+      exception: {
+        message: No service for type 'Neo4j.Driver.IDriver' has been registered.,
+        type: System.InvalidOperationException
+      },
       name: TestNoValues,
       status: Unhealthy,
       tags: [

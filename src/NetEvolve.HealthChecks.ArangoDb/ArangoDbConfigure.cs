@@ -62,7 +62,7 @@ internal sealed class ArangoDbConfigure : IConfigureNamedOptions<ArangoDbOptions
 
     private ValidateOptionsResult ValidateCreationModeServiceProvider(ArangoDbOptions options)
     {
-        var client = options.KeyedService is null
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
             ? _serviceProvider.GetService<ArangoDBClient>()
             : _serviceProvider.GetKeyedService<ArangoDBClient>(options.KeyedService);
 

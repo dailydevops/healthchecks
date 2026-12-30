@@ -225,4 +225,50 @@ public sealed class InfluxDBHealthCheckTests
             _ = await Assert.That(result.Exception).IsNotNull();
         }
     }
+
+    [Test]
+    [Arguments(10)]
+    [Arguments(Timeout.Infinite)]
+    public async Task CheckHealthAsync_WhenCancelledAfterTimeoutElapsed_ShouldStopWaiting(
+        int timeout,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        // Arrange, the client has no token parameter and never answers
+        using var release = new CancellationTokenSource();
+        var releaseToken = release.Token;
+        var client = IInfluxDBClient.Mock();
+        _ = client
+            .PingAsync()
+            .ReturnsAsync(async () =>
+            {
+                await Task.Delay(Timeout.Infinite, releaseToken);
+                return true;
+            });
+
+        await using var serviceProvider = new ServiceCollection()
+            .AddSingleton<IInfluxDBClient>(client)
+            .BuildServiceProvider();
+        var optionsMonitor = IOptionsMonitor<InfluxDBOptions>.Mock();
+        _ = optionsMonitor.Get(TestName).Returns(new InfluxDBOptions { Timeout = timeout });
+
+        var check = new InfluxDBHealthCheck(serviceProvider, optionsMonitor);
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, HealthStatus.Unhealthy, null),
+        };
+        using var caller = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+        // Act, cancel well after the configured timeout has elapsed
+        var probe = check.CheckHealthAsync(context, caller.Token);
+        await Task.Delay(500, cancellationToken);
+        await caller.CancelAsync();
+        _ = await Task.WhenAny(probe, Task.Delay(TimeSpan.FromSeconds(5), cancellationToken));
+        var stoppedWaiting = probe.IsCompleted;
+        await release.CancelAsync();
+
+        // Assert
+        _ = await Assert.That(stoppedWaiting).IsTrue();
+    }
 }

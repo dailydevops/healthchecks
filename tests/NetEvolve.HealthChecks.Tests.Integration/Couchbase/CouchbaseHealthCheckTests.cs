@@ -197,7 +197,6 @@ public class CouchbaseHealthCheckTests : HealthCheckTestBase
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var cluster = await CreateCluster(cancellationToken).ConfigureAwait(false);
         await RunAndVerify(
             healthChecks => healthChecks.AddCouchbase("TestNoValues"),
             HealthStatus.Unhealthy,
@@ -209,7 +208,6 @@ public class CouchbaseHealthCheckTests : HealthCheckTestBase
                 };
                 _ = config.AddInMemoryCollection(values);
             },
-            serviceBuilder: services => services.AddSingleton(cluster),
             cancellationToken: cancellationToken
         );
     }

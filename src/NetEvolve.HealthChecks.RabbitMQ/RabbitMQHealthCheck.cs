@@ -11,7 +11,7 @@ using SourceGenerator.Attributes;
 /// <summary>
 /// Health check implementation for RabbitMQ, using the <c>RabbitMQ.Client</c> package.
 /// </summary>
-[ConfigurableHealthCheck(typeof(RabbitMQOptions))]
+[ConfigurableHealthCheck(typeof(RabbitMQOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class RabbitMQHealthCheck
 {
     /// <inheritdoc />

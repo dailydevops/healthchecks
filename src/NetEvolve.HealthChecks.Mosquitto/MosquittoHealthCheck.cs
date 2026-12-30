@@ -11,7 +11,7 @@ using SourceGenerator.Attributes;
 /// <summary>
 /// Health check implementation for Mosquitto, using the <c>MQTTnet</c> package.
 /// </summary>
-[ConfigurableHealthCheck(typeof(MosquittoOptions))]
+[ConfigurableHealthCheck(typeof(MosquittoOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class MosquittoHealthCheck
 {
     /// <inheritdoc />

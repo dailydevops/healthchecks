@@ -2,6 +2,14 @@
   results: [
     {
       description: TestInvalidUri: Unexpected Win32 exception,
+      exception: {
+        innerExceptions: [
+          {
+            type: SocketException
+          }
+        ],
+        type: System.Net.Http.HttpRequestException
+      },
       name: TestInvalidUri,
       status: Unhealthy,
       tags: [
