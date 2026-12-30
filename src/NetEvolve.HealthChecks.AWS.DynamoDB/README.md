@@ -16,7 +16,9 @@ dotnet add package NetEvolve.HealthChecks.AWS.DynamoDB
 ```
 
 ## Health Check - AWS DynamoDB Liveness
-The health check verifies that a specified DynamoDB table exists and is accessible by performing a DescribeTable operation.
+The health check verifies that a specified DynamoDB table exists and is accessible by performing a DescribeTable operation. The table has to be `ACTIVE` or `UPDATING`.
+If the service needs longer than the configured timeout to respond, the health check will return `Degraded`.
+If the service is not reachable, or the table does not exist or has any other status, the health check will return `Unhealthy`.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.AWS.DynamoDB` and add the health check to the service collection.

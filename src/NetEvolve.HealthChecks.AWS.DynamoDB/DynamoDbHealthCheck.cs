@@ -43,6 +43,13 @@ internal sealed partial class DynamoDbHealthCheck : IDisposable
             );
         }
 
+        // A table stays readable and writable while it is updated.
+        var status = response.Table.TableStatus;
+        if (status != TableStatus.ACTIVE && status != TableStatus.UPDATING)
+        {
+            return HealthCheckUnhealthy(failureStatus, name, $"Unexpected table status: {status}.");
+        }
+
         return HealthCheckState(isTimelyResponse, name);
     }
 
