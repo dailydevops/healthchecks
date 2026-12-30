@@ -15,9 +15,9 @@ dotnet add package NetEvolve.HealthChecks.AWS.EC2
 ```
 
 ## Health Check - AWS EC2 Liveness
-The health check is a liveness check. It will check that the EC2 service is reachable and that the client can connect to it.
+The health check is a liveness check. It looks up the configured EC2 key pair to check that the EC2 service is reachable. The state of an EC2 instance is not checked.
 If the service needs longer than the configured timeout to respond, the health check will return `Degraded`.
-If the service is not reachable, the health check will return `Unhealthy`.
+If the service is not reachable, or the key pair does not exist, the health check will return `Unhealthy`.
 
 ### Usage
 After adding the package, you need to import the namespace and add the health check to the service collection.
