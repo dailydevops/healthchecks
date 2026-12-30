@@ -4,6 +4,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Garnet.client;
@@ -16,6 +17,7 @@ using SourceGenerator.Attributes;
 internal sealed partial class GarnetHealthCheck : IDisposable
 {
     private readonly ConcurrentDictionary<string, GarnetClient> _clients = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConditionalWeakTable<GarnetClient, SemaphoreSlim> _connectLocks = new();
     private bool _disposedValue;
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
@@ -29,10 +31,7 @@ internal sealed partial class GarnetHealthCheck : IDisposable
 
         var connection = GetConnection(name, options, _serviceProvider);
 
-        if (!connection.IsConnected)
-        {
-            await connection.ConnectAsync(cancellationToken).ConfigureAwait(false);
-        }
+        await EnsureConnectedAsync(connection, cancellationToken).ConfigureAwait(false);
 
         var (isTimelyResponse, result) = await connection
             .PingAsync(cancellationToken)
@@ -51,6 +50,27 @@ internal sealed partial class GarnetHealthCheck : IDisposable
         return HealthCheckState(isTimelyResponse, name);
     }
 
+    private async Task EnsureConnectedAsync(GarnetClient connection, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Probes can share a client, which counts as connected before its handshake is complete.
+        var connectLock = _connectLocks.GetValue(connection, static _ => new SemaphoreSlim(1, 1));
+        await connectLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (!connection.IsConnected)
+            {
+                // Only ReconnectAsync resets the reply tracking of the client. It is valid for the first connect too.
+                await connection.ReconnectAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            _ = connectLock.Release();
+        }
+    }
+
     private GarnetClient GetConnection(string name, GarnetOptions options, IServiceProvider serviceProvider)
     {
         if (options.Mode == ConnectionHandleMode.ServiceProvider)
@@ -60,6 +80,12 @@ internal sealed partial class GarnetHealthCheck : IDisposable
 
         lock (_clients)
         {
+            // The client disposes itself on some connection errors and cannot be used again afterwards.
+            if (_clients.TryGetValue(name, out var client) && client.Disposed)
+            {
+                _ = _clients.TryRemove(name, out _);
+            }
+
             return _clients.GetOrAdd(
                 name,
                 static (_, options) =>
