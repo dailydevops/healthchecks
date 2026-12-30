@@ -11,7 +11,7 @@ using VaultSharp.V1.AuthMethods.Token;
 public sealed class VaultDatabase : IAsyncInitializer, IAsyncDisposable
 {
     private readonly VaultContainer _container = new VaultBuilder(
-        /*dockerimage*/"hashicorp/vault:2.2.0"
+        /*dockerimage*/"hashicorp/vault:2.2.3"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
