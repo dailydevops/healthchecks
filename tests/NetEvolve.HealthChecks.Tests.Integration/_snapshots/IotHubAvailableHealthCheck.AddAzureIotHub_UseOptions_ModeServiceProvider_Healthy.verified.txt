@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: IotHubServiceProviderHealthy: Healthy,
+      name: IotHubServiceProviderHealthy,
+      status: Healthy,
+      tags: [
+        azure,
+        iothub,
+        iot
+      ]
+    }
+  ],
+  status: Healthy
+}
