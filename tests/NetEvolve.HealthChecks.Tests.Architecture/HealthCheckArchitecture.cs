@@ -27,10 +27,11 @@ internal static class HealthCheckArchitecture
             typeof(Apache.Solr.SolrHealthCheck).Assembly,
             // AWS
             typeof(AWS.CloudWatch.CloudWatchHealthCheck).Assembly,
-            typeof(AWS.EC2.ElasticComputeCloudHealthCheck).Assembly,
             typeof(AWS.DynamoDB.DynamoDbHealthCheck).Assembly,
+            typeof(AWS.EC2.ElasticComputeCloudHealthCheck).Assembly,
             typeof(AWS.S3.SimpleStorageServiceHealthCheck).Assembly,
             typeof(AWS.SNS.SimpleNotificationServiceHealthCheck).Assembly,
+            typeof(AWS.SQS.SecretsManagerHealthCheck).Assembly,
             typeof(AWS.SQS.SimpleQueueServiceHealthCheck).Assembly,
             // Azure
             typeof(Azure.ApplicationInsights.ApplicationInsightsAvailabilityHealthCheck).Assembly,

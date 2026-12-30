@@ -10,6 +10,7 @@ using NetEvolve.HealthChecks.AWS.CloudWatch;
 using NetEvolve.HealthChecks.AWS.DynamoDB;
 using NetEvolve.HealthChecks.AWS.EC2;
 using NetEvolve.HealthChecks.AWS.S3;
+using NetEvolve.HealthChecks.AWS.SecretsManager;
 using NetEvolve.HealthChecks.AWS.SNS;
 using NetEvolve.HealthChecks.AWS.SQS;
 
@@ -20,9 +21,10 @@ public sealed class ClientReuseTests
     [Arguments(typeof(CloudWatchHealthCheck), typeof(CloudWatchOptions))]
     [Arguments(typeof(DynamoDbHealthCheck), typeof(DynamoDbOptions))]
     [Arguments(typeof(ElasticComputeCloudHealthCheck), typeof(ElasticComputeCloudOptions))]
-    [Arguments(typeof(SimpleStorageServiceHealthCheck), typeof(SimpleStorageServiceOptions))]
+    [Arguments(typeof(SecretsManagerHealthCheck), typeof(SecretsManagerOptions))]
     [Arguments(typeof(SimpleNotificationServiceHealthCheck), typeof(SimpleNotificationServiceOptions))]
     [Arguments(typeof(SimpleQueueServiceHealthCheck), typeof(SimpleQueueServiceOptions))]
+    [Arguments(typeof(SimpleStorageServiceHealthCheck), typeof(SimpleStorageServiceOptions))]
     public async Task GetClient_WhenCalledTwice_ReusesClientUntilDisposed(Type healthCheckType, Type optionsType)
     {
         ArgumentNullException.ThrowIfNull(healthCheckType);

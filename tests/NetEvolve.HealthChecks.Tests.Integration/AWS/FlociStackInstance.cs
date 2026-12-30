@@ -10,6 +10,8 @@ using Amazon.EC2;
 using Amazon.EC2.Model;
 using Amazon.S3;
 using Amazon.S3.Model;
+using Amazon.SecretsManager;
+using Amazon.SecretsManager.Model;
 using Amazon.SimpleNotificationService;
 using Amazon.SQS;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -27,6 +29,8 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
     internal const string QueueName = "test-queue";
     internal const string TableName = "test-table";
     internal const string AlarmName = "test-alarm";
+    internal const string SecretName = "test-secret";
+    internal const string DeletedSecretName = "deleted-secret";
 
     private readonly TestContainer _container = new FlociBuilder(
         /*dockerimage*/"floci/floci:2.5.0"
@@ -54,6 +58,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
                 CreateSQSDefaults(cancellationToken),
                 CreateS3Defaults(cancellationToken),
                 CreateDynamoDBDefaults(cancellationToken),
+                CreateSecretsManagerDefaults(cancellationToken),
                 CreateCloudWatchDefaults(cancellationToken)
             )
             .ConfigureAwait(false);
@@ -257,5 +262,28 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
         {
             // Ignore
         }
+    }
+
+    private async Task CreateSecretsManagerDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var client = new AmazonSecretsManagerClient(
+            AccessKey,
+            SecretKey,
+            new AmazonSecretsManagerConfig { ServiceURL = ConnectionString }
+        );
+        _ = await client
+            .CreateSecretAsync(new CreateSecretRequest { Name = SecretName, SecretString = "test" }, cancellationToken)
+            .ConfigureAwait(false);
+        _ = await client
+            .CreateSecretAsync(
+                new CreateSecretRequest { Name = DeletedSecretName, SecretString = "test" },
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        _ = await client
+            .DeleteSecretAsync(new DeleteSecretRequest { SecretId = DeletedSecretName }, cancellationToken)
+            .ConfigureAwait(false);
     }
 }
