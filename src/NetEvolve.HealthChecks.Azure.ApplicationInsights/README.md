@@ -80,7 +80,7 @@ builder.AddApplicationInsightsAvailability("<name>", options =>
 
 ### Client Creation Modes
 
-The health check supports different modes for creating the Application Insights TelemetryClient:
+The health check supports different modes for creating the Application Insights TelemetryClient. Live metrics are disabled for clients that the health check creates, use `ConfigureConfiguration` to enable them:
 
 #### ConnectionString
 
@@ -141,7 +141,7 @@ builder.AddApplicationInsightsAvailability("<name>", options =>
 Use this mode when you have already registered a `TelemetryClient` in the service provider (e.g., using `AddApplicationInsightsTelemetry()`).
 
 ```csharp
-// First register Application Insights
+// First register Application Insights, requires the package Microsoft.ApplicationInsights.AspNetCore
 builder.Services.AddApplicationInsightsTelemetry();
 
 // Then add the health check

@@ -2,6 +2,7 @@
 
 using System.Threading;
 using System.Threading.Tasks;
+using global::Azure.Data.Tables;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
@@ -22,14 +23,7 @@ internal sealed partial class TableClientAvailableHealthCheck
         var clientCreation = _serviceProvider.GetRequiredService<ClientCreation>();
         var tableClient = clientCreation.GetTableServiceClient(name, options, _serviceProvider);
 
-#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
-        await using var enumerator = tableClient
-            .QueryAsync(x => x.Name == options.TableName, cancellationToken: cancellationToken)
-            .GetAsyncEnumerator(cancellationToken);
-#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
-
-        var (isTimelyResponse, result) = await enumerator
-            .MoveNextAsync()
+        var (isTimelyResponse, result) = await HasEntryAsync(tableClient, options.TableName, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
@@ -43,5 +37,23 @@ internal sealed partial class TableClientAvailableHealthCheck
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    // Owns the enumerator, which must not be disposed before `MoveNextAsync` has completed.
+    private static async Task<bool> HasEntryAsync(
+        TableServiceClient client,
+        string? tableName,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
+        await using var enumerator = client
+            .QueryAsync(x => x.Name == tableName, cancellationToken: cancellationToken)
+            .GetAsyncEnumerator(cancellationToken);
+#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
+
+        return await enumerator.MoveNextAsync().ConfigureAwait(false);
     }
 }

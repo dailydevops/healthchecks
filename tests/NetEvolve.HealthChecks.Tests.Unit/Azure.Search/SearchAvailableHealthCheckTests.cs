@@ -70,6 +70,62 @@ public sealed class SearchAvailableHealthCheckTests
         }
     }
 
+    [Test]
+    public async Task CheckHealthAsync_WhenCountIsMissing_ShouldNameTheIndexOfTheClient(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        await using var serviceProvider = new ServiceCollection()
+            .AddSingleton<SearchClient>(new NoCountSearchClient())
+            .Configure<SearchAvailableOptions>(TestName, options =>
+            {
+                options.IndexName = "other-index";
+                options.Mode = ClientCreationMode.ServiceProvider;
+                options.Timeout = 10_000;
+            })
+            .BuildServiceProvider();
+        var check = new SearchAvailableHealthCheck(
+            serviceProvider,
+            serviceProvider.GetRequiredService<IOptionsMonitor<SearchAvailableOptions>>()
+        );
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, null, null),
+        };
+
+        // Act
+        var result = await check.CheckHealthAsync(context, cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert
+                .That(result.Description)
+                .IsEqualTo($"{TestName}: Azure Search index 'client-index' is not available.");
+        }
+    }
+
+    private sealed class NoCountSearchClient : SearchClient
+    {
+        public override string IndexName => "client-index";
+
+        public override Task<Response<long>> GetDocumentCountAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<Response<long>>(new NoValueResponse());
+    }
+
+    private sealed class NoValueResponse : Response<long>
+    {
+        public override bool HasValue => false;
+
+        public override long Value => throw new NotSupportedException();
+
+        public override Response GetRawResponse() => throw new NotSupportedException();
+    }
+
     private sealed class StubHandler(HttpStatusCode statusCode, string content) : HttpMessageHandler
     {
         public int CallCount { get; private set; }

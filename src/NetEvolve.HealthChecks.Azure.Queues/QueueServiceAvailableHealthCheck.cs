@@ -2,6 +2,7 @@
 
 using System.Threading;
 using System.Threading.Tasks;
+using global::Azure.Storage.Queues;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
@@ -22,15 +23,7 @@ internal sealed partial class QueueServiceAvailableHealthCheck
         var clientCreation = _serviceProvider.GetRequiredService<ClientCreation>();
         var queueClient = clientCreation.GetQueueServiceClient(name, options, _serviceProvider);
 
-#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
-        await using var enumerator = queueClient
-            .GetQueuesAsync(cancellationToken: cancellationToken)
-            .AsPages(pageSizeHint: 1)
-            .GetAsyncEnumerator(cancellationToken);
-#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
-
-        var (isTimelyResponse, result) = await enumerator
-            .MoveNextAsync()
+        var (isTimelyResponse, result) = await HasPageAsync(queueClient, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
@@ -40,5 +33,20 @@ internal sealed partial class QueueServiceAvailableHealthCheck
         }
 
         return HealthCheckState(isTimelyResponse, name);
+    }
+
+    // Owns the enumerator, which must not be disposed before `MoveNextAsync` has completed.
+    private static async Task<bool> HasPageAsync(QueueServiceClient client, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
+        await using var enumerator = client
+            .GetQueuesAsync(cancellationToken: cancellationToken)
+            .AsPages(pageSizeHint: 1)
+            .GetAsyncEnumerator(cancellationToken);
+#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
+
+        return await enumerator.MoveNextAsync().ConfigureAwait(false);
     }
 }

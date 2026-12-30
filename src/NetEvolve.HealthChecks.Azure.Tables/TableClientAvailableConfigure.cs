@@ -55,7 +55,7 @@ internal sealed class TableClientAvailableConfigure
 
         return options.Mode switch
         {
-            TableClientCreationMode.ServiceProvider => ValidateModeServiceProvider(),
+            TableClientCreationMode.ServiceProvider => ValidateModeServiceProvider(options),
             TableClientCreationMode.ConnectionString => ValidateModeConnectionString(options),
             TableClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             TableClientCreationMode.SharedKey => ValidateModeSharedKey(options),
@@ -154,9 +154,13 @@ internal sealed class TableClientAvailableConfigure
         return Success;
     }
 
-    private ValidateOptionsResult ValidateModeServiceProvider()
+    private ValidateOptionsResult ValidateModeServiceProvider(TableClientAvailableOptions options)
     {
-        if (_serviceProvider.GetService<TableServiceClient>() is null)
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
+            ? _serviceProvider.GetService<TableServiceClient>()
+            : _serviceProvider.GetKeyedService<TableServiceClient>(options.KeyedService);
+
+        if (client is null)
         {
             return Fail(
                 $"No service of type `{nameof(TableServiceClient)}` registered. Please execute `builder.AddAzureClients()`."
