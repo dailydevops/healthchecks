@@ -19,6 +19,10 @@ The health check is a liveness check. It will check that the Redis is reachable 
 If the cluster needs longer than the configured timeout to respond, the health check will return `Degraded`. The time to establish the connection is included.
 If the cluster is not reachable, the health check will return `Unhealthy`.
 
+The `Mode` defines where the connection comes from.
+- With `ServiceProvider`, which is the default, the health check uses an `IConnectionMultiplexer` that is registered in the service collection, and ignores the `ConnectionString`.
+- With `Create`, the health check creates its own connection. The `ConnectionString` is required in this mode.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Redis` and add the health check to the service collection.
 ```csharp
@@ -32,7 +36,7 @@ Therefore, you can use two different approaches. In both approaches you have to 
 - `tags`: The tags for the health check. The tags `redis` and `cache` are always used as default and combined with the user input. You can provide additional tags to group or filter the health checks.
 
 ### Variant 1: Configuration based
-The first one is to use the configuration based approach. Therefore, you have to add the configuration section `HealthChecks:Redis` to your `appsettings.json` file.
+The first one is to use the configuration based approach. Therefore, you have to add the configuration section `HealthChecks:RedisDatabase` to your `appsettings.json` file.
 ```csharp
 var builder = services.AddHealthChecks();
 
@@ -44,10 +48,10 @@ The configuration looks like this:
 {
   ..., // other configuration
   "HealthChecks": {
-    "Redis": {
+    "RedisDatabase": {
       "<name>": {
-        "ConnectionString": "<connection string>", // required
-        "Mode": "<producer handle mode>", // optional, Default ServiceProvider
+        "ConnectionString": "<connection string>", // required when `Mode` is `Create`
+        "Mode": "Create", // optional, default is `ServiceProvider`
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -62,9 +66,9 @@ var builder = services.AddHealthChecks();
 
 builder.AddRedis("<name>", options =>
 {
-    options.ConnectionString = "<connection string>"; // required
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
-    ... // other configuration
+    options.ConnectionString = "<connection string>"; // required when `Mode` is `Create`
+    options.Mode = ConnectionHandleMode.Create; // optional, default is `ServiceProvider`
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

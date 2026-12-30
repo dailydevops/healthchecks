@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.HealthChecks.Tests.Integration.IbmMQ;
 
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
@@ -30,6 +31,10 @@ public sealed class IbmMQContainer : IAsyncInitializer, IAsyncDisposable
     public int Port => _container.GetMappedPublicPort(PortNumber);
 
     public async ValueTask DisposeAsync() => await _container.DisposeAsync().ConfigureAwait(false);
+
+    public Task PauseAsync(CancellationToken cancellationToken) => _container.PauseAsync(cancellationToken);
+
+    public Task UnpauseAsync(CancellationToken cancellationToken) => _container.UnpauseAsync(cancellationToken);
 
     public async Task InitializeAsync() => await _container.StartAsync().ConfigureAwait(false);
 }

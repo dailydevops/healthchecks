@@ -129,4 +129,93 @@ public sealed class MosquittoHealthCheckTests
                 .IsEqualTo($"{TestName}: Mosquitto health check failed.", StringComparison.Ordinal);
         }
     }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenBrokerRespondsSlowly_ReturnsDegraded(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var mockClient = IMqttClient.Mock();
+        _ = mockClient.IsConnected.Returns(true);
+        _ = mockClient.PingAsync(Any()).ReturnsAsync(() => Task.Delay(1000, cancellationToken));
+
+        // Act
+        var result = await CheckAsync(mockClient, timeout: 50, cancellationToken);
+
+        // Assert
+        _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Degraded);
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenPingFails_ReturnsUnhealthyWithException(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var exception = new InvalidOperationException("Ping failed");
+        var mockClient = IMqttClient.Mock();
+        _ = mockClient.IsConnected.Returns(true);
+        _ = mockClient.PingAsync(Any()).ReturnsAsync(() => Task.FromException(exception));
+
+        // Act
+        var result = await CheckAsync(mockClient, timeout: 1000, cancellationToken);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(result.Exception).IsSameReferenceAs(exception);
+        }
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenPingIsStillPending_DoesNotSendAnotherPing(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        var response = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var mockClient = IMqttClient.Mock();
+        _ = mockClient.IsConnected.Returns(true);
+        _ = mockClient.PingAsync(Any()).ReturnsAsync(() => response.Task.WaitAsync(cancellationToken));
+
+        // Act
+        var first = CheckAsync(mockClient, timeout: 10_000, cancellationToken);
+        var second = CheckAsync(mockClient, timeout: 10_000, cancellationToken);
+        _ = response.TrySetResult();
+        var results = await Task.WhenAll(first, second);
+        mockClient.PingAsync(Any()).WasCalled(Times.Once);
+        _ = await CheckAsync(mockClient, timeout: 10_000, cancellationToken);
+
+        // Assert
+        _ = await Assert.That(results.Select(result => result.Status)).ContainsOnly(s => s == HealthStatus.Healthy);
+        mockClient.PingAsync(Any()).WasCalled(Times.Exactly(2));
+    }
+
+    private static async Task<HealthCheckResult> CheckAsync(
+        IMqttClient client,
+        int timeout,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var optionsMonitor = IOptionsMonitor<MosquittoOptions>.Mock();
+        _ = optionsMonitor.Get(TestName).Returns(new MosquittoOptions { Timeout = timeout });
+        await using var serviceProvider = new ServiceCollection().AddSingleton(client).BuildServiceProvider();
+        var healthCheck = new MosquittoHealthCheck(serviceProvider, optionsMonitor);
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, healthCheck, HealthStatus.Unhealthy, null),
+        };
+
+        return await healthCheck.CheckHealthAsync(context, cancellationToken);
+    }
 }

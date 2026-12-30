@@ -16,7 +16,7 @@ dotnet add package NetEvolve.HealthChecks.NATS
 ## Health Check - NATS Service Availability
 The health check is a liveness check. It will check that the NATS service is reachable and that the client can connect to it. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable, the health check will return `Unhealthy`.
 
-The health check uses the `INatsConnection` that is registered in the service collection, optionally as a keyed service. `NATS.Net` connects on first use, therefore the health check opens the connection if that has not happened yet.
+The health check uses the `INatsConnection` that is registered in the service collection, optionally as a keyed service. `NATS.Net` connects on first use, therefore the health check opens the connection if that has not happened yet. Every check sends a ping to the server. If the server does not respond within the `CommandTimeout` of the client, the health check will return `Unhealthy`.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.NATS` and add the health check to the service collection.
@@ -35,7 +35,7 @@ The first one is to use the configuration based approach. Therefore, you have to
 ```csharp
 var builder = services.AddHealthChecks();
 
-builder.AddNATS("<name>");
+builder.AddNats("<name>");
 ```
 
 The configuration looks like this:
@@ -46,7 +46,6 @@ The configuration looks like this:
         "NATS": {
             "<name>": {
                 "KeyedService": "<name>", // optional, must be given if you want to access a keyed service
-                ..., // other configuration
                 "Timeout": "<timeout>" // optional, default is 100 milliseconds
             }
         }
@@ -55,15 +54,14 @@ The configuration looks like this:
 ```
 
 ### Variant 2: Options based
-The second one is to use the options based approach. Therefore, you have to create an instance of `NATSOptions` and provide the configuration.
+The second one is to use the options based approach. Therefore, you have to create an instance of `NatsOptions` and provide the configuration.
 ```csharp
 var builder = services.AddHealthChecks();
 
-builder.AddNATS("<name>", options =>
+builder.AddNats("<name>", options =>
 {
         options.KeyedService = "<name>"; // optional, must be given if you want to access a keyed service
-        ...
-        options.Timeout = "<timeout>";
+        options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
@@ -72,7 +70,7 @@ builder.AddNATS("<name>", options =>
 ```csharp
 var builder = services.AddHealthChecks();
 
-builder.AddNATS("<name>", options => ..., "nats");
+builder.AddNats("<name>", options => ..., "nats");
 ```
 
 ## License

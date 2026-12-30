@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/NetEvolve.HealthChecks.RavenDb?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.RavenDb/)
 [![NuGet](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.RavenDb?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.RavenDb/)
 
-This package provides a health check for RavenDb databases, based on the [RavenDB.Client](https://www.nuget.org/packages/RavenDB.Client/) package. The main purpose is to check if the database is available and if the database is online.
+This package provides a health check for RavenDb databases, based on the [RavenDB.Client](https://www.nuget.org/packages/RavenDB.Client/) package. The main purpose is to check if the server is available.
 
 :bulb: This package is available for .NET 8.0 and later.
 
@@ -14,7 +14,7 @@ dotnet add package NetEvolve.HealthChecks.RavenDb
 ```
 
 ## Health Check - RavenDb Liveness
-The health check is a liveness check. It checks if the RavenDb Server is available and if the database is online.
+The health check is a liveness check. It checks if the RavenDb Server is available and responds. The state of a single database is not checked.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
@@ -22,6 +22,12 @@ If the query fails, for whatever reason, the health check will return `Unhealthy
 After adding the package, you need to import the namespace and add the health check to the health check builder.
 ```csharp
 using NetEvolve.HealthChecks.RavenDb;
+```
+The health check uses the `IDocumentStore` that is registered in the service collection. Set `KeyedService` if it is registered with a service key.
+```csharp
+using Raven.Client.Documents;
+
+services.AddSingleton<IDocumentStore>(new DocumentStore { Urls = ["<url>"] }.Initialize());
 ```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
@@ -45,7 +51,7 @@ The configuration looks like this:
   "HealthChecks": {
     "RavenDb": {
       "<name>": {
-        "ConnectionString": "<connection string>",
+        "KeyedService": "<key>", // optional, must be given if you want to access a keyed service
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -60,8 +66,8 @@ var builder = services.AddHealthChecks();
 
 builder.AddRavenDb("<name>", options =>
 {
-    options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

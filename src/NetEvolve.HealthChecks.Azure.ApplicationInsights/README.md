@@ -150,7 +150,7 @@ builder.AddApplicationInsightsAvailability("<name>", options =>
 Use this mode when you have already registered a `TelemetryClient` in the service provider (e.g., using `AddApplicationInsightsTelemetry()`).
 
 ```csharp
-// First register Application Insights
+// First register Application Insights, requires the package Microsoft.ApplicationInsights.AspNetCore
 builder.Services.AddApplicationInsightsTelemetry();
 
 // Then add the health check
