@@ -28,9 +28,7 @@ internal sealed partial class MosquittoHealthCheck
             ? _serviceProvider.GetRequiredService<IMqttClient>()
             : _serviceProvider.GetRequiredKeyedService<IMqttClient>(options.KeyedService);
 
-        var checkTask = Task.Run(() => client.IsConnected, cancellationToken);
-
-        var (isTimelyResponse, result) = await checkTask
+        var (isTimelyResponse, result) = await new ValueTask<bool>(client.IsConnected)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
