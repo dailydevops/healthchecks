@@ -2,6 +2,7 @@ namespace NetEvolve.HealthChecks.Apache.RocketMQ;
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,7 +17,10 @@ using SourceGenerator.Attributes;
 [ConfigurableHealthCheck(typeof(RocketMQOptions))]
 internal sealed partial class RocketMQHealthCheck : IAsyncDisposable, IDisposable
 {
+    private static readonly TimeSpan _creationBackOff = TimeSpan.FromSeconds(30);
+
     private readonly ConcurrentDictionary<string, Task<Producer>> _producers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, long> _creationTimestamps = new(StringComparer.OrdinalIgnoreCase);
 
     /// <inheritdoc />
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
@@ -82,11 +86,20 @@ internal sealed partial class RocketMQHealthCheck : IAsyncDisposable, IDisposabl
 
     private Task<Producer> GetProducerAsync(string name, RocketMQOptions options)
     {
+        var timeProvider = (TimeProvider?)_serviceProvider.GetService(typeof(TimeProvider)) ?? TimeProvider.System;
+
         lock (_producers)
         {
-            // A failed creation must not be reused.
-            if (!_producers.TryGetValue(name, out var producer) || producer.IsFaulted || producer.IsCanceled)
+            // The client library leaks the resources of a failed creation, so it must not be repeated on every probe.
+            if (
+                !_producers.TryGetValue(name, out var producer)
+                || (
+                    (producer.IsFaulted || producer.IsCanceled)
+                    && timeProvider.GetElapsedTime(_creationTimestamps[name]) >= _creationBackOff
+                )
+            )
             {
+                _creationTimestamps[name] = timeProvider.GetTimestamp();
                 _producers[name] = producer = CreateProducerAsync(options);
             }
 

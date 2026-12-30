@@ -50,6 +50,11 @@ internal sealed class RocketMQConfigure : IConfigureNamedOptions<RocketMQOptions
             return Fail("The topic cannot be null or whitespace.");
         }
 
+        if ((options.AccessKey is null) != (options.AccessSecret is null))
+        {
+            return Fail("The access key and the access secret must be set together.");
+        }
+
         if (options.Timeout < Timeout.Infinite)
         {
             return Fail("The timeout value must be a positive number in milliseconds or -1 for an infinite timeout.");

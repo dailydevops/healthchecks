@@ -16,6 +16,10 @@ dotnet add package NetEvolve.HealthChecks.Apache.Pulsar
 ## Health Check - Pulsar Service Availability
 The health check is a liveness check. It will check that the Pulsar service is reachable and that the client can connect to it. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable, the health check will return `Unhealthy`.
 
+The health check asks the broker for the last message id of a topic. No message is read or written. The client therefore needs the permission to consume from the configured topic, and the topic must exist or the broker must allow its automatic creation.
+
+The client retries while the broker is unreachable. The health check stops waiting 10 seconds after the configured timeout and returns `Unhealthy`. With a timeout of `-1`, it waits until the broker answers or the probe is canceled.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Apache.Pulsar` and add the health check to the service collection.
 ```csharp
@@ -44,7 +48,7 @@ The configuration looks like this:
         "Pulsar": {
             "<name>": {
                 "KeyedService": "<name>", // optional, must be given if you want to access a keyed service
-                ..., // other configuration
+                "Topic": "<topic>", // optional, default is "persistent://public/default/healthcheck"
                 "Timeout": "<timeout>" // optional, default is 100 milliseconds
             }
         }
@@ -60,8 +64,8 @@ var builder = services.AddHealthChecks();
 builder.AddPulsar("<name>", options =>
 {
         options.KeyedService = "<name>"; // optional, must be given if you want to access a keyed service
-        ...
-        options.Timeout = "<timeout>";
+        options.Topic = "<topic>"; // optional, default is "persistent://public/default/healthcheck"
+        options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
 });
 ```
 
