@@ -1,0 +1,19 @@
+﻿{
+  results: [
+    {
+      description: ServiceBusSubscriptionServiceProviderUnhealthy: Unexpected error.,
+      exception: {
+        message: Entity 'sbemulatorns:Topic:topic.1|nonexistent-subscription' was not found. To know more visit https://aka.ms/sbResourceMgrExceptions. .,
+        type: Azure.Messaging.ServiceBus.ServiceBusException
+      },
+      name: ServiceBusSubscriptionServiceProviderUnhealthy,
+      status: Unhealthy,
+      tags: [
+        azure,
+        servicebus,
+        messaging
+      ]
+    }
+  ],
+  status: Unhealthy
+}

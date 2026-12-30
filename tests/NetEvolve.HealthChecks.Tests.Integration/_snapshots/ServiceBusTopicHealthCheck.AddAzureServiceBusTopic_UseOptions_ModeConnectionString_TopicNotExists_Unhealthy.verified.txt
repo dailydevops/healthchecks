@@ -1,0 +1,19 @@
+﻿{
+  results: [
+    {
+      description: ServiceBusTopicConnectionStringUnhealthy: Unexpected error.,
+      exception: {
+        message: Topic was not found (MessagingEntityNotFound). For troubleshooting information, see https://aka.ms/azsdk/net/servicebus/exceptions/troubleshoot.,
+        type: Azure.Messaging.ServiceBus.ServiceBusException
+      },
+      name: ServiceBusTopicConnectionStringUnhealthy,
+      status: Unhealthy,
+      tags: [
+        azure,
+        servicebus,
+        messaging
+      ]
+    }
+  ],
+  status: Unhealthy
+}
