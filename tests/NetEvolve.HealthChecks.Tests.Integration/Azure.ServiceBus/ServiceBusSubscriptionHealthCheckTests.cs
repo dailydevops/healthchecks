@@ -116,6 +116,7 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
                     "ServiceBusSubscriptionKeyedServicePeekHealthy",
                     options =>
                     {
+                        options.KeyedService = "test-key";
                         options.Mode = ClientCreationMode.ServiceProvider;
                         options.EnablePeekMode = true;
                         options.TopicName = ServiceBusContainer.TopicName;
@@ -125,13 +126,9 @@ public class ServiceBusSubscriptionHealthCheckTests : HealthCheckTestBase
                 );
             },
             HealthStatus.Healthy,
+            // Only the keyed client is registered, so that a fallback to the client without a key fails.
             serviceBuilder: services =>
-            {
-                services.AddAzureClients(clients => _ = clients.AddServiceBusClient(_container.ConnectionString));
-                _ = services.AddKeyedSingleton("test-key", (serviceProvider, _) =>
-                    serviceProvider.GetRequiredService<ServiceBusClient>()
-                );
-            },
+                services.AddKeyedSingleton("test-key", (_, _) => new ServiceBusClient(_container.ConnectionString)),
             cancellationToken: cancellationToken
         );
 
