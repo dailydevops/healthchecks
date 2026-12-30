@@ -13,6 +13,8 @@ using Amazon.S3.Model;
 using Amazon.SecretsManager;
 using Amazon.SecretsManager.Model;
 using Amazon.SimpleNotificationService;
+using Amazon.SimpleSystemsManagement;
+using Amazon.SimpleSystemsManagement.Model;
 using Amazon.SQS;
 using Microsoft.Extensions.Logging.Abstractions;
 using Testcontainers.Floci;
@@ -29,6 +31,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
     internal const string QueueName = "test-queue";
     internal const string TableName = "test-table";
     internal const string AlarmName = "test-alarm";
+    internal const string ParameterName = "test-parameter";
     internal const string SecretName = "test-secret";
     internal const string DeletedSecretName = "deleted-secret";
 
@@ -59,6 +62,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
                 CreateS3Defaults(cancellationToken),
                 CreateDynamoDBDefaults(cancellationToken),
                 CreateSecretsManagerDefaults(cancellationToken),
+                CreateSystemsManagerDefaults(cancellationToken),
                 CreateCloudWatchDefaults(cancellationToken)
             )
             .ConfigureAwait(false);
@@ -284,6 +288,28 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
             .ConfigureAwait(false);
         _ = await client
             .DeleteSecretAsync(new DeleteSecretRequest { SecretId = DeletedSecretName }, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task CreateSystemsManagerDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var client = new AmazonSimpleSystemsManagementClient(
+            AccessKey,
+            SecretKey,
+            new AmazonSimpleSystemsManagementConfig { ServiceURL = ConnectionString }
+        );
+        _ = await client
+            .PutParameterAsync(
+                new PutParameterRequest
+                {
+                    Name = ParameterName,
+                    Value = "test",
+                    Type = ParameterType.String,
+                },
+                cancellationToken
+            )
             .ConfigureAwait(false);
     }
 }

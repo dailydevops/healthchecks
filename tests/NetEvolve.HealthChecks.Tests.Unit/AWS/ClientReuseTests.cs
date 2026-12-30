@@ -13,6 +13,7 @@ using NetEvolve.HealthChecks.AWS.S3;
 using NetEvolve.HealthChecks.AWS.SecretsManager;
 using NetEvolve.HealthChecks.AWS.SNS;
 using NetEvolve.HealthChecks.AWS.SQS;
+using NetEvolve.HealthChecks.AWS.SystemsManager;
 
 [TestGroup(nameof(AWS))]
 public sealed class ClientReuseTests
@@ -25,6 +26,7 @@ public sealed class ClientReuseTests
     [Arguments(typeof(SimpleNotificationServiceHealthCheck), typeof(SimpleNotificationServiceOptions))]
     [Arguments(typeof(SimpleQueueServiceHealthCheck), typeof(SimpleQueueServiceOptions))]
     [Arguments(typeof(SimpleStorageServiceHealthCheck), typeof(SimpleStorageServiceOptions))]
+    [Arguments(typeof(SystemsManagerHealthCheck), typeof(SystemsManagerOptions))]
     public async Task GetClient_WhenCalledTwice_ReusesClientUntilDisposed(Type healthCheckType, Type optionsType)
     {
         ArgumentNullException.ThrowIfNull(healthCheckType);

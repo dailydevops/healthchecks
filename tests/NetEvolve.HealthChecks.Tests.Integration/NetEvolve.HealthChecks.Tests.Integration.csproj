@@ -20,6 +20,7 @@
     <PackageReference Include="AWSSDK.S3" />
     <PackageReference Include="AWSSDK.SecretsManager" />
     <PackageReference Include="AWSSDK.SimpleNotificationService" />
+    <PackageReference Include="AWSSDK.SimpleSystemsManagement" />
     <PackageReference Include="AWSSDK.SQS" />
     <PackageReference Include="Apache.NMS.ActiveMQ" />
     <PackageReference Include="ArangoDBNetStandard" />
@@ -166,6 +167,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SecretsManager\NetEvolve.HealthChecks.AWS.SecretsManager.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SNS\NetEvolve.HealthChecks.AWS.SNS.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SQS\NetEvolve.HealthChecks.AWS.SQS.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.SystemsManager\NetEvolve.HealthChecks.AWS.SystemsManager.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.ApplicationInsights\NetEvolve.HealthChecks.Azure.ApplicationInsights.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Blobs\NetEvolve.HealthChecks.Azure.Blobs.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.CosmosDB\NetEvolve.HealthChecks.Azure.CosmosDB.csproj" />

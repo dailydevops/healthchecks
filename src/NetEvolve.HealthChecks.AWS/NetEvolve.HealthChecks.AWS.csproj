@@ -12,5 +12,6 @@
     <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.SecretsManager\NetEvolve.HealthChecks.AWS.SecretsManager.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.SNS\NetEvolve.HealthChecks.AWS.SNS.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.SQS\NetEvolve.HealthChecks.AWS.SQS.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.SystemsManager\NetEvolve.HealthChecks.AWS.SystemsManager.csproj" />
   </ItemGroup>
 </Project>
