@@ -34,6 +34,7 @@
     <PackageReference Include="Floci.Testcontainers.Oci" />
     <PackageReference Include="Google.Cloud.SecretManager.V1" />
     <PackageReference Include="Google.Cloud.Storage.V1" />
+    <PackageReference Include="MailKit" />
     <PackageReference Include="Microsoft.Azure.Cosmos" />
     <PackageReference Include="CassandraCSharpDriver" />
     <PackageReference Include="ClickHouse.Client" />
@@ -90,6 +91,7 @@
     <PackageReference Include="RavenDB.Client" />
     <PackageReference Include="SendGrid" />
     <PackageReference Include="SolrNet.Microsoft.DependencyInjection" />
+    <PackageReference Include="SSH.NET" />
     <PackageReference Include="StackExchange.Redis" />
     <PackageReference Include="System.Data.Odbc" />
     <PackageReference Include="System.Data.SQLite" />
@@ -113,6 +115,7 @@
     <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
     <PackageReference Include="NetEvolve.Extensions.TUnit" />
     <PackageReference Include="PublicApiGenerator" />
+    <PackageReference Include="Temporalio" />
     <PackageReference Include="Testcontainers" />
     <PackageReference Include="Testcontainers.ActiveMq" />
     <PackageReference Include="Testcontainers.ArangoDb" />
@@ -140,6 +143,7 @@
     <PackageReference Include="Testcontainers.KurrentDb" />
     <PackageReference Include="Testcontainers.Kusto" />
     <PackageReference Include="Testcontainers.LowkeyVault" />
+    <PackageReference Include="Testcontainers.Mailpit" />
     <PackageReference Include="Testcontainers.MariaDb" />
     <PackageReference Include="Testcontainers.Milvus" />
     <PackageReference Include="Testcontainers.MongoDb" />
@@ -161,7 +165,11 @@
     <PackageReference Include="Testcontainers.Redpanda" />
     <PackageReference Include="Testcontainers.Seq" />
     <PackageReference Include="Testcontainers.ServiceBus" />
+    <PackageReference Include="Testcontainers.Sftp" />
+    <PackageReference Include="Testcontainers.Temporal" />
+    <PackageReference Include="Testcontainers.Vault" />
     <PackageReference Include="TUnit" />
+    <PackageReference Include="VaultSharp" />
     <PackageReference Include="Verify.TUnit" />
   </ItemGroup>
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
@@ -257,6 +265,8 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Redpanda\NetEvolve.HealthChecks.Redpanda.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SendGrid\NetEvolve.HealthChecks.SendGrid.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Seq\NetEvolve.HealthChecks.Seq.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Sftp\NetEvolve.HealthChecks.Sftp.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Smtp\NetEvolve.HealthChecks.Smtp.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Devart\NetEvolve.HealthChecks.SQLite.Devart.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Legacy\NetEvolve.HealthChecks.SQLite.Legacy.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite\NetEvolve.HealthChecks.SQLite.csproj" />
@@ -270,6 +280,8 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Kusto\NetEvolve.HealthChecks.Azure.Kusto.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.PubSub\NetEvolve.HealthChecks.GCP.PubSub.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.Solr\NetEvolve.HealthChecks.Apache.Solr.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Temporal\NetEvolve.HealthChecks.Temporal.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Vault\NetEvolve.HealthChecks.Vault.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="NetEvolve.Extensions.TUnit.IntegrationTestAttribute" />

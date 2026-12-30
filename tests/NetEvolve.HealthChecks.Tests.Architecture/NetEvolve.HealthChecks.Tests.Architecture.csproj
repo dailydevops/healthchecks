@@ -98,6 +98,8 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Redpanda\NetEvolve.HealthChecks.Redpanda.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SendGrid\NetEvolve.HealthChecks.SendGrid.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Seq\NetEvolve.HealthChecks.Seq.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Sftp\NetEvolve.HealthChecks.Sftp.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Smtp\NetEvolve.HealthChecks.Smtp.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Devart\NetEvolve.HealthChecks.SQLite.Devart.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Legacy\NetEvolve.HealthChecks.SQLite.Legacy.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite\NetEvolve.HealthChecks.SQLite.csproj" />
@@ -105,6 +107,8 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SqlServer.Legacy\NetEvolve.HealthChecks.SqlServer.Legacy.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SqlServer\NetEvolve.HealthChecks.SqlServer.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks\NetEvolve.HealthChecks.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Temporal\NetEvolve.HealthChecks.Temporal.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Vault\NetEvolve.HealthChecks.Vault.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="NetEvolve.Extensions.TUnit.ArchitectureTestAttribute" />

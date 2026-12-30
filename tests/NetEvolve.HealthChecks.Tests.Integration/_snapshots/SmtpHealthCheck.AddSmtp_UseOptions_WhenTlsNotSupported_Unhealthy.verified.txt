@@ -1,0 +1,18 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWhenTlsNotSupportedUnhealthy: Unexpected error.,
+      exception: {
+        message: The SMTP server does not support the STARTTLS extension.,
+        type: System.NotSupportedException
+      },
+      name: TestContainerWhenTlsNotSupportedUnhealthy,
+      status: Unhealthy,
+      tags: [
+        smtp,
+        mail
+      ]
+    }
+  ],
+  status: Unhealthy
+}

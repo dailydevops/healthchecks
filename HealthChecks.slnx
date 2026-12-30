@@ -118,6 +118,8 @@
     <Project Path="src/NetEvolve.HealthChecks.Redpanda/NetEvolve.HealthChecks.Redpanda.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.SendGrid/NetEvolve.HealthChecks.SendGrid.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Seq/NetEvolve.HealthChecks.Seq.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.Sftp/NetEvolve.HealthChecks.Sftp.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.Smtp/NetEvolve.HealthChecks.Smtp.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.SQLite.Devart/NetEvolve.HealthChecks.SQLite.Devart.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.SQLite.Legacy/NetEvolve.HealthChecks.SQLite.Legacy.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.SQLite/NetEvolve.HealthChecks.SQLite.csproj" />
@@ -125,6 +127,8 @@
     <Project Path="src/NetEvolve.HealthChecks.SqlServer.Legacy/NetEvolve.HealthChecks.SqlServer.Legacy.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.SqlServer/NetEvolve.HealthChecks.SqlServer.csproj" />
     <Project Path="src/NetEvolve.HealthChecks/NetEvolve.HealthChecks.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.Temporal/NetEvolve.HealthChecks.Temporal.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.Vault/NetEvolve.HealthChecks.Vault.csproj" />
     <Project Path="src/SourceGenerator.Attributes/SourceGenerator.Attributes.csproj" />
     <Project Path="src/SourceGenerator.HealthChecks/SourceGenerator.HealthChecks.csproj" />
   </Folder>
