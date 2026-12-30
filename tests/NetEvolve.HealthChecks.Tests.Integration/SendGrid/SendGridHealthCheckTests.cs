@@ -121,16 +121,28 @@ public sealed class SendGridHealthCheckTests : HealthCheckTestBase
     }
 
     [Test]
-    public async Task AddSendGrid_WhenRealService_Healthy(CancellationToken cancellationToken = default)
+    public Task AddSendGrid_WhenRealService_Healthy(CancellationToken cancellationToken = default) =>
+        RunRealServiceAsync("SENDGRID_API_KEY", HealthStatus.Healthy, cancellationToken);
+
+    [Test]
+    public Task AddSendGrid_WhenRealServiceAndKeyMustNotSendMails_Unhealthy(
+        CancellationToken cancellationToken = default
+    ) => RunRealServiceAsync("SENDGRID_API_KEY_WITHOUT_MAIL_SEND", HealthStatus.Unhealthy, cancellationToken);
+
+    private async Task RunRealServiceAsync(
+        string variable,
+        HealthStatus expectedStatus,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var apiKey = Environment.GetEnvironmentVariable("SENDGRID_API_KEY");
-        Skip.When(string.IsNullOrWhiteSpace(apiKey), "The environment variable SENDGRID_API_KEY is not set.");
+        var apiKey = Environment.GetEnvironmentVariable(variable);
+        Skip.When(string.IsNullOrWhiteSpace(apiKey), $"The environment variable {variable} is not set.");
 
         await RunAndVerify(
             healthChecks => healthChecks.AddSendGrid("TestRealService", options => options.Timeout = 30_000),
-            HealthStatus.Healthy,
+            expectedStatus,
             serviceBuilder: services => services.AddSingleton<ISendGridClient>(_ => new SendGridClient(apiKey)),
             cancellationToken: cancellationToken
         );
