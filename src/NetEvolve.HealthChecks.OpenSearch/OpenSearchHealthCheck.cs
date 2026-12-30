@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Net.Http;
 using System.Threading.Tasks;
 using global::OpenSearch.Client;
@@ -11,9 +12,10 @@ using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
 [ConfigurableHealthCheck(typeof(OpenSearchOptions))]
-internal sealed partial class OpenSearchHealthCheck
+internal sealed partial class OpenSearchHealthCheck : IDisposable
 {
     private readonly ConcurrentDictionary<string, OpenSearchClient> _clients = new(StringComparer.OrdinalIgnoreCase);
+    private bool _disposedValue;
 
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
@@ -91,5 +93,34 @@ internal sealed partial class OpenSearchHealthCheck
         }
 
         return new OpenSearchClient(settings);
+    }
+
+    [SuppressMessage(
+        "Blocker Code Smell",
+        "S2953:Methods named \"Dispose\" should implement \"IDisposable.Dispose\"",
+        Justification = "As designed."
+    )]
+    private void Dispose(bool disposing)
+    {
+        if (!_disposedValue)
+        {
+            if (disposing)
+            {
+                foreach (var client in _clients.Values)
+                {
+                    client.ConnectionSettings.Dispose();
+                }
+
+                _clients.Clear();
+            }
+
+            _disposedValue = true;
+        }
+    }
+
+    void IDisposable.Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
     }
 }

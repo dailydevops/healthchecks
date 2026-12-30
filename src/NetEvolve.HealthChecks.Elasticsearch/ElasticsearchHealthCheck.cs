@@ -164,6 +164,11 @@ internal sealed partial class ElasticsearchHealthCheck : IDisposable
         {
             if (disposing)
             {
+                foreach (var client in _clients.Values)
+                {
+                    client.ElasticsearchClientSettings.Dispose();
+                }
+
                 _clients.Clear();
             }
             _disposedValue = true;
