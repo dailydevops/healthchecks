@@ -59,16 +59,22 @@ internal sealed partial class KeyManagementServiceHealthCheck : IDisposable
 
     private static AmazonKeyManagementServiceClient CreateClient(KeyManagementServiceOptions options)
     {
-        var config = new AmazonKeyManagementServiceConfig { ServiceURL = options.ServiceUrl };
+        var config = new AmazonKeyManagementServiceConfig();
+        // Both properties reset each other, even if the assigned value is null.
+        if (!string.IsNullOrWhiteSpace(options.ServiceUrl))
+        {
+            config.ServiceURL = options.ServiceUrl;
+            config.AuthenticationRegion = options.RegionEndpoint?.SystemName;
+        }
+        else
+        {
+            config.RegionEndpoint = options.RegionEndpoint;
+        }
 
         var credentials = options.GetCredentials();
 
-        return (credentials is not null, options.RegionEndpoint is not null) switch
-        {
-            (true, true) => new AmazonKeyManagementServiceClient(credentials, options.RegionEndpoint),
-            (true, false) => new AmazonKeyManagementServiceClient(credentials, config),
-            (false, true) => new AmazonKeyManagementServiceClient(options.RegionEndpoint),
-            _ => new AmazonKeyManagementServiceClient(config),
-        };
+        return credentials is null
+            ? new AmazonKeyManagementServiceClient(config)
+            : new AmazonKeyManagementServiceClient(credentials, config);
     }
 }

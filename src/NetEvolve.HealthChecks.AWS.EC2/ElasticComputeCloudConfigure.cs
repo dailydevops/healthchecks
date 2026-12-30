@@ -1,5 +1,6 @@
 ﻿namespace NetEvolve.HealthChecks.AWS.EC2;
 
+using Amazon;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
@@ -15,6 +16,13 @@ internal sealed class ElasticComputeCloudConfigure
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         _configuration.Bind($"HealthChecks:AWSEC2:{name}", options);
+
+        // The binder cannot convert a string to a RegionEndpoint and skips the value.
+        var region = _configuration[$"HealthChecks:AWSEC2:{name}:{nameof(options.RegionEndpoint)}"];
+        if (!string.IsNullOrWhiteSpace(region))
+        {
+            options.RegionEndpoint = RegionEndpoint.GetBySystemName(region);
+        }
     }
 
     public void Configure(ElasticComputeCloudOptions options) => Configure(Options.DefaultName, options);
@@ -48,6 +56,12 @@ internal sealed class ElasticComputeCloudConfigure
             {
                 return ValidateOptionsResult.Fail("The secret key cannot be null or whitespace.");
             }
+        }
+        else if (!string.IsNullOrWhiteSpace(options.AccessKey) || !string.IsNullOrWhiteSpace(options.SecretKey))
+        {
+            return ValidateOptionsResult.Fail(
+                "The access key and the secret key require the mode. Set `Mode` to `BasicAuthentication` or remove the keys."
+            );
         }
 
         if (string.IsNullOrWhiteSpace(options.KeyName))
