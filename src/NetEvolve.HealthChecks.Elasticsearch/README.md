@@ -72,13 +72,6 @@ builder.AddElasticsearch("<name>", options =>
     foreach (var connectionString in connectionStrings) {
         options.ConnectionStrings.Add(connectionString); // Required when Mode set to 'ElasticsearchClientCreationMode.UsernameAndPassword'
     }
-
-    // Optional, defaults to NetEvolve.HealthChecks.Elasticsearch.DefaultCommandAsync
-    options.CommandAsync = async (client, cancellationToken) =>
-    {
-        // Your custom server pinging logic here.
-        // Should return true if the command result is valid, false otherwise.
-    };
 });
 ```
 

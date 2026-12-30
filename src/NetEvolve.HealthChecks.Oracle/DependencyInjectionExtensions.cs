@@ -16,7 +16,7 @@ public static partial class DependencyInjectionExtensions
     private static readonly string[] _defaultTags = ["oracle", "database"];
 
     /// <summary>
-    /// Add a health check for the MySql database.
+    /// Add a health check for the Oracle database.
     /// </summary>
     /// <param name="builder">The <see cref="IHealthChecksBuilder"/>.</param>
     /// <param name="name">The name of the <see cref="OracleHealthCheck"/>.</param>

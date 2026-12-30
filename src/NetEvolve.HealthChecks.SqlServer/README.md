@@ -19,6 +19,9 @@ The health check is a liveness check. It checks if the SQL Server is available a
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
+After a failed connection attempt, the connection pool returns the same error without contacting the server again. This blocking period starts at 5 seconds and doubles with each failure, up to 60 seconds. Therefore, the health check can still return `Unhealthy` although the server is available again. Azure SQL endpoints are not affected.
+If a fast recovery matters, add `Pool Blocking Period=NeverBlock` to the connection string of the health check. A connection string that differs from the one of your application leads to a separate connection pool.
+
 ### Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
 ```csharp
@@ -64,7 +67,7 @@ var builder = services.AddHealthChecks();
 builder.AddSqlServer("<name>", options =>
 {
     options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

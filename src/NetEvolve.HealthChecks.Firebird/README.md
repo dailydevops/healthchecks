@@ -26,8 +26,6 @@ using NetEvolve.HealthChecks.Firebird;
 ```
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
-:heavy_exclamation_mark: The configuration of this package is compatible with the [NetEvolve.HealthChecks.Firebird.Connector](https://www.nuget.org/packages/NetEvolve.HealthChecks.Firebird.Connector/) package.
-
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
 - `options`: The configuration options for the health check. If you don't provide any options, the health check will use the configuration based approach.
@@ -64,7 +62,7 @@ var builder = services.AddHealthChecks();
 builder.AddFirebird("<name>", options =>
 {
     options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

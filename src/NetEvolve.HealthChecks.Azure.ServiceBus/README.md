@@ -57,7 +57,7 @@ The configuration looks like this:
 ```
 
 ### Variant 2: Options based
-The second one is to use the options based approach. Therefore, you have to create an instance of `AzureServiceBusQueueOptions` and provide the configuration.
+The second one is to use the options based approach. Therefore, you have to create an instance of `ServiceBusQueueOptions` and provide the configuration.
 ```csharp
 var builder = services.AddHealthChecks();
 
@@ -67,7 +67,7 @@ builder.AddAzureServiceBusQueue("<name>", options =>
     options.ConnectionString = "<connection-string>";
     options.Mode = ClientCreationMode.ServiceProvider; // or DefaultAzureCredentials or ConnectionString
     options.QueueName = "<queue-name>";
-    options.Timeout = TimeSpan.FromMilliseconds(100); // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
@@ -109,7 +109,7 @@ The configuration looks like this:
 
 ### Variant 2: Options based
 
-The second one is to use the options based approach. Therefore, you have to create an instance of `AzureServiceBusSubscriptionOptions` and provide the configuration.
+The second one is to use the options based approach. Therefore, you have to create an instance of `ServiceBusSubscriptionOptions` and provide the configuration.
 ```csharp
 var builder = services.AddHealthChecks();
 
@@ -120,7 +120,7 @@ builder.AddAzureServiceBusSubscription("<name>", options =>
     options.Mode = ClientCreationMode.ServiceProvider; // or DefaultAzureCredentials or ConnectionString
     options.TopicName = "<topic-name>";
     options.SubscriptionName = "<subscription-name>";
-    options.Timeout = TimeSpan.FromMilliseconds(100); // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
@@ -161,7 +161,7 @@ The configuration looks like this:
 
 ### Variant 2: Options based
 
-The second one is to use the options based approach. Therefore, you have to create an instance of `AzureServiceBusTopicOptions` and provide the configuration.
+The second one is to use the options based approach. Therefore, you have to create an instance of `ServiceBusTopicOptions` and provide the configuration.
 ```csharp
 var builder = services.AddHealthChecks();
 
@@ -171,7 +171,7 @@ builder.AddAzureServiceBusTopic("<name>", options =>
     options.ConnectionString = "<connection-string>";
     options.Mode = ClientCreationMode.ServiceProvider; // or DefaultAzureCredentials or ConnectionString
     options.TopicName = "<topic-name>";
-    options.Timeout = TimeSpan.FromMilliseconds(100); // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
@@ -180,7 +180,7 @@ builder.AddAzureServiceBusTopic("<name>", options =>
 ```csharp
 var builder = services.AddHealthChecks();
 
-builder.AddAzureServiceBus("<name>", options => ..., "azure-servicebus");
+builder.AddAzureServiceBusQueue("<name>", options => ..., "azure-servicebus");
 ```
 
 ## License

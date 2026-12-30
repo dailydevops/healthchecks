@@ -49,7 +49,7 @@ The configuration looks like this:
   "HealthChecks": {
     "MongoDb": {
       "<name>": {
-        "ConnectionString": "<connection string>",
+        "KeyedService": "<key>", // optional, must be given if you want to access a keyed service
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -64,8 +64,8 @@ var builder = services.AddHealthChecks();
 
 builder.AddMongoDb("<name>", options =>
 {
-    options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

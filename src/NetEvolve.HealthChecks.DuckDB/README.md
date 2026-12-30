@@ -14,11 +14,20 @@ To use this package, you need to add the package to your project. You can do thi
 dotnet add package NetEvolve.HealthChecks.DuckDB
 ```
 
+> **Warning**
+This package does not contain the native DuckDB library, and neither does `DuckDB.NET.Data`. Without the library, the health check always returns `Unhealthy`. You have to add one of the following packages to your project, unless it already references one of them:
+- [DuckDB.NET.Bindings.Full](https://www.nuget.org/packages/DuckDB.NET.Bindings.Full/)
+- [DuckDB.NET.Data.Full](https://www.nuget.org/packages/DuckDB.NET.Data.Full/)
+
 ## Health Check - DuckDB Liveness
 The health check is a liveness check. It checks if the DuckDB database is available and if the database is online.
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 If the database file does not exist, the health check will return `Unhealthy` and does not create the file. In-memory databases are not affected.
+
+DuckDB runs within your application, and the health check opens a new connection for every execution.
+- If your application holds no connection to the same database file, every execution starts and stops a complete DuckDB instance, which can take longer than the default timeout. Keep a connection open, so that the health check reuses the loaded instance.
+- With `:memory:`, the health check uses a new, empty database. This only checks that the DuckDB engine works, not the in-memory database of your application.
 
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.DuckDB` and add the health check to the service collection.
@@ -63,7 +72,7 @@ var builder = services.AddHealthChecks();
 builder.AddDuckDB("<name>", options =>
 {
     options.ConnectionString = "<connection string>";
-    options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 

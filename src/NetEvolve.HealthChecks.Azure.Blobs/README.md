@@ -33,7 +33,7 @@ The first one is to use the configuration based approach. Therefore, you have to
 ```csharp
 var builder = services.AddHealthChecks();
 
-builder.AddAzureBlobContainer("<name>");
+builder.AddBlobContainerAvailability("<name>");
 ```
 
 The configuration looks like this:
@@ -43,9 +43,12 @@ The configuration looks like this:
   "HealthChecks": {
     "AzureBlobContainer": {
       "<name>": {
-        "ConnectionString": "<connection-string>", // required
+        "Mode": "<client-creation-mode>", // required, either `ServiceProvider`, `DefaultAzureCredentials`, `ConnectionString`, `SharedKey` or `AzureSasCredential`
+        "ConnectionString": "<connection-string>", // required when `Mode` is `ConnectionString`
+        "ServiceUri": "<service-uri>", // required when `Mode` is `DefaultAzureCredentials`, `SharedKey` or `AzureSasCredential`
+        "AccountName": "<account-name>", // required when `Mode` is `SharedKey`
+        "AccountKey": "<account-key>", // required when `Mode` is `SharedKey`
         "ContainerName": "<container-name>", // required
-        ..., // other configuration
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -54,16 +57,16 @@ The configuration looks like this:
 ```
 
 ### Variant 2: Options based
-The second one is to use the options based approach. Therefore, you have to create an instance of `AzureBlobContainerOptions` and provide the configuration.
+The second one is to use the options based approach. Therefore, you have to create an instance of `BlobContainerAvailableOptions` and provide the configuration.
 ```csharp
 var builder = services.AddHealthChecks();
 
-builder.AddAzureBlobContainer("<name>", options =>
+builder.AddBlobContainerAvailability("<name>", options =>
 {
-    options.ConnectionString = "<connection-string>";
-    options.ContainerName = "<container-name>";
-    ...
-    options.Timeout = "<timeout>";
+    options.Mode = BlobClientCreationMode.ConnectionString; // required
+    options.ConnectionString = "<connection-string>"; // required when `Mode` is `ConnectionString`
+    options.ContainerName = "<container-name>"; // required
+    options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
 
@@ -72,7 +75,7 @@ builder.AddAzureBlobContainer("<name>", options =>
 ```csharp
 var builder = services.AddHealthChecks();
 
-builder.AddAzureBlobContainer("<name>", options => ..., "azure");
+builder.AddBlobContainerAvailability("<name>", options => ..., "azure");
 ```
 
 ## License
