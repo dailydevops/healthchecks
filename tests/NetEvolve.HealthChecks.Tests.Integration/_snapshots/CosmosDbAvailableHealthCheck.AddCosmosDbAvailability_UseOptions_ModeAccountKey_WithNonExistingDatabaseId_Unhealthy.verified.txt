@@ -1,7 +1,7 @@
 ﻿{
   results: [
     {
-      description: CosmosDbAccountKeyWithNonExistingDatabaseIdUnhealthy: CosmosDB is not available.,
+      description: CosmosDbAccountKeyWithNonExistingDatabaseIdUnhealthy: Database `testdb-nonexisting` does not exist.,
       name: CosmosDbAccountKeyWithNonExistingDatabaseIdUnhealthy,
       status: Unhealthy,
       tags: [
