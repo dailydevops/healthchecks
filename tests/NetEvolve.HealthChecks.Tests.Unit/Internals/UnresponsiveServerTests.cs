@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using global::Minio;
 using Confluent.Kafka;
+using global::Azure.Storage.Queues;
 using global::Milvus.Client;
 using Google.Cloud.Firestore;
 using Google.Cloud.SecretManager.V1;
@@ -24,6 +25,7 @@ using Microsoft.Extensions.Options;
 using NetEvolve.HealthChecks.Apache.Kafka;
 using NetEvolve.HealthChecks.AWS.S3;
 using NetEvolve.HealthChecks.AWS.SQS;
+using NetEvolve.HealthChecks.Azure.Queues;
 using NetEvolve.HealthChecks.Consul;
 using NetEvolve.HealthChecks.GCP.Firestore;
 using NetEvolve.HealthChecks.GCP.SecretManager;
@@ -130,6 +132,15 @@ public sealed class UnresponsiveServerTests
                 options.AccessKey = "test";
                 options.SecretKey = "test";
             }),
+        ["AzureQueues"] = static (builder, server, grpcServer) =>
+        {
+            _ = builder.Services.AddSingleton(_ => new QueueServiceClient(server));
+            _ = builder.AddQueueClientAvailability("Test", options =>
+            {
+                options.Mode = QueueClientCreationMode.ServiceProvider;
+                options.QueueName = "test";
+            });
+        },
     };
 
     public static IEnumerable<string> GetPackages() => _packages.Keys;
