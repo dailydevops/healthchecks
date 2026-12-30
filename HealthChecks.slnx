@@ -43,6 +43,7 @@
     <Project Path="src/NetEvolve.HealthChecks.AWS.SQS/NetEvolve.HealthChecks.AWS.SQS.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.AWS.SystemsManager/NetEvolve.HealthChecks.AWS.SystemsManager.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.AWS/NetEvolve.HealthChecks.AWS.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.Azure.AppConfiguration/NetEvolve.HealthChecks.Azure.AppConfiguration.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Azure.ApplicationInsights/NetEvolve.HealthChecks.Azure.ApplicationInsights.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Azure.Blobs/NetEvolve.HealthChecks.Azure.Blobs.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Azure.CosmosDB/NetEvolve.HealthChecks.Azure.CosmosDB.csproj" />
@@ -64,6 +65,9 @@
     <Project Path="src/NetEvolve.HealthChecks.DB2/NetEvolve.HealthChecks.DB2.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.DuckDB/NetEvolve.HealthChecks.DuckDB.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Elasticsearch/NetEvolve.HealthChecks.Elasticsearch.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.GCP.SecretManager/NetEvolve.HealthChecks.GCP.SecretManager.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.GCP.Spanner/NetEvolve.HealthChecks.GCP.Spanner.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.GCP.Storage/NetEvolve.HealthChecks.GCP.Storage.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.KurrentDb/NetEvolve.HealthChecks.KurrentDb.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Firebird/NetEvolve.HealthChecks.Firebird.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Garnet/NetEvolve.HealthChecks.Garnet.csproj" />
