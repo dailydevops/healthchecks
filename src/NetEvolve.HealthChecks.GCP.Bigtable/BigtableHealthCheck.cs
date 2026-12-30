@@ -3,6 +3,7 @@ namespace NetEvolve.HealthChecks.GCP.Bigtable;
 using System.Threading;
 using System.Threading.Tasks;
 using Google.Cloud.Bigtable.Admin.V2;
+using Google.Cloud.Bigtable.Common.V2;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
@@ -27,7 +28,7 @@ internal sealed partial class BigtableHealthCheck
             : _serviceProvider.GetRequiredKeyedService<BigtableTableAdminClient>(options.KeyedService);
 
         var (isTimelyResponse, _) = await client
-            .ListTablesAsync(options.ProjectName)
+            .ListTablesAsync(new InstanceName(options.ProjectName, options.InstanceId))
             .ReadPageAsync(1, cancellationToken)
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);

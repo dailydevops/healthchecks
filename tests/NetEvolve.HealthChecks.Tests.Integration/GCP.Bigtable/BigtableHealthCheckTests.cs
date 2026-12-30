@@ -25,6 +25,7 @@ public sealed class BigtableHealthCheckTests : HealthCheckTestBase
                 {
                     options.Timeout = 10000;
                     options.ProjectName = BigtableDatabase.ProjectId;
+                    options.InstanceId = BigtableDatabase.InstanceId;
                 }), HealthStatus.Healthy, serviceBuilder: services => _ = services.AddSingleton(_ => _database.Client), cancellationToken: cancellationToken);
 
     [Test]
@@ -33,6 +34,7 @@ public sealed class BigtableHealthCheckTests : HealthCheckTestBase
                 {
                     options.Timeout = 0;
                     options.ProjectName = BigtableDatabase.ProjectId;
+                    options.InstanceId = BigtableDatabase.InstanceId;
                 }), HealthStatus.Degraded, serviceBuilder: services => _ = services.AddSingleton(_ => _database.Client), cancellationToken: cancellationToken);
 
     [Test]
@@ -45,6 +47,7 @@ public sealed class BigtableHealthCheckTests : HealthCheckTestBase
                     options.Timeout = 10000;
                     options.KeyedService = "bigtable";
                     options.ProjectName = BigtableDatabase.ProjectId;
+                    options.InstanceId = BigtableDatabase.InstanceId;
                 });
             },
             HealthStatus.Healthy,
@@ -63,6 +66,7 @@ public sealed class BigtableHealthCheckTests : HealthCheckTestBase
                 {
                     { "HealthChecks:GCP:Bigtable:TestContainerHealthy:Timeout", "10000" },
                     { "HealthChecks:GCP:Bigtable:TestContainerHealthy:ProjectName", BigtableDatabase.ProjectId },
+                    { "HealthChecks:GCP:Bigtable:TestContainerHealthy:InstanceId", BigtableDatabase.InstanceId },
                 };
                 _ = config.AddInMemoryCollection(values);
             },
@@ -81,6 +85,7 @@ public sealed class BigtableHealthCheckTests : HealthCheckTestBase
                 {
                     { "HealthChecks:GCP:Bigtable:TestContainerDegraded:Timeout", "0" },
                     { "HealthChecks:GCP:Bigtable:TestContainerDegraded:ProjectName", BigtableDatabase.ProjectId },
+                    { "HealthChecks:GCP:Bigtable:TestContainerDegraded:InstanceId", BigtableDatabase.InstanceId },
                 };
                 _ = config.AddInMemoryCollection(values);
             },
@@ -101,6 +106,7 @@ public sealed class BigtableHealthCheckTests : HealthCheckTestBase
                 {
                     { "HealthChecks:GCP:Bigtable:TestNoValues:Timeout", "-2" },
                     { "HealthChecks:GCP:Bigtable:TestNoValues:ProjectName", BigtableDatabase.ProjectId },
+                    { "HealthChecks:GCP:Bigtable:TestNoValues:InstanceId", BigtableDatabase.InstanceId },
                 };
                 _ = config.AddInMemoryCollection(values);
             },

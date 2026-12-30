@@ -102,12 +102,14 @@ public sealed class BigtableHealthCheckTests
         cancellationToken.ThrowIfCancellationRequested();
 
         // Arrange
+        var client = new StaticBigtableTableAdminClient(count);
         var services = new ServiceCollection();
-        _ = services.AddSingleton<BigtableTableAdminClient>(new StaticBigtableTableAdminClient(count));
+        _ = services.AddSingleton<BigtableTableAdminClient>(client);
         _ = services.Configure<BigtableOptions>(TestName, options =>
         {
             options.Timeout = timeout;
-            options.ProjectName = "projects/test/instances/test";
+            options.ProjectName = "test-project";
+            options.InstanceId = "test-instance";
         });
         await using var serviceProvider = services.BuildServiceProvider();
         var check = new BigtableHealthCheck(
@@ -127,17 +129,24 @@ public sealed class BigtableHealthCheckTests
         {
             _ = await Assert.That(result.Status).IsEqualTo(expected);
             _ = await Assert.That(result.Exception).IsNull();
+            _ = await Assert.That(client.Parent).IsEqualTo("projects/test-project/instances/test-instance");
         }
     }
 
     private sealed class StaticBigtableTableAdminClient(int count) : BigtableTableAdminClient
     {
+        public string? Parent { get; private set; }
+
+        // The overloads for string and InstanceName both end up here.
         public override PagedAsyncEnumerable<ListTablesResponse, Table> ListTablesAsync(
-            string parent,
-            string pageToken = null!,
-            int? pageSize = null,
+            ListTablesRequest request,
             CallSettings callSettings = null!
-        ) => new StaticPages(count);
+        )
+        {
+            Parent = request.Parent;
+
+            return new StaticPages(count);
+        }
     }
 
     private sealed class StaticPages(int count) : PagedAsyncEnumerable<ListTablesResponse, Table>
