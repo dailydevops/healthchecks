@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestKeyedRedirect: Healthy,
+      name: TestKeyedRedirect,
+      status: Healthy,
+      tags: [
+        http,
+        endpoint
+      ]
+    }
+  ],
+  status: Healthy
+}

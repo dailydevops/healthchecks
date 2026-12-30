@@ -43,6 +43,11 @@ internal sealed partial class SftpHealthCheck
             ? new SftpClient(options.Host!, options.Port, options.Username!, options.Password!)
             : new SftpClient(options.Host!, options.Port, options.Username!, privateKey);
 
+        // By default, the client waits without a limit for the answers of the SFTP subsystem.
+        client.OperationTimeout = TimeSpan.FromMilliseconds(
+            Math.Max(options.Timeout, client.ConnectionInfo.Timeout.TotalMilliseconds)
+        );
+
         // Without a handler, the client trusts every host key.
         client.HostKeyReceived += (_, args) =>
             args.CanTrust = options.AllowUntrustedHostKey || IsTrusted(args.FingerPrintSHA256, options);

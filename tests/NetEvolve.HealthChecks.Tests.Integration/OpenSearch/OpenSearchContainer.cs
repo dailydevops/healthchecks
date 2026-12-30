@@ -11,7 +11,7 @@ public sealed class OpenSearchContainer : IAsyncInitializer, IAsyncDisposable
     public const string Password = OpenSearchBuilder.DefaultPassword;
 
     private readonly Testcontainers.OpenSearch.OpenSearchContainer _database = new OpenSearchBuilder(
-        /*dockerimage*/"opensearchproject/opensearch:3.9.0"
+        /*dockerimage*/"opensearchproject/opensearch:3.10.1"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
