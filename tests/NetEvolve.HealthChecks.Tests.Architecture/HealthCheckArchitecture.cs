@@ -55,6 +55,7 @@ internal static class HealthCheckArchitecture
             // OCI
             typeof(OCI.KeyManagement.KeyManagementHealthCheck).Assembly,
             typeof(OCI.ObjectStorage.ObjectStorageHealthCheck).Assembly,
+            typeof(OCI.Queue.QueueHealthCheck).Assembly,
             typeof(OCI.Secrets.SecretsHealthCheck).Assembly,
             // others
             typeof(ArangoDb.ArangoDbHealthCheck).Assembly,
