@@ -54,6 +54,7 @@ internal static class HealthCheckArchitecture
             typeof(GCP.PubSub.PubSubHealthCheck).Assembly,
             // OCI
             typeof(OCI.ObjectStorage.ObjectStorageHealthCheck).Assembly,
+            typeof(OCI.Secrets.SecretsHealthCheck).Assembly,
             // others
             typeof(ArangoDb.ArangoDbHealthCheck).Assembly,
             typeof(Cassandra.CassandraHealthCheck).Assembly,

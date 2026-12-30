@@ -69,6 +69,7 @@
     <PackageReference Include="Neo4j.Driver" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="OCI.DotNetSDK.Objectstorage" />
+    <PackageReference Include="OCI.DotNetSDK.Vault" />
     <PackageReference Include="OllamaSharp" />
     <PackageReference Include="OpenSearch.Client" />
     <PackageReference Include="Oracle.ManagedDataAccess.Core" />
@@ -218,6 +219,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Npgsql.Devart\NetEvolve.HealthChecks.Npgsql.Devart.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Npgsql\NetEvolve.HealthChecks.Npgsql.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.ObjectStorage\NetEvolve.HealthChecks.OCI.ObjectStorage.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Secrets\NetEvolve.HealthChecks.OCI.Secrets.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Odbc\NetEvolve.HealthChecks.Odbc.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Ollama\NetEvolve.HealthChecks.Ollama.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OpenSearch\NetEvolve.HealthChecks.OpenSearch.csproj" />
