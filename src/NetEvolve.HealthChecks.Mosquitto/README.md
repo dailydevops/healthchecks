@@ -16,6 +16,8 @@ dotnet add package NetEvolve.HealthChecks.Mosquitto
 ## Health Check - Mosquitto Service Availability
 The health check is a liveness check. It will check that the Mosquitto service is reachable and that the client is connected to it. If the service needs longer than the configured timeout to respond, the health check will return `Degraded`. If the service is not reachable, the health check will return `Unhealthy`.
 
+The health check uses the `IMqttClient` that is registered in the service collection, optionally as a keyed service. The client must be connected by your application. Every check sends a ping to the broker. If the broker does not respond within the `Timeout` of the client options, the health check will return `Unhealthy`.
+
 ### Usage
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Mosquitto` and add the health check to the service collection.
 ```csharp

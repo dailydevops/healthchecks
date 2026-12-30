@@ -8,7 +8,6 @@
     <PackageReference Include="NetEvolve.Extensions.Tasks" />
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
     <PackageReference Include="System.Data.SQLite" />
-    <PackageReference Include="System.Drawing.Common" VersionOverride="10.0.16" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SourceGenerator.Attributes\SourceGenerator.Attributes.csproj" PrivateAssets="all" />
