@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -458,61 +460,13 @@ public class HttpHealthCheckTests : HealthCheckTestBase
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        // Set up a test server that redirects
-        using var host = new HostBuilder()
-            .ConfigureWebHost(webBuilder =>
-            {
-                _ = webBuilder
-                    .UseTestServer()
-                    .Configure(app =>
-                    {
-                        app.Run(async context =>
-                        {
-                            if (context.Request.Path == "/")
-                            {
-                                context.Response.StatusCode = (int)HttpStatusCode.Redirect;
-                                context.Response.Headers.Location = "/redirected";
-                            }
-                            else if (context.Request.Path == "/redirected")
-                            {
-                                context.Response.StatusCode = (int)HttpStatusCode.OK;
-                                await context.Response.WriteAsync("Redirected OK", cancellationToken);
-                            }
-                        });
-                    });
-            })
-            .Build();
-        await host.StartAsync(cancellationToken).ConfigureAwait(false);
+        await using var server = await StartRedirectingServerAsync(cancellationToken);
 
-        using var testServer = host.GetTestServer();
-        var client = testServer.CreateClient();
-        client.DefaultRequestHeaders.Clear();
-
-        var testServerUrl = testServer.BaseAddress.ToString().TrimEnd('/');
-
-        // Run the health check against the test server
-        await RunAndVerify(
-            healthChecks =>
-            {
-                _ = healthChecks.AddHttp("TestRedirect", options =>
+        await RunAndVerify(healthChecks => healthChecks.AddHttp("TestRedirect", options =>
                 {
-                    options.Uri = testServerUrl;
+                    options.Uri = server.Urls.First();
                     options.AllowAutoRedirect = true;
-                    // Adding expected status codes for both the initial 302 and final 200 response
-                    options.ExpectedHttpStatusCodes.Add((int)HttpStatusCode.Redirect);
-                });
-            },
-            HealthStatus.Healthy,
-            serviceBuilder: services =>
-            {
-                // Register a factory that creates HttpClient with the right settings
-                _ = services.AddHttpClient();
-                _ = services.AddSingleton(client);
-            },
-            cancellationToken: cancellationToken
-        );
-
-        await host.StopAsync(cancellationToken).ConfigureAwait(false);
+                }), HealthStatus.Healthy, cancellationToken: cancellationToken);
     }
 
     [Test]
@@ -522,60 +476,46 @@ public class HttpHealthCheckTests : HealthCheckTestBase
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        // Set up a test server that redirects
-        using var host = new HostBuilder()
-            .ConfigureWebHost(webBuilder =>
-            {
-                _ = webBuilder
-                    .UseTestServer()
-                    .Configure(app =>
-                    {
-                        app.Run(async context =>
-                        {
-                            if (context.Request.Path == "/")
-                            {
-                                context.Response.StatusCode = (int)HttpStatusCode.Redirect;
-                                context.Response.Headers.Location = "/redirected";
-                            }
-                            else if (context.Request.Path == "/redirected")
-                            {
-                                context.Response.StatusCode = (int)HttpStatusCode.OK;
-                                await context.Response.WriteAsync("Redirected OK", cancellationToken);
-                            }
-                        });
-                    });
-            })
-            .Build();
-        await host.StartAsync(cancellationToken).ConfigureAwait(false);
+        await using var server = await StartRedirectingServerAsync(cancellationToken);
 
-        using var testServer = host.GetTestServer();
-        // Create client from test server
-        var client = testServer.CreateClient();
-        client.DefaultRequestHeaders.Clear();
-
-        var testServerUrl = testServer.BaseAddress.ToString().TrimEnd('/');
-
-        // Run the health check against the test server with redirects disabled
-        await RunAndVerify(
-            healthChecks =>
-            {
-                _ = healthChecks.AddHttp("TestNoRedirect", options =>
+        await RunAndVerify(healthChecks => healthChecks.AddHttp("TestNoRedirect", options =>
                 {
-                    options.Uri = testServerUrl;
+                    options.Uri = server.Urls.First();
                     options.AllowAutoRedirect = false;
-                    // Only expecting 200, not 302
-                });
-            },
-            HealthStatus.Unhealthy, // Expected to be unhealthy since we get a 302 and expect a 200
-            serviceBuilder: services =>
-            {
-                _ = services.AddHttpClient();
-                _ = services.AddSingleton(client);
-            },
-            cancellationToken: cancellationToken
-        );
+                }), HealthStatus.Unhealthy, cancellationToken: cancellationToken);
+    }
 
-        await host.StopAsync(cancellationToken).ConfigureAwait(false);
+    [Test]
+    public async Task AddHttp_WithRedirect_DisallowRedirectAndKeyedService_UsesKeyedClient(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await using var server = await StartRedirectingServerAsync(cancellationToken);
+        using var client = new HttpClient();
+
+        // The option is ignored, the keyed client follows redirects.
+        await RunAndVerify(healthChecks => healthChecks.AddHttp("TestKeyedRedirect", options =>
+                {
+                    options.Uri = server.Urls.First();
+                    options.KeyedService = "redirect";
+                    options.AllowAutoRedirect = false;
+                }), HealthStatus.Healthy, serviceBuilder: services => services.AddKeyedSingleton("redirect", client), cancellationToken: cancellationToken);
+    }
+
+    // A real server, because the client of a TestServer never follows redirects.
+    private static async Task<WebApplication> StartRedirectingServerAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var app = WebApplication.CreateSlimBuilder().Build();
+        app.Urls.Add("http://127.0.0.1:0");
+        _ = app.MapGet("/", () => Results.Redirect("/login"));
+        _ = app.MapGet("/login", () => Results.Ok());
+        await app.StartAsync(cancellationToken);
+
+        return app;
     }
 
     [Test]

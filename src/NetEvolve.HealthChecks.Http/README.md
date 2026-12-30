@@ -51,7 +51,7 @@ The configuration looks like this:
     "HealthChecks": {
         "Http": {
             "<name>": {
-                "Uri": "<endpoint-uri>", // required
+                "Uri": "<endpoint-uri>", // optional if the HttpClient has a base address, otherwise required
                 "HttpMethod": "<http-method>", // optional, default is "GET"
                 "ExpectedHttpStatusCodes": [200, 201], // optional, replaces the default [200]
                 "Headers": { // optional, default is empty
@@ -77,7 +77,7 @@ var builder = services.AddHealthChecks();
 
 builder.AddHttp("<name>", options =>
 {
-    options.Uri = "<endpoint-uri>"; // required
+    options.Uri = "<endpoint-uri>"; // optional if the HttpClient has a base address, otherwise required
     options.HttpMethod = "<http-method>"; // optional, default is "GET"
     options.ExpectedHttpStatusCodes.Clear(); // optional, removes the default 200
     options.ExpectedHttpStatusCodes.Add(204); // optional, default is [200]
@@ -89,6 +89,12 @@ builder.AddHttp("<name>", options =>
     options.AllowAutoRedirect = true; // optional, default is true
 });
 ```
+
+### Redirects
+By default, the `HttpClient` of the application is used, which normally follows redirects.
+If `AllowAutoRedirect` is `false`, redirects are not followed and the status code of the first response is evaluated. A redirect is then `Unhealthy`, unless its status code is expected.
+- The health check uses its own `HttpClient` in this case. Settings of the application's `HttpClient`, such as `BaseAddress` or default headers, do not apply, so `Uri` must be absolute.
+- The option is ignored if `KeyedService` is set. The keyed `HttpClient` decides whether redirects are followed.
 
 ### :bulb: You can always provide tags to all health checks, for grouping or filtering.
 

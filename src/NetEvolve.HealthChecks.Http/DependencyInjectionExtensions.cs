@@ -3,6 +3,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Net.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SourceGenerator.Attributes;
@@ -47,6 +48,9 @@ public static partial class DependencyInjectionExtensions
 
             // Ensure HttpClient is available
             _ = builder.Services.AddHttpClient();
+            _ = builder
+                .Services.AddHttpClient(HttpHealthCheck.NoRedirectClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         }
 
         builder.ThrowIfNameIsAlreadyUsed<HttpHealthCheck>(name);
