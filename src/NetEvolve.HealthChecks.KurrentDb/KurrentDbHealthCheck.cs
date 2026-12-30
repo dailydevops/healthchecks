@@ -7,7 +7,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(KurrentDbOptions))]
+[ConfigurableHealthCheck(typeof(KurrentDbOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class KurrentDbHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

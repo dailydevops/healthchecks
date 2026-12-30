@@ -8,7 +8,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(ConsulOptions))]
+[ConfigurableHealthCheck(typeof(ConsulOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class ConsulHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

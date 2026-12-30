@@ -181,7 +181,6 @@ public class Neo4jHealthCheckTests : HealthCheckTestBase, IAsyncInitializer, IDi
                 };
                 _ = config.AddInMemoryCollection(values);
             },
-            serviceBuilder: services => services.AddSingleton(_driver),
             cancellationToken: cancellationToken
         );
 

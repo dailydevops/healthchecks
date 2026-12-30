@@ -8,7 +8,7 @@ using MongoDB.Driver;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(MongoDbOptions))]
+[ConfigurableHealthCheck(typeof(MongoDbOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class MongoDbHealthCheck
 {
     private static readonly BsonDocument _defaultCommand = new BsonDocument("ping", 1);

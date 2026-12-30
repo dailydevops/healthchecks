@@ -7,7 +7,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 
-[ConfigurableHealthCheck(typeof(JanusGraphOptions))]
+[ConfigurableHealthCheck(typeof(JanusGraphOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class JanusGraphHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

@@ -8,7 +8,7 @@ using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
 using Temporalio.Client;
 
-[ConfigurableHealthCheck(typeof(TemporalOptions))]
+[ConfigurableHealthCheck(typeof(TemporalOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class TemporalHealthCheck
 {
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(

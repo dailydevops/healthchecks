@@ -50,7 +50,8 @@ internal static class CodeGenerator
                     includeServiceProvider,
                     "private readonly IServiceProvider _serviceProvider = serviceProvider;"
                 )
-                .AppendLine(
+                .AppendLineIf(
+                    !acceptDefaultConfiguration,
                     $"private readonly {candidate.OptionsTypeNamespace}.{candidate.OptionsTypeName} _defaultConfiguration = new {candidate.OptionsTypeNamespace}.{candidate.OptionsTypeName}();"
                 )
                 .AppendLine()
@@ -79,12 +80,15 @@ internal static class CodeGenerator
                 {
                     _ = cb.AppendLine("var options = _optionsMonitor.Get(name);");
 
-                    if (!acceptDefaultConfiguration)
+                    using (
+                        cb.ScopeLine(
+                            acceptDefaultConfiguration
+                                ? "if (options is null)"
+                                : "if (options?.Equals(_defaultConfiguration) != false)"
+                        )
+                    )
                     {
-                        using (cb.ScopeLine("if (options?.Equals(_defaultConfiguration) != false)"))
-                        {
-                            _ = cb.HealthCheckUnhealthy("Missing configuration.");
-                        }
+                        _ = cb.HealthCheckUnhealthy("Missing configuration.");
                     }
 
                     _ = cb.AppendLine()

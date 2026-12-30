@@ -13,7 +13,7 @@ using SourceGenerator.Attributes;
 /// <summary>
 /// Health check implementation for Pulsar, using the <c>DotPulsar</c> package.
 /// </summary>
-[ConfigurableHealthCheck(typeof(PulsarOptions))]
+[ConfigurableHealthCheck(typeof(PulsarOptions), acceptDefaultConfiguration: true)]
 internal sealed partial class PulsarHealthCheck
 {
     /// <inheritdoc />
