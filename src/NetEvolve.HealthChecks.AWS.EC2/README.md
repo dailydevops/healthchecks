@@ -53,6 +53,7 @@ The configuration looks like this:
     "HealthChecks": {
         "AWSEC2": {
             "<name>": {
+                "KeyName": "<key-pair-name>", // required, the name of an EC2 key pair
                 "ServiceUrl": "<service-url>", // optional, for example https://ec2.eu-central-1.amazonaws.com
                 "RegionEndpoint": "<aws-region>", // optional, for example eu-central-1, uses default AWS region if neither ServiceUrl nor RegionEndpoint is specified
                 "Mode": "BasicAuthentication", // optional, uses the default AWS credentials if not specified
@@ -72,12 +73,13 @@ var builder = services.AddHealthChecks();
 
 builder.AddAWSEC2("<name>", options =>
 {
+        options.KeyName = "<key-pair-name>"; // required, the name of an EC2 key pair
         options.ServiceUrl = "<service-url>"; // optional, for example https://ec2.eu-central-1.amazonaws.com
-        options.RegionEndpoint = RegionEndpoint.EUCentral1; // optional, uses default AWS region if neither ServiceUrl nor RegionEndpoint is specified
+        options.RegionEndpoint = Amazon.RegionEndpoint.EUCentral1; // optional, uses default AWS region if neither ServiceUrl nor RegionEndpoint is specified
         options.Mode = CreationMode.BasicAuthentication; // optional, uses the default AWS credentials if not specified
         options.AccessKey = "<access-key>"; // required for BasicAuthentication
         options.SecretKey = "<secret-key>"; // required for BasicAuthentication
-        options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+        options.Timeout = 100; // optional, default is 100 milliseconds
         ... // other configuration
 });
 ```

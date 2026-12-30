@@ -69,11 +69,11 @@ builder.AddAWSDynamoDB("<name>", options =>
 {
         options.TableName = "<table-name>"; // required
         options.ServiceUrl = "<service-url>"; // required if RegionEndpoint is not set, for example https://dynamodb.eu-central-1.amazonaws.com
-        options.RegionEndpoint = RegionEndpoint.EUCentral1; // required if ServiceUrl is not set
+        options.RegionEndpoint = Amazon.RegionEndpoint.EUCentral1; // required if ServiceUrl is not set
         options.Mode = CreationMode.BasicAuthentication; // optional, uses the default AWS credentials if not specified
         options.AccessKey = "<access-key>"; // required for BasicAuthentication
         options.SecretKey = "<secret-key>"; // required for BasicAuthentication
-        options.Timeout = "<timeout>"; // optional, default is 100 milliseconds
+        options.Timeout = 100; // optional, default is 100 milliseconds
         ... // other configuration
 });
 ```
