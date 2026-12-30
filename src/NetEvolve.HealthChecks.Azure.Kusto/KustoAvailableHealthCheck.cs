@@ -61,7 +61,7 @@ internal sealed partial class KustoAvailableHealthCheck : IDisposable
         }
     }
 
-    public void Dispose()
+    void IDisposable.Dispose()
     {
         foreach (var queryProvider in _queryProviders.Values)
         {

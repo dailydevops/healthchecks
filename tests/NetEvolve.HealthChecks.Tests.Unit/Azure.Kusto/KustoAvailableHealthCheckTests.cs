@@ -31,7 +31,7 @@ public sealed class KustoAvailableHealthCheckTests
         var second = getQueryProvider.Invoke(healthCheck, ["test", options]);
         var other = getQueryProvider.Invoke(healthCheck, ["Other", options]);
         var countBeforeDispose = queryProviders.Count;
-        healthCheck.Dispose();
+        ((IDisposable)healthCheck).Dispose();
 
         // Assert
         using (Assert.Multiple())
