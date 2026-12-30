@@ -184,6 +184,7 @@ The following table lists all planned and used groups. We will add more groups m
 - AWS
 - Azure
 - GCP
+- OCI
 
 #### ServiceVersion
 

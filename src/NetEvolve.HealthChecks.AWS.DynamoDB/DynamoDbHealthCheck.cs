@@ -55,7 +55,7 @@ internal sealed partial class DynamoDbHealthCheck : IDisposable
         }
     }
 
-    public void Dispose()
+    void IDisposable.Dispose()
     {
         foreach (var client in _clients.Values)
         {
