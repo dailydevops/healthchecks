@@ -22,13 +22,15 @@ internal sealed partial class QueueServiceAvailableHealthCheck
         var clientCreation = _serviceProvider.GetRequiredService<ClientCreation>();
         var queueClient = clientCreation.GetQueueServiceClient(name, options, _serviceProvider);
 
-        var queueTask = queueClient
+#pragma warning disable CA2007 // Consider calling ConfigureAwait on the awaited task
+        await using var enumerator = queueClient
             .GetQueuesAsync(cancellationToken: cancellationToken)
             .AsPages(pageSizeHint: 1)
-            .GetAsyncEnumerator(cancellationToken)
-            .MoveNextAsync();
+            .GetAsyncEnumerator(cancellationToken);
+#pragma warning restore CA2007 // Consider calling ConfigureAwait on the awaited task
 
-        var (isTimelyResponse, result) = await queueTask
+        var (isTimelyResponse, result) = await enumerator
+            .MoveNextAsync()
             .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
 
