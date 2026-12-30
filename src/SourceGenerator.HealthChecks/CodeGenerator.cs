@@ -108,7 +108,7 @@ internal static class CodeGenerator
                 {
                     using (cb.ScopeLine("catch (Exception wex) when (wex.InnerException is Win32Exception)"))
                     {
-                        _ = cb.HealthCheckUnhealthy("Unexpected Win32 exception");
+                        _ = cb.HealthCheckUnhealthy("Unexpected Win32 exception", "wex");
                     }
                 }
                 using (cb.ScopeLine("catch (Exception ex)"))

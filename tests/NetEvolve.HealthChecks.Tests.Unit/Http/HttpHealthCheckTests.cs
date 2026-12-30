@@ -4,6 +4,7 @@ using System;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http;
+using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
@@ -109,6 +110,34 @@ public sealed class HttpHealthCheckTests
         _ = await Assert.That(report.Entries["Test"].Description).IsEqualTo("A timeout occurred while running check.");
     }
 
+    [Test]
+    [Timeout(15_000)]
+    public async Task CheckHealthAsync_WhenConnectionIsRefused_ReportsException(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        // Arrange
+        using var handler = new ConnectionRefusedHandler();
+        using var httpClient = new HttpClient(handler);
+        var services = new ServiceCollection();
+        _ = services
+            .AddLogging()
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
+            .AddSingleton(httpClient);
+        _ = services.AddHealthChecks().AddHttp("Test", options => options.Uri = "http://localhost/health");
+        await using var serviceProvider = services.BuildServiceProvider();
+
+        // Act
+        var report = await serviceProvider.GetRequiredService<HealthCheckService>().CheckHealthAsync(cancellationToken);
+
+        // Assert
+        var entry = report.Entries["Test"];
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(entry.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(entry.Exception).IsNotNull();
+        }
+    }
+
     private static ServiceProvider CreateServiceProvider(HttpClient httpClient, TimeSpan registrationTimeout)
     {
         var services = new ServiceCollection();
@@ -161,5 +190,20 @@ public sealed class HttpHealthCheckTests
 
             base.Dispose(disposing);
         }
+    }
+
+    // Same exception shape as SocketsHttpHandler for a refused connection.
+    private sealed class ConnectionRefusedHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        ) =>
+            Task.FromException<HttpResponseMessage>(
+                new HttpRequestException(
+                    "Connection refused (localhost:80)",
+                    new SocketException((int)SocketError.ConnectionRefused)
+                )
+            );
     }
 }
