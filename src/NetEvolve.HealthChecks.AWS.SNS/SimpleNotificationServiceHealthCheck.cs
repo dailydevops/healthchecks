@@ -18,6 +18,8 @@ internal sealed partial class SimpleNotificationServiceHealthCheck : IDisposable
         StringComparer.OrdinalIgnoreCase
     );
 
+    private readonly ConcurrentDictionary<(string Name, string TopicName), string> _topicArns = new();
+
     private async ValueTask<HealthCheckResult> ExecuteHealthCheckAsync(
         string name,
         HealthStatus failureStatus,
@@ -29,26 +31,57 @@ internal sealed partial class SimpleNotificationServiceHealthCheck : IDisposable
 
         var client = GetClient(name, options);
 
-        var (isTimelyTopic, topicArn) = await FindTopicArnAsync(client, options, cancellationToken)
+        var (isTimelyResponse, error) = await ProbeAsync(client, name, options, cancellationToken)
+            .WithTimeoutAsync(options.Timeout, cancellationToken)
             .ConfigureAwait(false);
+
+        if (error is not null)
+        {
+            return HealthCheckUnhealthy(failureStatus, name, error);
+        }
+
+        return HealthCheckState(isTimelyResponse, name);
+    }
+
+    private async Task<string?> ProbeAsync(
+        AmazonSimpleNotificationServiceClient client,
+        string name,
+        SimpleNotificationServiceOptions options,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Only a successful probe keeps the ARN, so every failure leads to a new lookup.
+        var key = (name, options.TopicName!);
+        if (!_topicArns.TryRemove(key, out var topicArn))
+        {
+            topicArn = await FindTopicArnAsync(client, options, cancellationToken).ConfigureAwait(false);
+        }
 
         if (topicArn is null)
         {
-            return HealthCheckUnhealthy(failureStatus, name, $"Topic `{options.TopicName}` not found.");
+            return $"Topic `{options.TopicName}` not found.";
         }
 
-        var (isTimelySubscription, found) = await FindSubscriptionAsync(client, topicArn, options, cancellationToken)
-            .ConfigureAwait(false);
-
-        if (!found)
+        try
         {
-            return HealthCheckUnhealthy(failureStatus, name, $"Subscription `{options.Subscription}` not found.");
+            if (!await FindSubscriptionAsync(client, topicArn, options, cancellationToken).ConfigureAwait(false))
+            {
+                return $"Subscription `{options.Subscription}` not found.";
+            }
+        }
+        catch (NotFoundException)
+        {
+            return $"Topic `{options.TopicName}` not found.";
         }
 
-        return HealthCheckState(isTimelyTopic && isTimelySubscription, name);
+        _topicArns[key] = topicArn;
+
+        return null;
     }
 
-    internal static async Task<(bool IsTimely, string? TopicArn)> FindTopicArnAsync(
+    internal static async Task<string?> FindTopicArnAsync(
         IAmazonSimpleNotificationService client,
         SimpleNotificationServiceOptions options,
         CancellationToken cancellationToken
@@ -58,30 +91,25 @@ internal sealed partial class SimpleNotificationServiceHealthCheck : IDisposable
 
         var suffix = $":{options.TopicName}";
         var request = new ListTopicsRequest();
-        var isTimely = true;
 
         do
         {
-            var (isTimelyPage, response) = await client
-                .ListTopicsAsync(request, cancellationToken)
-                .WithTimeoutAsync(options.Timeout, cancellationToken)
-                .ConfigureAwait(false);
+            var response = await client.ListTopicsAsync(request, cancellationToken).ConfigureAwait(false);
             ThrowIfNotOk(response.HttpStatusCode);
-            isTimely &= isTimelyPage;
 
             var topic = response.Topics?.Find(x => x.TopicArn.EndsWith(suffix, StringComparison.Ordinal));
             if (topic is not null)
             {
-                return (isTimely, topic.TopicArn);
+                return topic.TopicArn;
             }
 
             request.NextToken = response.NextToken;
         } while (!string.IsNullOrEmpty(request.NextToken));
 
-        return (isTimely, null);
+        return null;
     }
 
-    internal static async Task<(bool IsTimely, bool Found)> FindSubscriptionAsync(
+    internal static async Task<bool> FindSubscriptionAsync(
         IAmazonSimpleNotificationService client,
         string topicArn,
         SimpleNotificationServiceOptions options,
@@ -91,16 +119,11 @@ internal sealed partial class SimpleNotificationServiceHealthCheck : IDisposable
         cancellationToken.ThrowIfCancellationRequested();
 
         var request = new ListSubscriptionsByTopicRequest { TopicArn = topicArn };
-        var isTimely = true;
 
         do
         {
-            var (isTimelyPage, response) = await client
-                .ListSubscriptionsByTopicAsync(request, cancellationToken)
-                .WithTimeoutAsync(options.Timeout, cancellationToken)
-                .ConfigureAwait(false);
+            var response = await client.ListSubscriptionsByTopicAsync(request, cancellationToken).ConfigureAwait(false);
             ThrowIfNotOk(response.HttpStatusCode);
-            isTimely &= isTimelyPage;
 
             if (
                 response.Subscriptions?.Exists(x =>
@@ -108,13 +131,13 @@ internal sealed partial class SimpleNotificationServiceHealthCheck : IDisposable
                 ) == true
             )
             {
-                return (isTimely, true);
+                return true;
             }
 
             request.NextToken = response.NextToken;
         } while (!string.IsNullOrEmpty(request.NextToken));
 
-        return (isTimely, false);
+        return false;
     }
 
     private static void ThrowIfNotOk(HttpStatusCode statusCode)
