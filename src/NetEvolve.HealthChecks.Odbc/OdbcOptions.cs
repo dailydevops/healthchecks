@@ -22,13 +22,15 @@ public sealed record OdbcOptions
     public int Timeout { get; set; } = 100;
 
     /// <summary>
-    /// Gets the SQL command to execute against the ODBC database.
+    /// Gets or sets the SQL command to execute against the ODBC database.
     /// </summary>
     /// <value>
-    /// The SQL command to execute. Default value is defined by <see cref="OdbcHealthCheck.DefaultCommand"/>.
+    /// The SQL command to execute. Default value is <c>SELECT 1;</c>.
     /// </value>
     /// <remarks>
-    /// This property is for internal use only.
+    /// Databases that require a <c>FROM</c> clause need their own command, for example
+    /// <c>SELECT 1 FROM RDB$DATABASE</c> for Firebird. The command is executed as is and must not be built from
+    /// untrusted input.
     /// </remarks>
-    public string Command { get; internal set; } = OdbcHealthCheck.DefaultCommand;
+    public string Command { get; set; } = OdbcHealthCheck.DefaultCommand;
 }

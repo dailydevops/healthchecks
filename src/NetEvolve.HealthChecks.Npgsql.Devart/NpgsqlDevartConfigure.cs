@@ -18,6 +18,8 @@ internal sealed class NpgsqlDevartConfigure
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         _configuration.Bind($"HealthChecks:Npgsql:{name}", options);
+        // The section of the package NetEvolve.HealthChecks.Npgsql, whose configuration is compatible.
+        _configuration.Bind($"HealthChecks:PostgreSql:{name}", options);
     }
 
     public void Configure(NpgsqlDevartOptions options) => Configure(Options.DefaultName, options);
