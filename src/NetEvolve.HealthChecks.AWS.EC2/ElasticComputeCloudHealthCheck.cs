@@ -72,7 +72,12 @@ internal sealed partial class ElasticComputeCloudHealthCheck : IDisposable
 
     private static AmazonEC2Client CreateClient(ElasticComputeCloudOptions options)
     {
-        var config = new AmazonEC2Config { ServiceURL = options.ServiceUrl };
+        var config = new AmazonEC2Config();
+        // Assigning ServiceURL disables the lookup of the default region, even if the value is null.
+        if (!string.IsNullOrWhiteSpace(options.ServiceUrl))
+        {
+            config.ServiceURL = options.ServiceUrl;
+        }
 
         var credentials = options.GetCredentials();
 
