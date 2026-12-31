@@ -93,6 +93,22 @@ public class Neo4jHealthCheckTests : HealthCheckTestBase, IAsyncInitializer, IDi
                 }), HealthStatus.Degraded, serviceBuilder: services => services.AddSingleton(_driver), cancellationToken: cancellationToken);
 
     [Test]
+    public async Task AddNeo4j_UseOptions_ReadAccessMode_Healthy(CancellationToken cancellationToken = default) =>
+        await RunAndVerify(healthChecks => healthChecks.AddNeo4j("TestContainerReadAccessMode", options =>
+                {
+                    options.DefaultAccessMode = AccessMode.Read;
+                    options.Timeout = 10000;
+                }), HealthStatus.Healthy, serviceBuilder: services => services.AddSingleton(_driver), cancellationToken: cancellationToken);
+
+    [Test]
+    public async Task AddNeo4j_UseOptions_Database_Healthy(CancellationToken cancellationToken = default) =>
+        await RunAndVerify(healthChecks => healthChecks.AddNeo4j("TestContainerDatabase", options =>
+                {
+                    options.Database = "neo4j";
+                    options.Timeout = 10000;
+                }), HealthStatus.Healthy, serviceBuilder: services => services.AddSingleton(_driver), cancellationToken: cancellationToken);
+
+    [Test]
     public async Task AddNeo4j_UseOptions_Unhealthy(CancellationToken cancellationToken = default) =>
         await RunAndVerify(
             healthChecks =>

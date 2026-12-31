@@ -17,6 +17,8 @@ public sealed class Neo4jConfigureTests
         {
             ["HealthChecks:Neo4j:TestName:KeyedService"] = "test-key",
             ["HealthChecks:Neo4j:TestName:Timeout"] = "200",
+            ["HealthChecks:Neo4j:TestName:DefaultAccessMode"] = "Read",
+            ["HealthChecks:Neo4j:TestName:Database"] = "orders",
         };
 
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(configValues).Build();
@@ -32,6 +34,8 @@ public sealed class Neo4jConfigureTests
         {
             _ = await Assert.That(options.KeyedService).IsEqualTo("test-key");
             _ = await Assert.That(options.Timeout).IsEqualTo(200);
+            _ = await Assert.That(options.DefaultAccessMode).IsEqualTo(global::Neo4j.Driver.AccessMode.Read);
+            _ = await Assert.That(options.Database).IsEqualTo("orders");
         }
     }
 
@@ -145,6 +149,24 @@ public sealed class Neo4jConfigureTests
     }
 
     [Test]
+    public async Task Validate_WhenAccessModeUndefined_Fails()
+    {
+        // Arrange
+        var configure = new Neo4jConfigure(new ConfigurationBuilder().Build());
+        var options = new Neo4jOptions { DefaultAccessMode = (global::Neo4j.Driver.AccessMode)42 };
+
+        // Act
+        var result = configure.Validate("Test", options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Failed).IsTrue();
+            _ = await Assert.That(result.FailureMessage).IsEqualTo("The access mode must be Read or Write.");
+        }
+    }
+
+    [Test]
     public async Task Validate_WhenArgumentCommandNull_SetDefaultCommand()
     {
         // Arrange
@@ -159,7 +181,7 @@ public sealed class Neo4jConfigureTests
         using (Assert.Multiple())
         {
             _ = await Assert.That(result.Succeeded).IsTrue();
-            _ = await Assert.That(options.CommandAsync).IsEqualTo(Neo4jHealthCheck.DefaultCommandAsync);
+            _ = await Assert.That(options.CommandAsync).IsEqualTo(options.DefaultCommandAsync);
         }
     }
 }
