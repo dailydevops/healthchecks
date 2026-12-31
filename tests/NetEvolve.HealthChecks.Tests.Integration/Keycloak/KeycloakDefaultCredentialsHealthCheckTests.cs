@@ -6,7 +6,7 @@ using NetEvolve.HealthChecks.Tests.Integration.Keycloak.Container;
 [ClassDataSource<ContainerDefaultCredentials>(Shared = SharedType.PerClass)]
 [InheritsTests]
 [TestGroup(nameof(Keycloak))]
-[TestGroup("Z03TestGroup")]
+[TestGroup("Z01TestGroup")]
 public sealed class KeycloakDefaultCredentialsHealthCheckTests : KeycloakHealthCheckBaseTests
 {
     public KeycloakDefaultCredentialsHealthCheckTests(ContainerDefaultCredentials container)
