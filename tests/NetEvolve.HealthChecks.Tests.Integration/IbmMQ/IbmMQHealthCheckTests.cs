@@ -14,7 +14,7 @@ using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.IbmMQ;
 
 [TestGroup(nameof(IbmMQ))]
-[TestGroup("Z04TestGroup")]
+[TestGroup("Z00TestGroup")]
 [ClassDataSource<IbmMQContainer>(Shared = SharedType.PerClass)]
 public sealed class IbmMQHealthCheckTests : HealthCheckTestBase
 {

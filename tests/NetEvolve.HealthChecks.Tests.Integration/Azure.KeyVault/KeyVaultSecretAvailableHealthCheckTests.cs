@@ -38,6 +38,27 @@ public class KeyVaultSecretAvailableHealthCheckTests : HealthCheckTestBase
         );
 
     [Test]
+    public async Task AddKeyVaultSecretAvailability_UseOptions_ModeServiceProviderKeyedService_Healthy(
+        CancellationToken cancellationToken = default
+    ) =>
+        await RunAndVerify(
+            healthChecks =>
+            {
+                _ = healthChecks.AddKeyVaultSecretAvailability("KeyVaultKeyedServiceHealthy", options =>
+                {
+                    options.KeyedService = "keyvault-test";
+                    options.Mode = KeyVaultClientCreationMode.ServiceProvider;
+                    options.Timeout = 10000;
+                });
+            },
+            HealthStatus.Healthy,
+            // Only the keyed client is registered, so that a fallback to the client without a key fails.
+            serviceBuilder: services =>
+                services.AddKeyedSingleton("keyvault-test", (_, _) => _container.GetSecretClient()),
+            cancellationToken: cancellationToken
+        );
+
+    [Test]
     public async Task AddKeyVaultSecretAvailability_UseOptions_ModeServiceProvider_Degraded(
         CancellationToken cancellationToken = default
     ) =>

@@ -11,7 +11,7 @@ using NetEvolve.HealthChecks.AWS.Kinesis;
 
 [TestGroup($"{nameof(AWS)}.{nameof(Kinesis)}")]
 [TestGroup("Z01TestGroup")]
-[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerClass)]
+[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerTestSession)]
 public class KinesisHealthCheckTests : HealthCheckTestBase
 {
     private readonly FlociStackInstance _instance;
