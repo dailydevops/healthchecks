@@ -14,6 +14,7 @@
         public SolrOptions() { }
         public string BaseUrl { get; set; }
         public NetEvolve.HealthChecks.Apache.Solr.ClientCreationMode CreationMode { get; set; }
+        public string? KeyedService { get; set; }
         public int Timeout { get; set; }
     }
 }

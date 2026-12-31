@@ -9,6 +9,16 @@ using Microsoft.ApplicationInsights.Extensibility;
 public sealed record ApplicationInsightsAvailabilityOptions : IApplicationInsightsOptions
 {
     /// <summary>
+    /// Gets or sets the key used to resolve the <c>TelemetryClient</c> from the service provider.
+    /// </summary>
+    /// <remarks>
+    /// Only used in the mode <c>ServiceProvider</c>.
+    /// When specified, the health check will resolve the <c>TelemetryClient</c> using <c>IServiceProvider.GetRequiredKeyedService</c>.
+    /// When null or empty, the health check will resolve the <c>TelemetryClient</c> using <c>IServiceProvider.GetRequiredService</c>.
+    /// </remarks>
+    public string? KeyedService { get; set; }
+
+    /// <summary>
     /// Gets or sets the connection string for Application Insights.
     /// </summary>
     public string? ConnectionString { get; set; }

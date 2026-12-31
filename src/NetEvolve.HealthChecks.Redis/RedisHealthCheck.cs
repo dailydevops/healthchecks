@@ -64,7 +64,11 @@ internal sealed partial class RedisHealthCheck : IDisposable
 
         if (options.Mode == ConnectionHandleMode.ServiceProvider)
         {
-            return Task.FromResult(serviceProvider.GetRequiredService<IConnectionMultiplexer>());
+            return Task.FromResult(
+                string.IsNullOrWhiteSpace(options.KeyedService)
+                    ? serviceProvider.GetRequiredService<IConnectionMultiplexer>()
+                    : serviceProvider.GetRequiredKeyedService<IConnectionMultiplexer>(options.KeyedService)
+            );
         }
 
         Task<IConnectionMultiplexer> connectionTask;

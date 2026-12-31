@@ -13,6 +13,7 @@
     {
         public GarnetOptions() { }
         public string? Hostname { get; set; }
+        public string? KeyedService { get; set; }
         public NetEvolve.HealthChecks.Garnet.ConnectionHandleMode Mode { get; set; }
         public int Port { get; set; }
         public int Timeout { get; set; }

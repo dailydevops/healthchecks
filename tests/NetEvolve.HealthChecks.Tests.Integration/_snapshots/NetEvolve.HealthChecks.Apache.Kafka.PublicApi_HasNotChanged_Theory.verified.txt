@@ -8,6 +8,7 @@
     {
         public KafkaOptions() { }
         public Confluent.Kafka.ProducerConfig Configuration { get; set; }
+        public string? KeyedService { get; set; }
         public NetEvolve.HealthChecks.Apache.Kafka.ProducerHandleMode Mode { get; set; }
         public int Timeout { get; set; }
         public string Topic { get; set; }

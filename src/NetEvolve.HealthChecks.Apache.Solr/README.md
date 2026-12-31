@@ -30,7 +30,7 @@ You can register the health check via configuration or code. In both approaches 
 
 ### Parameters
 - `name`: Unique health check name used to match configuration.
-- `options`: Optional configuration when using the builder approach. Supported options: `BaseUrl` (URL including the core or collection, required when `CreationMode` is `Create`), `Timeout` (milliseconds), and `CreationMode` (`Create` or `ServiceProvider`).
+- `options`: Optional configuration when using the builder approach. Supported options: `BaseUrl` (URL including the core or collection, required when `CreationMode` is `Create`), `Timeout` (milliseconds), `CreationMode` (`Create` or `ServiceProvider`), and `KeyedService` (service key of the registered client, only used when `CreationMode` is `ServiceProvider`).
 - `tags`: Optional tags appended to the defaults. The tags `solr`, `apache`, and `search` are always included.
 
 ### Variant 1: Configuration based
@@ -48,6 +48,7 @@ Example `appsettings.json`:
     "Solr": {
       "my-solr": {
         "BaseUrl": "http://localhost:8983/solr/<core>", // must include the core or collection
+        "KeyedService": "<key>", // optional, only used when `CreationMode` is `ServiceProvider`, when multiple clients are registered
         "Timeout": 100,
         "CreationMode": "Create" // or "ServiceProvider" when Solr client is registered in DI
       }
@@ -64,6 +65,7 @@ var builder = services.AddHealthChecks();
 builder.AddSolr("my-solr", options =>
 {
   options.BaseUrl = "http://localhost:8983/solr/<core>"; // must include the core or collection
+  options.KeyedService = "<key>"; // optional, only used when `CreationMode` is `ServiceProvider`, when multiple clients are registered
   options.Timeout = 100; // milliseconds
   options.CreationMode = ClientCreationMode.Create; // default: ServiceProvider
 });

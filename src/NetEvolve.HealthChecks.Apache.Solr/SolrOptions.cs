@@ -8,6 +8,16 @@ using System.Diagnostics.CodeAnalysis;
 public sealed record SolrOptions
 {
     /// <summary>
+    /// Gets or sets the key used to resolve the <c>ISolrBasicReadOnlyOperations&lt;string&gt;</c> from the service provider.
+    /// </summary>
+    /// <remarks>
+    /// Only used in the mode <c>ServiceProvider</c>.
+    /// When specified, the health check will resolve the <c>ISolrBasicReadOnlyOperations&lt;string&gt;</c> using <c>IServiceProvider.GetRequiredKeyedService</c>.
+    /// When null or empty, the health check will resolve the <c>ISolrBasicReadOnlyOperations&lt;string&gt;</c> using <c>IServiceProvider.GetRequiredService</c>.
+    /// </remarks>
+    public string? KeyedService { get; set; }
+
+    /// <summary>
     /// Gets or sets how the Solr client is created (resolved from DI or created on demand).
     /// </summary>
     public ClientCreationMode CreationMode { get; set; }

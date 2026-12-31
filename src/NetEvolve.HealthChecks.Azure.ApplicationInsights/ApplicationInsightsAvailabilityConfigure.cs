@@ -50,7 +50,7 @@ internal sealed class ApplicationInsightsAvailabilityConfigure
 
         return options.Mode switch
         {
-            ApplicationInsightsClientCreationMode.ServiceProvider => ValidateModeServiceProvider(),
+            ApplicationInsightsClientCreationMode.ServiceProvider => ValidateModeServiceProvider(options),
             ApplicationInsightsClientCreationMode.ConnectionString => ValidateModeConnectionString(options),
             ApplicationInsightsClientCreationMode.InstrumentationKey => ValidateModeInstrumentationKey(options),
             _ => Fail($"The mode `{mode}` is not supported."),
@@ -81,9 +81,13 @@ internal sealed class ApplicationInsightsAvailabilityConfigure
         return Success;
     }
 
-    private ValidateOptionsResult ValidateModeServiceProvider()
+    private ValidateOptionsResult ValidateModeServiceProvider(ApplicationInsightsAvailabilityOptions options)
     {
-        if (_serviceProvider.GetService<TelemetryClient>() is null)
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
+            ? _serviceProvider.GetService<TelemetryClient>()
+            : _serviceProvider.GetKeyedService<TelemetryClient>(options.KeyedService);
+
+        if (client is null)
         {
             return Fail(
                 $"No service of type `{nameof(TelemetryClient)}` registered. Please register Application Insights using AddApplicationInsightsTelemetry()."

@@ -55,7 +55,7 @@ internal sealed class BlobContainerAvailableConfigure
 
         return options.Mode switch
         {
-            BlobClientCreationMode.ServiceProvider => ValidateModeServiceProvider(),
+            BlobClientCreationMode.ServiceProvider => ValidateModeServiceProvider(options),
             BlobClientCreationMode.ConnectionString => ValidateModeConnectionString(options),
             BlobClientCreationMode.DefaultAzureCredentials => ValidateModeDefaultAzureCredentials(options),
             BlobClientCreationMode.SharedKey => ValidateModeSharedKey(options),
@@ -155,9 +155,13 @@ internal sealed class BlobContainerAvailableConfigure
         return Success;
     }
 
-    private ValidateOptionsResult ValidateModeServiceProvider()
+    private ValidateOptionsResult ValidateModeServiceProvider(BlobContainerAvailableOptions options)
     {
-        if (_serviceProvider.GetService<BlobServiceClient>() is null)
+        var client = string.IsNullOrWhiteSpace(options.KeyedService)
+            ? _serviceProvider.GetService<BlobServiceClient>()
+            : _serviceProvider.GetKeyedService<BlobServiceClient>(options.KeyedService);
+
+        if (client is null)
         {
             return Fail(
                 $"No service of type `{nameof(BlobServiceClient)}` registered. Please execute `builder.AddAzureClients()`."

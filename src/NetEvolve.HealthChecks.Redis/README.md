@@ -52,6 +52,7 @@ The configuration looks like this:
       "<name>": {
         "ConnectionString": "<connection string>", // required when `Mode` is `Create`
         "Mode": "Create", // optional, default is `ServiceProvider`
+        "KeyedService": "<key>", // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -68,6 +69,7 @@ builder.AddRedis("<name>", options =>
 {
     options.ConnectionString = "<connection string>"; // required when `Mode` is `Create`
     options.Mode = ConnectionHandleMode.Create; // optional, default is `ServiceProvider`
+    options.KeyedService = "<key>"; // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```

@@ -6,6 +6,16 @@
 public sealed record GarnetOptions
 {
     /// <summary>
+    /// Gets or sets the key used to resolve the <c>GarnetClient</c> from the service provider.
+    /// </summary>
+    /// <remarks>
+    /// Only used in the mode <c>ServiceProvider</c>.
+    /// When specified, the health check will resolve the <c>GarnetClient</c> using <c>IServiceProvider.GetRequiredKeyedService</c>.
+    /// When null or empty, the health check will resolve the <c>GarnetClient</c> using <c>IServiceProvider.GetRequiredService</c>.
+    /// </remarks>
+    public string? KeyedService { get; set; }
+
+    /// <summary>
     /// Gets or sets the hostname of the Garnet Server.
     /// </summary>
     public string? Hostname { get; set; }

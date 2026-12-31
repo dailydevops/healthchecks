@@ -53,6 +53,7 @@ The configuration looks like this:
         "Hostname": "<hostname>", // required when `Mode` is `Create`
         "Port": "<port>", // required when `Mode` is `Create`
         "Mode": "Create", // optional, default is `ServiceProvider`
+        "KeyedService": "<key>", // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -70,6 +71,7 @@ builder.AddGarnet("<name>", options =>
     options.Hostname = "<hostname>"; // required when `Mode` is `Create`
     options.Port = <port>; // required when `Mode` is `Create`
     options.Mode = ConnectionHandleMode.Create; // optional, default is `ServiceProvider`
+    options.KeyedService = "<key>"; // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```

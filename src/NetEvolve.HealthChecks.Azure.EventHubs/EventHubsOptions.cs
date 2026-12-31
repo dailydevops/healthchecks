@@ -6,6 +6,16 @@
 public sealed record EventHubsOptions
 {
     /// <summary>
+    /// Gets or sets the key used to resolve the <c>EventHubProducerClient</c> from the service provider.
+    /// </summary>
+    /// <remarks>
+    /// Only used in the mode <c>ServiceProvider</c>.
+    /// When specified, the health check will resolve the <c>EventHubProducerClient</c> using <c>IServiceProvider.GetRequiredKeyedService</c>.
+    /// When null or empty, the health check will resolve the <c>EventHubProducerClient</c> using <c>IServiceProvider.GetRequiredService</c>.
+    /// </remarks>
+    public string? KeyedService { get; set; }
+
+    /// <summary>
     /// Gets or sets the client creation mode. This value is required.
     /// </summary>
     public ClientCreationMode? Mode { get; set; }
