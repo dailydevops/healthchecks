@@ -239,7 +239,7 @@ public sealed class ClientConfigurationTests
     private static object? ConfigureRegionEndpoint(Type optionsType, string? region)
     {
         // The section is named after the package, for example AWSCloudWatch.
-        var section = $"AWS{optionsType.Namespace![(optionsType.Namespace!.LastIndexOf('.') + 1)..]}";
+        var section = $"AWS{optionsType.Namespace!.Split('.')[^1]}";
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection([new($"HealthChecks:{section}:{TestName}:RegionEndpoint", region)])
             .Build();

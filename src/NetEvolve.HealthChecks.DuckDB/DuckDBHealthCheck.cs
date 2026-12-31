@@ -19,7 +19,7 @@ internal sealed partial class DuckDBHealthCheck
         // Only plain paths are checked. DuckDB resolves "~" itself, and a prefix such as ":memory:", "md:" or "s3:"
         // is no local file. A colon at index 1 belongs to a Windows drive.
         if (
-            !dataSource.StartsWith('~')
+            dataSource is not ['~', ..]
             && dataSource.IndexOf(':', StringComparison.Ordinal) is -1 or 1
             && !File.Exists(dataSource)
         )

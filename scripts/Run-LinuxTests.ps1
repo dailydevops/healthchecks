@@ -23,7 +23,7 @@
     slower for Integration).
 
 .PARAMETER TargetFramework
-    net8.0, net9.0 or net10.0. Default: net10.0.
+    net10.0 or net11.0. Default: net10.0.
 
 .PARAMETER Configuration
     Build configuration. Default: Release.
@@ -50,7 +50,7 @@ param(
 
     [string]$Filter,
 
-    [ValidateSet('net8.0', 'net9.0', 'net10.0')]
+    [ValidateSet('net10.0', 'net11.0')]
     [string]$TargetFramework = 'net10.0',
 
     [string]$Configuration = 'Release',
@@ -85,7 +85,7 @@ if (-not $existing) {
         -v "${repoRoot}:/src:rw" `
         -v "${ContainerName}-nuget:/root/.nuget/packages" `
         -e USER=ciuser -e USERNAME=ciuser -e HOME=/root -e DOTNET_CLI_HOME=/root `
-        mcr.microsoft.com/dotnet/sdk:9.0 sleep infinity | Out-Null
+        mcr.microsoft.com/dotnet/sdk:10.0 sleep infinity | Out-Null
 
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to create container."

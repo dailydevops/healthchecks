@@ -80,10 +80,6 @@ internal sealed class SelfSignedHttpsServer : IAsyncDisposable
 
         // Windows cannot use the ephemeral key of the created certificate for TLS.
         var pfx = certificate.Export(X509ContentType.Pfx);
-#if NET9_0_OR_GREATER
         return X509CertificateLoader.LoadPkcs12(pfx, null);
-#else
-        return new X509Certificate2(pfx);
-#endif
     }
 }

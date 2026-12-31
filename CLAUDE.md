@@ -49,8 +49,8 @@ dotnet test tests/NetEvolve.HealthChecks.Tests.Unit/NetEvolve.HealthChecks.Tests
 ```
 
 Per repo memory, default to a **single TFM** (`net10.0`) unless the change is TFM-specific —
-`Directory.Build.props` restricts `_TestTargetFrameworks` to `net10.0` automatically when
-`BuildingInsideVisualStudio` is true; pass `-f net10.0` explicitly from the CLI to get the same effect.
+`Directory.Build.props` restricts `_TestTargetFrameworks` to `net11.0` automatically when
+`BuildingInsideVisualStudio` is true; pass `-f` explicitly from the CLI to restrict it to one framework.
 
 Filtering: this runner uses TUnit's `--treenode-filter` (not `--filter`), e.g.
 `--treenode-filter "/*/*/*SqlServer*/*"`. Tests are also grouped with a `[TestGroup(nameof(X))]`
@@ -112,8 +112,8 @@ rationale before adding a new package or client-library variant.
   reference packages without a `<PackageVersion>`; add new dependencies there, not inline.
 - `Directory.Build.props` / `Directory.Build.targets` / `.editorconfig` are shared, repo-wide
   config — do not change them unless explicitly asked to.
-- Target frameworks: `net8.0`, `net9.0`, `net10.0` (see README's supported-.NET-version table);
-  .NET Standard and pre-.NET-8 are not supported.
+- Target frameworks: `net10.0`, `net11.0` (see README's supported-.NET-version table);
+  .NET Standard and pre-.NET-10 are not supported.
 
 ## Conventions worth knowing (beyond global git/commit rules)
 

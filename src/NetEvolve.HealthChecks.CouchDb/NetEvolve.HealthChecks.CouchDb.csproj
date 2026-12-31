@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>$(_ProjectTargetFrameworks)</TargetFrameworks>
-    <Description>Contains HealthChecks for CouchDb, based on the nuget package `MyCouch`.</Description>
+    <Description>Contains HealthChecks for CouchDb, based on the nuget package `CouchDB.NET`.</Description>
     <PackageTags>$(PackageTags);couchdb;nosql</PackageTags>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="MyCouch" />
+    <PackageReference Include="CouchDB.NET" />
     <PackageReference Include="NetEvolve.Extensions.Tasks" />
   </ItemGroup>
   <ItemGroup>

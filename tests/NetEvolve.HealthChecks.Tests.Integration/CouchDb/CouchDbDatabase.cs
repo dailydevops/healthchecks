@@ -2,8 +2,8 @@ namespace NetEvolve.HealthChecks.Tests.Integration.CouchDb;
 
 using System;
 using System.Threading.Tasks;
+using CouchDB.Driver;
 using Microsoft.Extensions.Logging.Abstractions;
-using MyCouch;
 using Testcontainers.CouchDb;
 
 public sealed class CouchDbDatabase : IAsyncInitializer, IAsyncDisposable
@@ -24,12 +24,12 @@ public sealed class CouchDbDatabase : IAsyncInitializer, IAsyncDisposable
     {
         await _database.StartAsync().ConfigureAwait(false);
 
-        using var client = new MyCouchClient(new DbConnectionInfo(ConnectionString, DatabaseName));
-        var response = await client.Database.PutAsync().ConfigureAwait(false);
+        // The client requires credentials separately, the container connection string contains them.
+        var endpoint = new UriBuilder(ConnectionString);
+        var credentials = new BasicCredentials(endpoint.UserName, endpoint.Password);
+        endpoint.UserName = endpoint.Password = string.Empty;
 
-        if (!response.IsSuccess)
-        {
-            throw new InvalidOperationException($"Unable to create the CouchDB database: {response.StatusCode}");
-        }
+        await using var client = new CouchClient(endpoint.Uri.AbsoluteUri, credentials);
+        _ = await client.CreateDatabaseAsync<object>(DatabaseName).ConfigureAwait(false);
     }
 }

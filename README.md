@@ -7,19 +7,15 @@
 
 [![CodeFactor](https://www.codefactor.io/repository/github/dailydevops/healthchecks/badge)](https://www.codefactor.io/repository/github/dailydevops/healthchecks)
 [![codecov](https://codecov.io/gh/dailydevops/healthchecks/graph/badge.svg?token=IHV7ZTYZLY)](https://codecov.io/gh/dailydevops/healthchecks)
-
-## What is this repository about?
+[![Contributors](https://img.shields.io/github/contributors/dailydevops/healthchecks?logo=github)](https://github.com/dailydevops/healthchecks/graphs/contributors)
 
 This is a mono repository for several NuGet packages based on the [Microsoft.Extensions.Diagnostics.HealthChecks](https://www.nuget.org/packages/Microsoft.Extensions.Diagnostics.HealthChecks) package. The main goal of this repository is to provide a set of health checks for different services and frameworks, which are fully configurable either via code or configuration.
 
 This repository has a sister project, [NetEvolve.HealthPublishers](https://github.com/dailydevops/healthpublishers), which provides `IHealthCheckPublisher` implementations to publish the resulting health reports to external systems (observability, chatops, incident management, and messaging sinks).
 
-### At a glance
+## Overview
 
-- Configuration-first health checks that work with code and configuration providers.
-- Multiple client options to match existing dependencies (e.g., `MySql.Data` or `MySqlConnector`).
-- Broad coverage across databases, messaging, storage, identity, and cloud services.
-- Sensible defaults with low allocations while keeping configurability a priority.
+Each package lives in `src/NetEvolve.HealthChecks.<Service>/`, targets exactly one service or client library, and follows the same shape: an options class, a configuration binder with validation, the `IHealthCheck` implementation, and an `Add<Service>` extension on `IHealthChecksBuilder`. The registration boilerplate is produced by a Roslyn source generator. All packages target `net10.0` and `net11.0`.
 
 ### Why choose NetEvolve.HealthChecks over [AspNetCore.Diagnostics.HealthChecks](https://github.com/Xabaril/AspNetCore.Diagnostics.HealthChecks)?
 
@@ -27,6 +23,40 @@ This repository has a sister project, [NetEvolve.HealthPublishers](https://githu
 - **Configurable everywhere**: Tune health checks from `Program.cs`, `appsettings.json`, or any configuration provider.
 - **Client choice**: Alternative implementations let you stay aligned with the client libraries you already use.
 - **Forward-looking defaults**: Practical performance optimizations without sacrificing clarity or configurability.
+
+## Features
+
+- Configure every health check from code, `appsettings.json`, or any other configuration provider.
+- Match your existing dependencies with alternative client implementations, for example `MySql.Data` or `MySqlConnector`.
+- Cover databases, messaging, storage, identity, and cloud services.
+- Report slow answers as `Degraded` and failures with the configured failure status.
+- Register several instances of the same health check under different names.
+- Filter and group health checks by their default and custom tags.
+
+## Getting Started
+
+### Prerequisites
+
+- [.NET SDK](https://dotnet.microsoft.com/download) 10.0 or higher to use the packages, 11.0 to build this repository
+- [Git](https://git-scm.com/) for version control
+- A container runtime, only for the integration tests
+
+### Installation
+
+Install the package of the service that you want to check, for example:
+
+```powershell
+dotnet add package NetEvolve.HealthChecks.SqlServer
+```
+
+To work on the repository itself:
+
+```bash
+git clone https://github.com/dailydevops/healthchecks.git
+cd healthchecks
+dotnet restore HealthChecks.slnx
+dotnet build HealthChecks.slnx
+```
 
 ### Quickstart (ASP.NET Core minimal API)
 
@@ -67,7 +97,9 @@ This repository has a sister project, [NetEvolve.HealthPublishers](https://githu
 
 Use any other service-specific package the same way—swap `AddSqlServer` with the corresponding extension.
 
-### Timeout and upper limit
+### Configuration
+
+#### Timeout and upper limit
 
 Every health check has the option `Timeout`, in milliseconds. It decides how a successful answer is reported, it does not end the check.
 
@@ -77,9 +109,49 @@ Every health check has the option `Timeout`, in milliseconds. It decides how a s
 
 Some health checks give up earlier, for example because of the connection timeout of a database driver. For a shorter limit, set the `Timeout` of the `HealthCheckRegistration`.
 
-In addition, we try to support the latest LTS and STS versions of .NET ([.NET Support Policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)) as well as the latest preview version of .NET for at least 3 years, but we **can't guarantee** this. This depends on the support of related NuGet packages and the .NET platform itself. See the [Supported .NET Version](#supported-net-version) section for more details.
+## Development
 
-## NuGet packages
+### Building
+
+```bash
+dotnet build HealthChecks.slnx
+```
+
+### Running Tests
+
+The tests use [TUnit](https://tunit.dev/) on Microsoft.Testing.Platform. The integration tests require a container runtime.
+
+```bash
+# Run all tests
+dotnet test --solution HealthChecks.slnx
+
+# Run one test project for one target framework
+dotnet test --project tests/NetEvolve.HealthChecks.Tests.Unit/NetEvolve.HealthChecks.Tests.Unit.csproj -f net10.0
+```
+
+### Code Formatting
+
+```bash
+csharpier format .
+```
+
+### Project Structure
+
+```txt
+src/          # One project per NuGet package, plus the source generator
+tests/        # Unit, integration, and architecture tests
+scripts/      # Maintenance scripts
+templates/    # README templates
+```
+
+## Architecture
+
+- **One package per service**: consumers only pull in the client libraries they use.
+- **Named options**: every registration has its own configuration below `HealthChecks:<Service>:<name>`.
+- **Source generation**: the generator creates the shared registration code.
+- **Enforced conventions**: architecture tests verify naming and layering across all packages.
+
+## Projects
 
 The following table lists all currently available NuGet packages. For more details about the packages, please visit the corresponding NuGet page.
 
@@ -222,10 +294,6 @@ The `ServiceVersion` is particularly valuable in scenarios where:
    - `NetEvolve.HealthChecks.MySql` - Uses the implementation of `MySql.Data`
    - `NetEvolve.HealthChecks.MySql.Connector` - Uses the alternative implementation of `MySqlConnector`
 
-3. RabbitMQ Client Libraries:
-   - `NetEvolve.HealthChecks.RabbitMQ` - Uses the latest version of `RabbitMQ.Client`
-   - `NetEvolve.HealthChecks.RabbitMQ.V6` - Uses the older version of `RabbitMQ.Client` (version 6.x)
-
 ## Supported .NET version
 
 We try to support the LTS and STS versions of .NET ([.NET Support Policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)), as well as the latest preview version of .NET. We will try to support each framework version for at least 3 years, but we can't guarantee it. This depends on the support of related NuGet packages and the .NET platform itself.
@@ -233,10 +301,9 @@ We try to support the LTS and STS versions of .NET ([.NET Support Policy](https:
 | .NET Version                     | Supported              |
 | -------------------------------- | :--------------------- |
 | **.NET Standard**                | :x: No                 |
-| **.NET 7.0 or earlier versions** | :x: No                 |
-| **.NET 8.0**                     | :white_check_mark: Yes |
-| **.NET 9.0**                     | :white_check_mark: Yes |
+| **.NET 9.0 or earlier versions** | :x: No                 |
 | **.NET 10.0**                    | :white_check_mark: Yes |
+| **.NET 11.0**                    | :white_check_mark: Yes |
 
 Why did we choose this approach? Because we want to be able to take advantage of the latest language features of the .NET platform and the performance gains that come with them. We know that not all of our NuGet packages will gain performance from this, but this is our general strategy and nobody knows what the future will bring.
 
@@ -249,6 +316,29 @@ To get more information about the end-of-life (EOL) date for the relevant compon
 With the .NET Standard Microsoft created a specification for APIs that are intended to be available on all .NET implementations. This was a great idea, but it also has some drawbacks. The main drawback is that the .NET Standard is a specification and not an implementation. This means that the real work is done by .NET implementations, such as .NET 5.0 and later versions. Which is why we decided us against the .NET Standard and for the concrete .NET implementations.
 
 See [The future of .NET Standard](https://devblogs.microsoft.com/dotnet/the-future-of-net-standard/) for more details.
+
+## Contributing
+
+We welcome contributions from the community! Please read our [Contributing Guidelines](CONTRIBUTING.md) before submitting a pull request.
+
+## Code of Conduct
+
+This project adheres to the Contributor Covenant [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to [info@daily-devops.net](mailto:info@daily-devops.net).
+
+## Documentation
+
+- **[Contributing Guidelines](CONTRIBUTING.md)** - How to contribute to this project
+- **[Code of Conduct](CODE_OF_CONDUCT.md)** - Community standards and expectations
+- **[License](LICENSE)** - Project licensing information
+
+## Versioning
+
+This project uses [GitVersion](https://gitversion.net/) for automated semantic versioning based on Git history and [Conventional Commits](https://www.conventionalcommits.org/).
+
+## Support
+
+- **Issues**: Report bugs or request features on [GitHub Issues](https://github.com/dailydevops/healthchecks/issues)
+- **Documentation**: Read the full documentation in this repository
 
 ## Related projects
 
@@ -267,4 +357,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 > [!NOTE]
 > **Made with ❤️ by the NetEvolve Team**
-> Visit us at [https://www.daily-devops.net](https://www.daily-devops.net) for more information about our services and solutions.
+> Visit us at [https://daily-devops.net](https://daily-devops.net) for more information about our services and solutions.

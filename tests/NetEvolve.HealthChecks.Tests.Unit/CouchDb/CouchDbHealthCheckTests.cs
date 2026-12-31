@@ -8,7 +8,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
-using MyCouch;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.CouchDb;
 using TUnit.Mocks;
@@ -92,7 +91,7 @@ public sealed class CouchDbHealthCheckTests
 
     [Test]
     [Arguments("200 OK", true)]
-    [Arguments("500 Internal Server Error", false)]
+    [Arguments("404 Object Not Found", false)]
     public async Task DefaultCommandAsync_WhenServerResponds_ShouldReflectStatusCode(
         string status,
         bool expected,
@@ -106,12 +105,42 @@ public sealed class CouchDbHealthCheckTests
 #pragma warning disable CA2025 // The task is awaited before the listener is disposed
         var serverTask = RespondOnceAsync(listener, status, cancellationToken);
 #pragma warning restore CA2025
-        using var client = new MyCouchClient(new DbConnectionInfo($"http://{listener.LocalEndpoint}", "database"));
+        await using var client = CouchDbHealthCheck.CreateClient($"http://user:p%40ss@{listener.LocalEndpoint}");
 
-        var result = await CouchDbHealthCheck.DefaultCommandAsync(client, cancellationToken);
-        await serverTask;
+        var result = await CouchDbHealthCheck.DefaultCommandAsync(client, "database", cancellationToken);
+        var request = await serverTask;
 
-        _ = await Assert.That(result).IsEqualTo(expected);
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result).IsEqualTo(expected);
+            _ = await Assert.That(request).StartsWith("HEAD /database ");
+            // Basic authentication of "user:p@ss".
+            _ = await Assert.That(request).Contains("Basic dXNlcjpwQHNz");
+        }
+    }
+
+    [Test]
+    public async Task DefaultCommandAsync_WhenNoCredentials_ShouldNotSendAuthorization(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+#pragma warning disable CA2025 // The task is awaited before the listener is disposed
+        var serverTask = RespondOnceAsync(listener, "200 OK", cancellationToken);
+#pragma warning restore CA2025
+        await using var client = CouchDbHealthCheck.CreateClient($"http://{listener.LocalEndpoint}");
+
+        var result = await CouchDbHealthCheck.DefaultCommandAsync(client, "database", cancellationToken);
+        var request = await serverTask;
+
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result).IsTrue();
+            _ = await Assert.That(request).DoesNotContain("Authorization");
+        }
     }
 
     [Test]
@@ -171,17 +200,24 @@ public sealed class CouchDbHealthCheckTests
         }
     }
 
-    private static async Task RespondOnceAsync(TcpListener listener, string status, CancellationToken cancellationToken)
+    private static async Task<string> RespondOnceAsync(
+        TcpListener listener,
+        string status,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         using var connection = await listener.AcceptTcpClientAsync(cancellationToken);
         await using var stream = connection.GetStream();
 
-        _ = await stream.ReadAsync(new byte[4096], cancellationToken);
+        var buffer = new byte[4096];
+        var length = await stream.ReadAsync(buffer, cancellationToken);
         await stream.WriteAsync(
             Encoding.ASCII.GetBytes($"HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"),
             cancellationToken
         );
+
+        return Encoding.ASCII.GetString(buffer, 0, length);
     }
 }
