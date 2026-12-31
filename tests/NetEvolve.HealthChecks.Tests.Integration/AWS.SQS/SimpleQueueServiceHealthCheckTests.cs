@@ -11,7 +11,7 @@ using NetEvolve.HealthChecks.AWS.SQS;
 
 [TestGroup($"{nameof(AWS)}.{nameof(SQS)}")]
 [TestGroup("Z01TestGroup")]
-[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerClass)]
+[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerTestSession)]
 public class SimpleQueueServiceHealthCheckTests : HealthCheckTestBase
 {
     private readonly FlociStackInstance _instance;

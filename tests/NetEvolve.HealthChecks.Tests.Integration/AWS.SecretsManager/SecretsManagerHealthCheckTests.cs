@@ -11,7 +11,7 @@ using NetEvolve.HealthChecks.AWS.SecretsManager;
 
 [TestGroup($"{nameof(AWS)}.{nameof(SecretsManager)}")]
 [TestGroup("Z01TestGroup")]
-[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerClass)]
+[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerTestSession)]
 public class SecretsManagerHealthCheckTests : HealthCheckTestBase
 {
     private readonly FlociStackInstance _instance;

@@ -11,7 +11,7 @@ using NetEvolve.HealthChecks.AWS.SystemsManager;
 
 [TestGroup($"{nameof(AWS)}.{nameof(SystemsManager)}")]
 [TestGroup("Z01TestGroup")]
-[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerClass)]
+[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerTestSession)]
 public class SystemsManagerHealthCheckTests : HealthCheckTestBase
 {
     private readonly FlociStackInstance _instance;
