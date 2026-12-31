@@ -60,7 +60,7 @@
     <PackageVersion Include="DotPulsar" Version="5.3.4" />
     <PackageVersion Include="DuckDB.NET.Bindings.Full" Version="2.0.1" />
     <PackageVersion Include="DuckDB.NET.Data" Version="2.0.1" />
-    <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.5.4" />
+    <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.6.2" />
     <PackageVersion Include="EventStore.Client.Grpc.Streams" Version="23.3.9" />
     <PackageVersion Include="FirebirdSql.Data.FirebirdClient" Version="10.3.4" />
     <PackageVersion Include="Floci.Testcontainers.Az" Version="1.4.0" />
