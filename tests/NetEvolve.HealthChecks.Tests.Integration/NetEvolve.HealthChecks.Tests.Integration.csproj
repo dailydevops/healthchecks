@@ -41,7 +41,7 @@
     <PackageReference Include="Confluent.Kafka" />
     <PackageReference Include="Consul" />
     <PackageReference Include="KurrentDB.Client" />
-    <PackageReference Include="MyCouch" />
+    <PackageReference Include="CouchDB.NET" />
     <PackageReference Include="Dapr.Client" />
     <PackageReference Include="Devart.Data.MySql" />
     <PackageReference Include="Devart.Data.Oracle" />

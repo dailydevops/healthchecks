@@ -51,7 +51,7 @@
     <PackageVersion Include="Confluent.Kafka" Version="2.16.0" />
     <PackageVersion Include="Consul" Version="1.8.0" />
     <PackageVersion Include="CouchbaseNetClient" Version="3.10.2" />
-    <PackageVersion Include="MyCouch" Version="7.6.0" />
+    <PackageVersion Include="CouchDB.NET" Version="4.1.0" />
     <PackageVersion Include="Dapr.Client" Version="1.19.1" />
     <PackageVersion Include="Devart.Data.MySql" Version="10.4.277" />
     <PackageVersion Include="Devart.Data.Oracle" Version="11.4.277" />

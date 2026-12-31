@@ -42,10 +42,10 @@ public class CouchDbHealthCheckTests : HealthCheckTestBase
                 {
                     options.ConnectionString = _database.ConnectionString;
                     options.DatabaseName = "db";
-                    options.CommandAsync = async (client, cancellationToken) =>
+                    options.CommandAsync = async (client, databaseName, cancellationToken) =>
                     {
                         await Task.Delay(1000, cancellationToken);
-                        _ = await client.Database.HeadAsync(cancellationToken).ConfigureAwait(false);
+                        _ = await client.ExistsAsync(databaseName, cancellationToken).ConfigureAwait(false);
 
                         return true;
                     };
