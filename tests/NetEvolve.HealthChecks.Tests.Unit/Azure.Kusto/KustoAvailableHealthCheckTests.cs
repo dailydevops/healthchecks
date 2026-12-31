@@ -161,7 +161,7 @@ public sealed class KustoAvailableHealthCheckTests
             cancellationToken.ThrowIfCancellationRequested();
             UsedDatabase = databaseName;
             // Kusto management commands start with a dot, ordinary queries never do.
-            UsedManagementCommand = query.TrimStart().StartsWith('.');
+            UsedManagementCommand = query.TrimStart() is ['.', ..];
 
             return Task.FromResult<IDataReader>(null!);
         }

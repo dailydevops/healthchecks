@@ -97,14 +97,11 @@
     <PackageReference Include="System.Data.SQLite" />
     <PackageReference Include="System.Data.SqlClient" />
   </ItemGroup>
-  <ItemGroup Condition=" $(TargetFramework) == 'net8.0' ">
-    <PackageReference Include="Microsoft.AspNetCore.TestHost" VersionOverride="8.0.34" />
-  </ItemGroup>
-  <ItemGroup Condition=" $(TargetFramework) == 'net9.0' ">
-    <PackageReference Include="Microsoft.AspNetCore.TestHost" VersionOverride="9.0.23" />
-  </ItemGroup>
   <ItemGroup Condition=" $(TargetFramework) == 'net10.0' ">
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+  </ItemGroup>
+  <ItemGroup Condition=" $(TargetFramework) == 'net11.0' ">
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" VersionOverride="11.0.1" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Identity" />
@@ -186,9 +183,6 @@
     <PackageReference Include="Weaviate.Client" />
   </ItemGroup>
   <!-- Version 10 of the DB2 driver only supports .NET 10, see NetEvolve.HealthChecks.DB2.csproj. -->
-  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
-    <PackageReference Update="Net.IBM.Data.Db2;Net.IBM.Data.Db2-lnx;Net.IBM.Data.Db2-osx" VersionOverride="9.0.0.400" />
-  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.ActiveMq\NetEvolve.HealthChecks.Apache.ActiveMq.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.Kafka\NetEvolve.HealthChecks.Apache.Kafka.csproj" />
