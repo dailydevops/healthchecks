@@ -8,7 +8,7 @@ using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.Azure.Blobs;
 
 [TestGroup($"{nameof(Azure)}.{nameof(Blobs)}")]
-[ClassDataSource<AzuriteAccess>(Shared = SharedType.PerClass)]
+[ClassDataSource<AzuriteAccess>(Shared = SharedType.PerTestSession)]
 [TestGroup("Z02TestGroup")]
 public class BlobContainerAvailableHealthCheckTests : HealthCheckTestBase
 {

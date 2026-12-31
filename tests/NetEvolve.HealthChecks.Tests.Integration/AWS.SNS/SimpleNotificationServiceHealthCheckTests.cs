@@ -12,7 +12,7 @@ using NetEvolve.HealthChecks.AWS.SNS;
 
 [TestGroup($"{nameof(AWS)}.{nameof(SNS)}")]
 [TestGroup("Z01TestGroup")]
-[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerClass)]
+[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerTestSession)]
 public class SimpleNotificationServiceHealthCheckTests : HealthCheckTestBase
 {
     private readonly FlociStackInstance _instance;
