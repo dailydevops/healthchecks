@@ -12,7 +12,7 @@ using TUnit.Core.Interfaces;
 public sealed class TypesenseDatabase : IAsyncInitializer, IAsyncDisposable
 {
     private readonly TypesenseContainer _container = new TypesenseBuilder(
-        /*dockerimage*/"typesense/typesense:28.0"
+        /*dockerimage*/"typesense/typesense:30.2"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
