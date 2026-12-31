@@ -10,7 +10,7 @@ using MQTTnet;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.Mosquitto;
 
-[ClassDataSource<MosquittoContainer>]
+[ClassDataSource<MosquittoContainer>(Shared = SharedType.PerClass)]
 [TestGroup(nameof(Mosquitto))]
 [TestGroup("Z04TestGroup")]
 public sealed class MosquittoHealthCheckTests : HealthCheckTestBase

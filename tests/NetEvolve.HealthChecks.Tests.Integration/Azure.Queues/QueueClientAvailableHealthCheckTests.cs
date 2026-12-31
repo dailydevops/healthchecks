@@ -12,7 +12,7 @@ using NetEvolve.HealthChecks.Azure.Queues;
 
 [TestGroup($"{nameof(Azure)}.{nameof(Queues)}")]
 [TestGroup("Z02TestGroup")]
-[ClassDataSource<AzuriteAccess>(Shared = SharedType.PerClass)]
+[ClassDataSource<AzuriteAccess>(Shared = SharedType.PerTestSession)]
 public class QueueClientAvailableHealthCheckTests : HealthCheckTestBase
 {
     private readonly AzuriteAccess _container;

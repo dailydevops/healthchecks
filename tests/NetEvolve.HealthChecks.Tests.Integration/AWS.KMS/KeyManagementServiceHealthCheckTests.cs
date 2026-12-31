@@ -11,7 +11,7 @@ using NetEvolve.HealthChecks.AWS.KMS;
 
 [TestGroup($"{nameof(AWS)}.{nameof(KMS)}")]
 [TestGroup("Z01TestGroup")]
-[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerClass)]
+[ClassDataSource<FlociStackInstance>(Shared = SharedType.PerTestSession)]
 public class KeyManagementServiceHealthCheckTests : HealthCheckTestBase
 {
     private readonly FlociStackInstance _instance;
