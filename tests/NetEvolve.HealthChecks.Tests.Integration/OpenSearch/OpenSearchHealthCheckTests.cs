@@ -11,7 +11,7 @@ using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.OpenSearch;
 
 [TestGroup(nameof(OpenSearch))]
-[TestGroup("Z03TestGroup")]
+[TestGroup("Z05TestGroup")]
 [ClassDataSource<OpenSearchContainer>(Shared = SharedType.PerClass)]
 public class OpenSearchHealthCheckTests : HealthCheckTestBase
 {
