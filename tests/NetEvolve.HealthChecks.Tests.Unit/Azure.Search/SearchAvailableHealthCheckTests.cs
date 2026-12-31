@@ -71,6 +71,42 @@ public sealed class SearchAvailableHealthCheckTests
     }
 
     [Test]
+    public async Task CheckHealthAsync_WhenKeyedServiceIsSet_ShouldUseTheKeyedClient(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Arrange
+        // Only the keyed client is registered, so that a fallback to the client without a key fails.
+        await using var serviceProvider = new ServiceCollection()
+            .AddKeyedSingleton<SearchClient>("search-test", new NoCountSearchClient())
+            .Configure<SearchAvailableOptions>(TestName, options =>
+            {
+                options.KeyedService = "search-test";
+                options.Mode = ClientCreationMode.ServiceProvider;
+                options.Timeout = 10_000;
+            })
+            .BuildServiceProvider();
+        var check = new SearchAvailableHealthCheck(
+            serviceProvider,
+            serviceProvider.GetRequiredService<IOptionsMonitor<SearchAvailableOptions>>()
+        );
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration(TestName, check, null, null),
+        };
+
+        // Act
+        var result = await check.CheckHealthAsync(context, cancellationToken);
+
+        // Assert
+        _ = await Assert
+            .That(result.Description)
+            .IsEqualTo($"{TestName}: Azure Search index 'client-index' is not available.");
+    }
+
+    [Test]
     public async Task CheckHealthAsync_WhenCountIsMissing_ShouldNameTheIndexOfTheClient(
         CancellationToken cancellationToken = default
     )

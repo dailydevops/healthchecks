@@ -162,6 +162,27 @@ public class MeilisearchConfigureTests
     }
 
     [Test]
+    public async Task Validate_WhenKeyedServiceEmpty_UsesClientWithoutKey()
+    {
+        // Arrange
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection().Build();
+        var client = new global::Meilisearch.MeilisearchClient("http://localhost:7700");
+        var serviceProvider = new ServiceCollection().AddSingleton(client).BuildServiceProvider();
+        var configure = new MeilisearchConfigure(configuration, serviceProvider);
+        var options = new MeilisearchOptions
+        {
+            KeyedService = string.Empty,
+            Mode = MeilisearchClientCreationMode.ServiceProvider,
+        };
+
+        // Act
+        var result = configure.Validate("Test", options);
+
+        // Assert
+        _ = await Assert.That(result.Succeeded).IsTrue();
+    }
+
+    [Test]
     public async Task Configure_WhenSettingsValid_SetHealthOptions()
     {
         // Arrange
