@@ -27,7 +27,9 @@ internal sealed class EventHubsClientFactory : IDisposable
     {
         if (options.Mode == ClientCreationMode.ServiceProvider)
         {
-            return serviceProvider.GetRequiredService<EventHubProducerClient>();
+            return string.IsNullOrWhiteSpace(options.KeyedService)
+                ? serviceProvider.GetRequiredService<EventHubProducerClient>()
+                : serviceProvider.GetRequiredKeyedService<EventHubProducerClient>(options.KeyedService);
         }
 
         lock (_eventHubClients)

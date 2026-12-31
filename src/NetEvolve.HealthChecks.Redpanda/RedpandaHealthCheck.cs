@@ -75,7 +75,9 @@ internal sealed partial class RedpandaHealthCheck : IDisposable
     {
         if (options.Mode == ProducerHandleMode.ServiceProvider)
         {
-            return serviceProvider.GetRequiredService<IProducer<string, string>>();
+            return string.IsNullOrWhiteSpace(options.KeyedService)
+                ? serviceProvider.GetRequiredService<IProducer<string, string>>()
+                : serviceProvider.GetRequiredKeyedService<IProducer<string, string>>(options.KeyedService);
         }
 
         lock (_producers)

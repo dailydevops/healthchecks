@@ -71,7 +71,9 @@ internal sealed partial class SolrHealthCheck
     {
         if (options.CreationMode == ClientCreationMode.ServiceProvider)
         {
-            return serviceProvider.GetRequiredService<ISolrBasicReadOnlyOperations<string>>();
+            return string.IsNullOrWhiteSpace(options.KeyedService)
+                ? serviceProvider.GetRequiredService<ISolrBasicReadOnlyOperations<string>>()
+                : serviceProvider.GetRequiredKeyedService<ISolrBasicReadOnlyOperations<string>>(options.KeyedService);
         }
 
         lock (_clients)

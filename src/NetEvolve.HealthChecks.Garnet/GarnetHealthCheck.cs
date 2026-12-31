@@ -81,7 +81,9 @@ internal sealed partial class GarnetHealthCheck : IDisposable
     {
         if (options.Mode == ConnectionHandleMode.ServiceProvider)
         {
-            return serviceProvider.GetRequiredService<GarnetClient>();
+            return string.IsNullOrWhiteSpace(options.KeyedService)
+                ? serviceProvider.GetRequiredService<GarnetClient>()
+                : serviceProvider.GetRequiredKeyedService<GarnetClient>(options.KeyedService);
         }
 
         lock (_clients)

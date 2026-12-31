@@ -24,7 +24,7 @@ using NetEvolve.HealthChecks.Azure.Blobs;
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
 
 ### Client creation
-In the mode `ServiceProvider`, the health check uses the `BlobServiceClient` that is registered in the service collection. In the mode `AzureSasCredential`, `ServiceUri` must contain the SAS token.
+In the mode `ServiceProvider`, the health check uses the `BlobServiceClient` that is registered in the service collection. Set `KeyedService` if it is registered with a service key. In the mode `AzureSasCredential`, `ServiceUri` must contain the SAS token.
 
 ### Parameters
 - `name`: The name of the health check. The name is used to identify the configuration object. It is required and must be unique within the application.
@@ -52,6 +52,7 @@ The configuration looks like this:
         "AccountName": "<account-name>", // required when `Mode` is `SharedKey`
         "AccountKey": "<account-key>", // required when `Mode` is `SharedKey`
         "ContainerName": "<container-name>", // required
+        "KeyedService": "<key>", // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -69,6 +70,7 @@ builder.AddBlobContainerAvailability("<name>", options =>
     options.Mode = BlobClientCreationMode.ConnectionString; // required
     options.ConnectionString = "<connection-string>"; // required when `Mode` is `ConnectionString`
     options.ContainerName = "<container-name>"; // required
+    options.KeyedService = "<key>"; // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
@@ -98,6 +100,7 @@ The configuration looks like this:
         "ServiceUri": "<service-uri>", // required when `Mode` is `DefaultAzureCredentials`, `SharedKey` or `AzureSasCredential`
         "AccountName": "<account-name>", // required when `Mode` is `SharedKey`
         "AccountKey": "<account-key>", // required when `Mode` is `SharedKey`
+        "KeyedService": "<key>", // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -114,6 +117,7 @@ builder.AddBlobServiceAvailability("<name>", options =>
 {
     options.Mode = BlobClientCreationMode.ConnectionString; // required
     options.ConnectionString = "<connection-string>"; // required when `Mode` is `ConnectionString`
+    options.KeyedService = "<key>"; // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
