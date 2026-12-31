@@ -9,7 +9,6 @@
   <ItemGroup>
     <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
     <GlobalPackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101" />
-    <GlobalPackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
     <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
     <GlobalPackageReference Include="NetEvolve.Analyzer" Version="0.21.0" />
     <GlobalPackageReference Include="NetEvolve.Defaults" Version="4.0.2" />
