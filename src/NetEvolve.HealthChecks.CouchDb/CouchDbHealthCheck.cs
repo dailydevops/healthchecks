@@ -80,14 +80,18 @@ internal sealed partial class CouchDbHealthCheck : IDisposable, IAsyncDisposable
 
     private sealed class AnonymousHandler : DelegatingHandler
     {
+#pragma warning disable CA2000 // The base class disposes the inner handler
         public AnonymousHandler()
             : base(new SocketsHttpHandler()) { }
+#pragma warning restore CA2000
 
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
         )
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             request.Headers.Authorization = null;
 
             return base.SendAsync(request, cancellationToken);
