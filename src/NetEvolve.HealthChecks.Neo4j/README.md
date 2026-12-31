@@ -18,6 +18,9 @@ The health check is a liveness check. It checks if the Neo4j Server is available
 If the query needs longer than the configured timeout, the health check will return `Degraded`.
 If the query fails, for whatever reason, the health check will return `Unhealthy`.
 
+The session uses write access by default. With the routing scheme `neo4j://`, a cluster without a leader is therefore reported as `Unhealthy`.
+Applications which only read can set `DefaultAccessMode` to `Read`, then the check stays `Healthy` as long as a server accepts reads. The loss of the leader goes unnoticed in this case.
+
 ### Usage
 After adding the package, you need to import the namespace and add the health check to the health check builder.
 ```csharp
@@ -52,7 +55,8 @@ The configuration looks like this:
     "Neo4j": {
       "<name>": {
         "KeyedService": "<key>", // optional, must be given if you want to access a keyed service
-        "Timeout": "<timeout>" // optional, default is 100 milliseconds
+        "Timeout": "<timeout>", // optional, default is 100 milliseconds
+        "DefaultAccessMode": "Write" // optional, "Read" or "Write", default is "Write"
       }
     }
   }
@@ -68,6 +72,7 @@ builder.AddNeo4j("<name>", options =>
 {
     options.KeyedService = "<key>"; // optional, must be given if you want to access a keyed service
     options.Timeout = 100; // optional, default is 100 milliseconds
+    options.DefaultAccessMode = AccessMode.Write; // optional, default is AccessMode.Write (namespace Neo4j.Driver)
 });
 ```
 

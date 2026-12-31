@@ -39,11 +39,15 @@ internal sealed partial class Neo4jHealthCheck
         return HealthCheckState(isTimelyResponse, name);
     }
 
-    internal static async Task<bool> DefaultCommandAsync(IDriver driver, CancellationToken cancellationToken)
+    internal static async Task<bool> DefaultCommandAsync(
+        IDriver driver,
+        AccessMode accessMode,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var session = driver.AsyncSession();
+        var session = driver.AsyncSession(o => o.WithDefaultAccessMode(accessMode));
 
         await using (session.ConfigureAwait(false))
         {

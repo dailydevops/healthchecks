@@ -46,6 +46,11 @@ internal sealed class Neo4jConfigure : IConfigureNamedOptions<Neo4jOptions>, IVa
             return Fail("The timeout value must be a positive number in milliseconds or -1 for an infinite timeout.");
         }
 
+        if (!Enum.IsDefined(options.DefaultAccessMode))
+        {
+            return Fail("The access mode must be Read or Write.");
+        }
+
         return Success;
     }
 }

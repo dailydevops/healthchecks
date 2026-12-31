@@ -24,9 +24,24 @@ public sealed record Neo4jOptions
     public int Timeout { get; set; } = 100;
 
     /// <summary>
+    /// Gets or sets the access mode of the session used by the health check. Default is <see cref="AccessMode.Write"/>.
+    /// </summary>
+    /// <remarks>
+    /// With the routing scheme <c>neo4j://</c>, <see cref="AccessMode.Write"/> needs a cluster with a leader.
+    /// <see cref="AccessMode.Read"/> is also satisfied by a server which only serves reads.
+    /// </remarks>
+    public AccessMode DefaultAccessMode { get; set; } = AccessMode.Write;
+
+    /// <summary>
     /// The command to execute against the database.
     /// </summary>
     /// <remarks>For internal use only.</remarks>
-    public Func<IDriver, CancellationToken, Task<bool>> CommandAsync { get; internal set; } =
-        Neo4jHealthCheck.DefaultCommandAsync;
+    public Func<IDriver, CancellationToken, Task<bool>> CommandAsync
+    {
+        get => field ?? DefaultCommandAsync;
+        internal set;
+    }
+
+    internal Task<bool> DefaultCommandAsync(IDriver driver, CancellationToken cancellationToken) =>
+        Neo4jHealthCheck.DefaultCommandAsync(driver, DefaultAccessMode, cancellationToken);
 }
