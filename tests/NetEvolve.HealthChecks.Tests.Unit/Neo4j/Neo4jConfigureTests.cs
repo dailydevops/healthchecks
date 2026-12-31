@@ -18,6 +18,7 @@ public sealed class Neo4jConfigureTests
             ["HealthChecks:Neo4j:TestName:KeyedService"] = "test-key",
             ["HealthChecks:Neo4j:TestName:Timeout"] = "200",
             ["HealthChecks:Neo4j:TestName:DefaultAccessMode"] = "Read",
+            ["HealthChecks:Neo4j:TestName:Database"] = "orders",
         };
 
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(configValues).Build();
@@ -34,6 +35,7 @@ public sealed class Neo4jConfigureTests
             _ = await Assert.That(options.KeyedService).IsEqualTo("test-key");
             _ = await Assert.That(options.Timeout).IsEqualTo(200);
             _ = await Assert.That(options.DefaultAccessMode).IsEqualTo(global::Neo4j.Driver.AccessMode.Read);
+            _ = await Assert.That(options.Database).IsEqualTo("orders");
         }
     }
 

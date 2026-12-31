@@ -33,6 +33,14 @@ public sealed record Neo4jOptions
     public AccessMode DefaultAccessMode { get; set; } = AccessMode.Write;
 
     /// <summary>
+    /// Gets or sets the name of the database to check.
+    /// </summary>
+    /// <remarks>
+    /// When null or whitespace, the home database of the driver's user is checked.
+    /// </remarks>
+    public string? Database { get; set; }
+
+    /// <summary>
     /// The command to execute against the database.
     /// </summary>
     /// <remarks>For internal use only.</remarks>
@@ -43,5 +51,5 @@ public sealed record Neo4jOptions
     }
 
     internal Task<bool> DefaultCommandAsync(IDriver driver, CancellationToken cancellationToken) =>
-        Neo4jHealthCheck.DefaultCommandAsync(driver, DefaultAccessMode, cancellationToken);
+        Neo4jHealthCheck.DefaultCommandAsync(driver, DefaultAccessMode, Database, cancellationToken);
 }

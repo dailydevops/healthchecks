@@ -39,6 +39,33 @@ public sealed class Neo4jSessionTests
         _ = await Assert.That(config.DefaultAccessMode).IsEqualTo(AccessMode.Read);
     }
 
+    [Test]
+    [Arguments(null)]
+    [Arguments(" ")]
+    public async Task CheckHealthAsync_WhenDatabaseNotConfigured_OpensSessionForHomeDatabase(
+        string? database,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var config = await OpenSessionAsync(o => o.Database = database, cancellationToken);
+
+        _ = await Assert.That(config.Database).IsNull();
+    }
+
+    [Test]
+    public async Task CheckHealthAsync_WhenDatabaseConfigured_OpensSessionForThatDatabase(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var config = await OpenSessionAsync(o => o.Database = "orders", cancellationToken);
+
+        _ = await Assert.That(config.Database).IsEqualTo("orders");
+    }
+
     private static async Task<SessionConfig> OpenSessionAsync(
         Action<Neo4jOptions> options,
         CancellationToken cancellationToken

@@ -42,12 +42,21 @@ internal sealed partial class Neo4jHealthCheck
     internal static async Task<bool> DefaultCommandAsync(
         IDriver driver,
         AccessMode accessMode,
+        string? database,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var session = driver.AsyncSession(o => o.WithDefaultAccessMode(accessMode));
+        var session = driver.AsyncSession(o =>
+        {
+            _ = o.WithDefaultAccessMode(accessMode);
+
+            if (!string.IsNullOrWhiteSpace(database))
+            {
+                _ = o.WithDatabase(database);
+            }
+        });
 
         await using (session.ConfigureAwait(false))
         {
