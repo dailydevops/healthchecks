@@ -1,21 +1,63 @@
 # NetEvolve.HealthChecks.Azure.ApplicationInsights
 
+[![NuGet Version](https://img.shields.io/nuget/v/NetEvolve.HealthChecks.Azure.ApplicationInsights?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ApplicationInsights/)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.Azure.ApplicationInsights?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ApplicationInsights/)
+[![License](https://img.shields.io/github/license/dailydevops/healthchecks?logo=github)](https://github.com/dailydevops/healthchecks/blob/main/LICENSE)
+
 [![Nuget](https://img.shields.io/nuget/v/NetEvolve.HealthChecks.Azure.ApplicationInsights?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ApplicationInsights/)
 [![Nuget](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.Azure.ApplicationInsights?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ApplicationInsights/)
 
 This package provides health checks for Azure Application Insights, allowing you to monitor the availability and connectivity of your telemetry tracking.
 
-:bulb: This package is available for .NET 6.0 and later.
+## Features
+
+- Liveness check based on [`Microsoft.ApplicationInsights`](https://www.nuget.org/packages/Microsoft.ApplicationInsights/)
+- Configurable from code, `appsettings.json`, or any configuration provider
+- Several instances can be registered under different names
+- Reports `Degraded` when a successful answer takes longer than the configured timeout
+- Uses a client from the service collection or creates its own one
+- Default tags `azure`, `applicationinsights`, `telemetry` for grouping and filtering
 
 ## Installation
 
-To use this package, you need to add the package to your project. You can do this by using the NuGet package manager or by using the dotnet CLI.
+### NuGet Package Manager
 
 ```powershell
+Install-Package NetEvolve.HealthChecks.Azure.ApplicationInsights
+```
+
+### .NET CLI
+
+```bash
 dotnet add package NetEvolve.HealthChecks.Azure.ApplicationInsights
 ```
 
-## Health Check - Azure Application Insights Availability
+### PackageReference
+
+```xml
+<PackageReference Include="NetEvolve.HealthChecks.Azure.ApplicationInsights" />
+```
+
+## Quick Start
+
+```csharp
+using NetEvolve.HealthChecks.Azure.ApplicationInsights;
+
+var builder = services.AddHealthChecks();
+
+builder.AddApplicationInsightsAvailability("<name>", options =>
+{
+    options.ConnectionString = "<connection-string>";
+    options.Mode = ApplicationInsightsClientCreationMode.ConnectionString;
+    ...
+    options.KeyedService = "<key>"; // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
+    options.Timeout = 100; // optional, default is 100 milliseconds
+});
+```
+
+## Usage
+
+### Azure Application Insights Availability
 
 The health check sends one custom event named `HealthCheck` directly to the ingestion endpoint of the connection string and evaluates the answer. It does not use or flush the telemetry pipeline of your application.
 
@@ -31,8 +73,6 @@ The health check sends one custom event named `HealthCheck` directly to the inge
 > [!IMPORTANT]
 > The request is sent without authentication. Resources that require Microsoft Entra authentication reject it with status code 401 or 403. For those resources, the check proves only that the endpoint is reachable, not that telemetry is accepted.
 
-### Usage
-
 After adding the package, you need to import the namespace `NetEvolve.HealthChecks.Azure.ApplicationInsights` and add the health check to the service collection.
 
 ```csharp
@@ -40,6 +80,8 @@ using NetEvolve.HealthChecks.Azure.ApplicationInsights;
 ```
 
 Depending on the configuration approach, you can use two different approaches.
+
+## Configuration
 
 ### Parameters
 
@@ -179,7 +221,9 @@ builder.AddApplicationInsightsAvailability("<name>", options =>
 }
 ```
 
-### :bulb: You can always provide tags to all health checks, for grouping or filtering.
+### Tags
+
+You can provide additional tags to every health check, to group or filter them.
 
 ```csharp
 var builder = services.AddHealthChecks();
@@ -187,6 +231,45 @@ var builder = services.AddHealthChecks();
 builder.AddApplicationInsightsAvailability("<name>", options => ..., "custom", "azure");
 ```
 
+## Requirements
+
+- .NET 10.0 or higher
+- `Microsoft.ApplicationInsights`, installed as a dependency of this package
+- Network or file access from your application to the checked service
+
+## Related Packages
+
+- [**NetEvolve.HealthChecks.Azure**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure/) - Contains HealthChecks for various Azure services.
+- [**NetEvolve.HealthChecks.Azure.AppConfiguration**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.AppConfiguration/) - Contains HealthChecks for Azure App Configuration, based on the nuget package `Azure.Data.AppConfiguration`.
+- [**NetEvolve.HealthChecks.Azure.Blobs**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Blobs/) - Contains HealthChecks for Azure Blob Storage.
+- [**NetEvolve.HealthChecks.Azure.CosmosDB**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.CosmosDB/) - Contains HealthChecks for Azure Cosmos DB.
+- [**NetEvolve.HealthChecks.Azure.DigitalTwin**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.DigitalTwin/) - Contains HealthChecks for Azure Digital Twins.
+- [**NetEvolve.HealthChecks**](https://www.nuget.org/packages/NetEvolve.HealthChecks/) - Contains general application HealthChecks.
+
+## Documentation
+
+For complete documentation, please visit the [official documentation](https://github.com/dailydevops/healthchecks/blob/main/README.md).
+
+## Contributing
+
+Contributions are welcome! Please read the [Contributing Guidelines](https://github.com/dailydevops/healthchecks/blob/main/CONTRIBUTING.md) before submitting a pull request.
+
+## Support
+
+- **Issues**: Report bugs or request features on [GitHub Issues](https://github.com/dailydevops/healthchecks/issues)
+- **Documentation**: Read the full documentation at [https://github.com/dailydevops/healthchecks](https://github.com/dailydevops/healthchecks)
+
+## Further reading
+
+- [Configuration-First Health Checks for Modern .NET](https://daily-devops.net/posts/netevolve-healthchecks/): why the packages are driven by configuration
+- [NetEvolve.HealthChecks 5.0: 27+ Targeted Probes, Zero Boilerplate](https://daily-devops.net/posts/healthchecks-5-0/): what changed in version 5.0
+
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](https://raw.githubusercontent.com/dailydevops/healthchecks/refs/heads/main/LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](https://github.com/dailydevops/healthchecks/blob/main/LICENSE) file for details.
+
+---
+
+> [!NOTE]
+> **Made with ❤️ by the NetEvolve Team**
+> Visit us at [https://daily-devops.net](https://daily-devops.net) for more information about our services and solutions.
