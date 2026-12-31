@@ -10,7 +10,7 @@ using TUnit.Core.Interfaces;
 public sealed class CloudStorageEmulator : IAsyncInitializer, IAsyncDisposable
 {
     private readonly FlociGcpContainer _container = new FlociGcpBuilder(
-        /*dockerimage*/"floci/floci-gcp:0.17.0"
+        /*dockerimage*/"floci/floci-gcp:0.18.0"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
