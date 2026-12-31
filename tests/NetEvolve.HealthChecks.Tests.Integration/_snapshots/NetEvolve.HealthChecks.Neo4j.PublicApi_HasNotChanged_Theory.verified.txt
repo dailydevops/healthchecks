@@ -8,6 +8,8 @@
     {
         public Neo4jOptions() { }
         public System.Func<Neo4j.Driver.IDriver, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>> CommandAsync { get; }
+        public string? Database { get; set; }
+        public Neo4j.Driver.AccessMode DefaultAccessMode { get; set; }
         public string? KeyedService { get; set; }
         public int Timeout { get; set; }
     }

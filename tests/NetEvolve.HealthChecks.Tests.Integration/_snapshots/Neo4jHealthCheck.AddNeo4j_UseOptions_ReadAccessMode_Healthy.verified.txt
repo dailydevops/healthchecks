@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerReadAccessMode: Healthy,
+      name: TestContainerReadAccessMode,
+      status: Healthy,
+      tags: [
+        neo4j,
+        graph
+      ]
+    }
+  ],
+  status: Healthy
+}

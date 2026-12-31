@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerDatabase: Healthy,
+      name: TestContainerDatabase,
+      status: Healthy,
+      tags: [
+        neo4j,
+        graph
+      ]
+    }
+  ],
+  status: Healthy
+}
