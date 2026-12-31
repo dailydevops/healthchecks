@@ -4,6 +4,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Threading.Tasks;
 using CouchDB.Driver;
+using CouchDB.Driver.Options;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetEvolve.Extensions.Tasks;
 using SourceGenerator.Attributes;
@@ -51,20 +52,46 @@ internal sealed partial class CouchDbHealthCheck : IDisposable, IAsyncDisposable
     internal static CouchClient CreateClient(string connectionString)
     {
         var endpoint = new UriBuilder(connectionString);
-        BasicCredentials? credentials = null;
 
         // The client ignores credentials in the URI, they have to be passed separately.
         if (endpoint.UserName.Length != 0)
         {
-            credentials = new BasicCredentials(
+            var credentials = new BasicCredentials(
                 Uri.UnescapeDataString(endpoint.UserName),
                 Uri.UnescapeDataString(endpoint.Password)
             );
             endpoint.UserName = string.Empty;
             endpoint.Password = string.Empty;
+
+            return new CouchClient(endpoint.Uri.AbsoluteUri, credentials);
         }
 
-        return new CouchClient(endpoint.Uri.AbsoluteUri, credentials!);
+        // The client requires credentials, so placeholders are passed and never sent. It disposes the HttpClient.
+#pragma warning disable CA2000 // Dispose objects before losing scope
+        var httpClient = new HttpClient(new AnonymousHandler());
+#pragma warning restore CA2000
+
+        return new CouchClient(
+            endpoint.Uri.AbsoluteUri,
+            new BasicCredentials(string.Empty, string.Empty),
+            new CouchClientOptions { HttpClient = httpClient }
+        );
+    }
+
+    private sealed class AnonymousHandler : DelegatingHandler
+    {
+        public AnonymousHandler()
+            : base(new SocketsHttpHandler()) { }
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            request.Headers.Authorization = null;
+
+            return base.SendAsync(request, cancellationToken);
+        }
     }
 
     private CouchClient GetClient(string name, CouchDbOptions options)

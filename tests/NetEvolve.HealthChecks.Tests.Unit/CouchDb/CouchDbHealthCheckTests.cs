@@ -120,6 +120,30 @@ public sealed class CouchDbHealthCheckTests
     }
 
     [Test]
+    public async Task DefaultCommandAsync_WhenNoCredentials_ShouldNotSendAuthorization(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+#pragma warning disable CA2025 // The task is awaited before the listener is disposed
+        var serverTask = RespondOnceAsync(listener, "200 OK", cancellationToken);
+#pragma warning restore CA2025
+        await using var client = CouchDbHealthCheck.CreateClient($"http://{listener.LocalEndpoint}");
+
+        var result = await CouchDbHealthCheck.DefaultCommandAsync(client, "database", cancellationToken);
+        var request = await serverTask;
+
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result).IsTrue();
+            _ = await Assert.That(request).DoesNotContain("Authorization");
+        }
+    }
+
+    [Test]
     public async Task CheckHealthAsync_WhenCalledRepeatedly_ShouldReuseConnection(
         CancellationToken cancellationToken = default
     )
