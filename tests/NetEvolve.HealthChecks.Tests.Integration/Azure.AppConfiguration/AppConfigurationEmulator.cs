@@ -10,7 +10,7 @@ using TUnit.Core.Interfaces;
 public sealed class AppConfigurationEmulator : IAsyncInitializer, IAsyncDisposable
 {
     private readonly FlociAzContainer _container = new FlociAzBuilder(
-        /*dockerimage*/"floci/floci-az:0.20.0"
+        /*dockerimage*/"floci/floci-az:0.21.0"
     )
         .WithLogger(NullLogger.Instance)
         .Build();
