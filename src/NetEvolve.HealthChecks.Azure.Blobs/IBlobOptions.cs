@@ -5,6 +5,8 @@ using global::Azure.Storage.Blobs;
 
 internal interface IBlobOptions
 {
+    string? KeyedService { get; }
+
     Uri? ServiceUri { get; }
 
     string? ConnectionString { get; }

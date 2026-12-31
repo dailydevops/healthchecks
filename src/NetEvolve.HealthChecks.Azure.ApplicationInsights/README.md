@@ -67,6 +67,7 @@ The configuration looks like this:
       "<name>": {
         "ConnectionString": "<connection-string>", // required
         "Mode": "<mode>", // required, to specify the client creation mode, either `ConnectionString`, `InstrumentationKey`, or `ServiceProvider`
+        "KeyedService": "<key>", // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -86,6 +87,7 @@ builder.AddApplicationInsightsAvailability("<name>", options =>
     options.ConnectionString = "<connection-string>";
     options.Mode = ApplicationInsightsClientCreationMode.ConnectionString;
     ...
+    options.KeyedService = "<key>"; // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```
@@ -150,7 +152,7 @@ builder.AddApplicationInsightsAvailability("<name>", options =>
 
 #### ServiceProvider
 
-Use this mode when you have already registered a `TelemetryClient` in the service provider (e.g., using `AddApplicationInsightsTelemetry()`).
+Use this mode when you have already registered a `TelemetryClient` in the service provider (e.g., using `AddApplicationInsightsTelemetry()`). Set `KeyedService` if it is registered with a service key.
 
 ```csharp
 // First register Application Insights, requires the package Microsoft.ApplicationInsights.AspNetCore

@@ -9,6 +9,16 @@ using global::Azure.Storage.Blobs;
 public sealed record BlobServiceAvailableOptions : IBlobOptions
 {
     /// <summary>
+    /// Gets or sets the key used to resolve the <c>BlobServiceClient</c> from the service provider.
+    /// </summary>
+    /// <remarks>
+    /// Only used in the mode <c>ServiceProvider</c>.
+    /// When specified, the health check will resolve the <c>BlobServiceClient</c> using <c>IServiceProvider.GetRequiredKeyedService</c>.
+    /// When null or empty, the health check will resolve the <c>BlobServiceClient</c> using <c>IServiceProvider.GetRequiredService</c>.
+    /// </remarks>
+    public string? KeyedService { get; set; }
+
+    /// <summary>
     /// Gets or sets the connection string.
     /// </summary>
     public string? ConnectionString { get; set; }

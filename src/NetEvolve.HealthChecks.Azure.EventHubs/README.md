@@ -51,6 +51,7 @@ The configuration looks like this:
         "Mode": "<mode>", // required, to specify the client creation mode, either `ServiceProvider`, `DefaultAzureCredentials` or `ConnectionString`
         "EventHubName": "<event-hub-name>", // required, must match the hub of the registered client when Mode is ServiceProvider
         "FullyQualifiedNamespace": "<fully-qualified-namespace>", // required when Mode is DefaultAzureCredentials
+        "KeyedService": "<key>", // optional, only used when Mode is `ServiceProvider`, when multiple clients are registered
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
     }
@@ -68,6 +69,7 @@ builder.AddAzureEventHubs("<name>", options =>
     options.Mode = ClientCreationMode.ConnectionString; // required, or ServiceProvider or DefaultAzureCredentials
     options.ConnectionString = "<connection-string>"; // required when Mode is ConnectionString
     options.EventHubName = "<event-hub-name>"; // required
+    options.KeyedService = "<key>"; // optional, only used when Mode is `ServiceProvider`, when multiple clients are registered
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
 ```

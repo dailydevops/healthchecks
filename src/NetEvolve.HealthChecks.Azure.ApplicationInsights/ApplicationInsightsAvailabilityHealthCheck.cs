@@ -78,7 +78,11 @@ internal sealed partial class ApplicationInsightsAvailabilityHealthCheck
         if (options.Mode == ApplicationInsightsClientCreationMode.ServiceProvider)
         {
             // Without a connection string, the exporter of the application uses the environment variable.
-            return _serviceProvider.GetRequiredService<TelemetryClient>().TelemetryConfiguration.ConnectionString
+            var client = string.IsNullOrWhiteSpace(options.KeyedService)
+                ? _serviceProvider.GetRequiredService<TelemetryClient>()
+                : _serviceProvider.GetRequiredKeyedService<TelemetryClient>(options.KeyedService);
+
+            return client.TelemetryConfiguration.ConnectionString
                 ?? Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING");
         }
 

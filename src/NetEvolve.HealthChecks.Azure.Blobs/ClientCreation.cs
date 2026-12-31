@@ -25,7 +25,9 @@ internal class ClientCreation
     {
         if (options.Mode == BlobClientCreationMode.ServiceProvider)
         {
-            return serviceProvider.GetRequiredService<BlobServiceClient>();
+            return string.IsNullOrWhiteSpace(options.KeyedService)
+                ? serviceProvider.GetRequiredService<BlobServiceClient>()
+                : serviceProvider.GetRequiredKeyedService<BlobServiceClient>(options.KeyedService);
         }
 
         lock (_blobServiceClients)

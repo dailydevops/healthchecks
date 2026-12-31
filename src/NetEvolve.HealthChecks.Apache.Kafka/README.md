@@ -57,6 +57,7 @@ The configuration looks like this:
           ... // other configuration
         },
         "Mode": "Create", // optional, default is `ServiceProvider`
+        "KeyedService": "<key>", // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
         "Topic": "<topic>", // required
         "Timeout": "<timeout>" // optional, default is 100 milliseconds
       }
@@ -76,6 +77,7 @@ builder.AddKafka("<name>", options =>
 {
     options.Configuration = new ProducerConfig { BootstrapServers = "<bootstrap-servers>" }; // required when `Mode` is `Create`
     options.Mode = ProducerHandleMode.Create; // optional, default is `ServiceProvider`
+    options.KeyedService = "<key>"; // optional, only used when `Mode` is `ServiceProvider`, when multiple clients are registered
     options.Topic = "<topic>"; // required
     options.Timeout = 100; // optional, default is 100 milliseconds
 });
