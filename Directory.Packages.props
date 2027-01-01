@@ -210,7 +210,7 @@
     <PackageVersion Include="TUnit.Mocks" Version="1.96.0" />
     <PackageVersion Include="Typesense" Version="9.2.0" />
     <PackageVersion Include="VaultSharp" Version="1.17.5.1" />
-    <PackageVersion Include="Verify.TUnit" Version="33.9.4" />
+    <PackageVersion Include="Verify.TUnit" Version="33.10.0" />
     <PackageVersion Include="Weaviate.Client" Version="1.2.0" />
   </ItemGroup>
   <ItemGroup>
