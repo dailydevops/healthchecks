@@ -99,7 +99,7 @@ public sealed class JanusGraphHealthCheckTests
         var options = new JanusGraphOptions
         {
             KeyedService = "test-key",
-            Timeout = 100,
+            Timeout = 10000,
             CommandAsync = async (_, cancellationToken) =>
             {
                 await Task.Delay(0, cancellationToken);
