@@ -32,6 +32,7 @@ internal sealed class DependencyExtensionsGenerator : IIncrementalGenerator
             .AppendLine(';')
             .AppendLine()
             .AppendLine("using System;")
+            .AppendLine("using System.Collections.Generic;")
             .AppendLine("using System.Diagnostics.CodeAnalysis;")
             .AppendLine("using System.Linq;")
             .AppendLine("using Microsoft.Extensions.DependencyInjection;")
@@ -63,15 +64,47 @@ internal sealed class DependencyExtensionsGenerator : IIncrementalGenerator
                 _ = builder
                     .AppendLine("ArgumentNullException.ThrowIfNull(builder);")
                     .AppendLine("ArgumentException.ThrowIfNullOrWhiteSpace(name);")
-                    .AppendLine("var options = new HealthCheckServiceOptions();");
+                    .AppendLine("var services = builder.Services;")
+                    // The state is stored in the service collection, so that all packages share it. It must only use
+                    // framework types, as each package generates its own copy of this method.
+                    .AppendLine(
+                        "var state = services.FirstOrDefault(x => x.ServiceType == typeof(Tuple<HealthCheckServiceOptions, List<ServiceDescriptor>>) && !x.IsKeyedService)?.ImplementationInstance as Tuple<HealthCheckServiceOptions, List<ServiceDescriptor>>;"
+                    );
 
+                using (builder.ScopeLine("if (state is null)"))
+                {
+                    _ = builder
+                        .AppendLine(
+                            "state = Tuple.Create(new HealthCheckServiceOptions(), new List<ServiceDescriptor>());"
+                        )
+                        .AppendLine("services.AddSingleton(state);");
+                }
+
+                _ = builder.AppendLine("var (options, processed) = state;");
+
+                // Only appended descriptors are processed. Removing or inserting earlier ones moves the last processed
+                // descriptor, which starts over. Replacing one at its index is not detected.
                 using (
                     builder.ScopeLine(
-                        "foreach (var configureOptions in builder.Services.Where(x => !x.IsKeyedService && x.ServiceType == typeof(IConfigureOptions<HealthCheckServiceOptions>)).Select(x => x.ImplementationInstance).OfType<IConfigureOptions<HealthCheckServiceOptions>>())"
+                        "if (processed.Count > 0 && (processed.Count > services.Count || !ReferenceEquals(services[processed.Count - 1], processed[processed.Count - 1])))"
                     )
                 )
                 {
-                    _ = builder.AppendLine("configureOptions.Configure(options);");
+                    _ = builder.AppendLine("processed.Clear();").AppendLine("options.Registrations.Clear();");
+                }
+
+                using (builder.ScopeLine("for (var i = processed.Count; i < services.Count; i++)"))
+                {
+                    _ = builder.AppendLine("var descriptor = services[i];").AppendLine("processed.Add(descriptor);");
+
+                    using (
+                        builder.ScopeLine(
+                            "if (descriptor.ServiceType == typeof(IConfigureOptions<HealthCheckServiceOptions>) && !descriptor.IsKeyedService && descriptor.ImplementationInstance is IConfigureOptions<HealthCheckServiceOptions> configureOptions)"
+                        )
+                    )
+                    {
+                        _ = builder.AppendLine("configureOptions.Configure(options);");
+                    }
                 }
 
                 using (
