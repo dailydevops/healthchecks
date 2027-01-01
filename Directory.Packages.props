@@ -22,7 +22,7 @@
     <PackageVersion Include="Apache.NMS.ActiveMQ" Version="2.3.0" />
     <PackageVersion Include="ArangoDBNetStandard" Version="3.1.0" />
     <PackageVersion Include="AWSSDK.CloudWatch" Version="4.1.100.1" />
-    <PackageVersion Include="AWSSDK.Core" Version="4.1.100.4" />
+    <PackageVersion Include="AWSSDK.Core" Version="4.1.100.5" />
     <PackageVersion Include="AWSSDK.DynamoDBv2" Version="4.1.100.1" />
     <PackageVersion Include="AWSSDK.EC2" Version="4.1.103" />
     <PackageVersion Include="AWSSDK.KeyManagementService" Version="4.1.101" />
