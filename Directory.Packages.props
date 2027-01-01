@@ -105,7 +105,7 @@
     <PackageVersion Include="MongoDB.Driver" Version="3.14.2" />
     <PackageVersion Include="MQTTnet" Version="5.2.0.1603" />
     <PackageVersion Include="MySql.Data" Version="26.10.0" />
-    <PackageVersion Include="MySqlConnector" Version="3.1.0" />
+    <PackageVersion Include="MySqlConnector" Version="3.1.1" />
     <PackageVersion Include="NATS.Net" Version="3.4.1" />
     <PackageVersion Include="Neo4j.Driver" Version="6.5.1" />
     <PackageVersion Include="Net.IBM.Data.Db2" Version="10.0.0.400" />
