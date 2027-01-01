@@ -9,7 +9,7 @@
             type: HttpErrorResponseException
           }
         ],
-        message: Stream invalid not found,
+        message: Stream invalid under account 000000000000 not found.,
         type: Amazon.Kinesis.Model.ResourceNotFoundException
       },
       name: TestContainerUnhealthy,
