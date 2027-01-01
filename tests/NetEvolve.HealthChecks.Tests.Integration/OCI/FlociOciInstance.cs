@@ -33,7 +33,7 @@ public sealed class FlociOciInstance : IAsyncInitializer, IAsyncDisposable
     internal const string TableName = "test_table";
 
     private readonly FlociOciContainer _container = new FlociOciBuilder(
-        /*dockerimage*/"floci/floci-oci:0.9.1"
+        /*dockerimage*/"floci/floci-oci:0.10.0"
     )
         .WithoutDockerSocket()
         .WithEnvironment("FLOCI_OCI_SERVICES_STREAMING_MOCK", "true")
