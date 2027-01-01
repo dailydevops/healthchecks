@@ -43,7 +43,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
     internal const string DeletedSecretName = "deleted-secret";
 
     private readonly TestContainer _container = new FlociBuilder(
-        /*dockerimage*/"floci/floci:2.5.0"
+        /*dockerimage*/"floci/floci:2.8.0"
     )
         .WithLogger(NullLogger.Instance)
         .WithEnvironment("AWS_ACCESS_KEY_ID", AccessKey)
