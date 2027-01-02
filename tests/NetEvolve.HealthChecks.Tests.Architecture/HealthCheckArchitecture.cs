@@ -103,6 +103,7 @@ internal static class HealthCheckArchitecture
             typeof(Neo4j.Neo4jHealthCheck).Assembly,
             typeof(Npgsql.NpgsqlHealthCheck).Assembly,
             typeof(Npgsql.Devart.NpgsqlDevartHealthCheck).Assembly,
+            typeof(OpenAI.OpenAIHealthCheck).Assembly,
             typeof(OpenSearch.OpenSearchHealthCheck).Assembly,
             typeof(Odbc.OdbcHealthCheck).Assembly,
             typeof(Ollama.OllamaHealthCheck).Assembly,
