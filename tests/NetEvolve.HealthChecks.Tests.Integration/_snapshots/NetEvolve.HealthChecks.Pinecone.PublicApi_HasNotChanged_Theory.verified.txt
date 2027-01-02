@@ -1,0 +1,23 @@
+﻿namespace NetEvolve.HealthChecks.Pinecone
+{
+    public enum ClientMode
+    {
+        ServiceProvider = 0,
+        ApiKey = 1,
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddPinecone(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, string name, System.Action<NetEvolve.HealthChecks.Pinecone.PineconeOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class PineconeOptions : System.IEquatable<NetEvolve.HealthChecks.Pinecone.PineconeOptions>
+    {
+        public PineconeOptions() { }
+        public string? ApiKey { get; set; }
+        public NetEvolve.HealthChecks.Pinecone.ClientMode ClientMode { get; set; }
+        public System.Uri? Endpoint { get; set; }
+        public string? IndexName { get; set; }
+        public string? KeyedService { get; set; }
+        public int Timeout { get; set; }
+        public override string ToString() { }
+    }
+}

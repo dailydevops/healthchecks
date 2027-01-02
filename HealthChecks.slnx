@@ -111,6 +111,7 @@
     <Project Path="src/NetEvolve.HealthChecks.OpenSearch/NetEvolve.HealthChecks.OpenSearch.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Oracle.Devart/NetEvolve.HealthChecks.Oracle.Devart.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Oracle/NetEvolve.HealthChecks.Oracle.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.Pinecone/NetEvolve.HealthChecks.Pinecone.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Qdrant/NetEvolve.HealthChecks.Qdrant.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.QuestDB/NetEvolve.HealthChecks.QuestDB.csproj" Id="ade52b6b-ed5e-48cf-9b1e-059127432d9e" />
     <Project Path="src/NetEvolve.HealthChecks.RabbitMQ/NetEvolve.HealthChecks.RabbitMQ.csproj" />

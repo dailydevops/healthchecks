@@ -112,6 +112,7 @@ internal static class HealthCheckArchitecture
             typeof(RavenDb.RavenDbHealthCheck).Assembly,
             typeof(Redis.RedisHealthCheck).Assembly,
             typeof(Redpanda.RedpandaHealthCheck).Assembly,
+            typeof(Pinecone.PineconeHealthCheck).Assembly,
             typeof(Qdrant.QdrantHealthCheck).Assembly,
             typeof(QuestDB.QuestDBHealthCheck).Assembly,
             typeof(SendGrid.SendGridHealthCheck).Assembly,
