@@ -143,6 +143,9 @@ public sealed class TlsEndpoints : IAsyncInitializer, IAsyncDisposable
         CancellationToken cancellationToken
     )
     {
+        // Only at the shutdown of the fixture, which also closes the listener.
+        cancellationToken.ThrowIfCancellationRequested();
+
         using (client)
         {
             try
