@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestUnknownUnhealthy: The host name `does-not-exist.invalid` cannot be resolved.,
+      name: TestUnknownUnhealthy,
+      status: Unhealthy,
+      tags: [
+        dns,
+        network
+      ]
+    }
+  ],
+  status: Unhealthy
+}

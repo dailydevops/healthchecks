@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestExpectedAddressHealthy: Healthy,
+      name: TestExpectedAddressHealthy,
+      status: Healthy,
+      tags: [
+        dns,
+        network
+      ]
+    }
+  ],
+  status: Healthy
+}
