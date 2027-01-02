@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnhealthy: Event bus `unknown-bus` does not exist.,
+      name: TestContainerUnhealthy,
+      status: Unhealthy,
+      tags: [
+        aws,
+        eventbridge,
+        messaging
+      ]
+    }
+  ],
+  status: Unhealthy
+}

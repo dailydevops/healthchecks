@@ -29,6 +29,7 @@ internal static class HealthCheckArchitecture
             typeof(AWS.CloudWatch.CloudWatchHealthCheck).Assembly,
             typeof(AWS.EC2.ElasticComputeCloudHealthCheck).Assembly,
             typeof(AWS.DynamoDB.DynamoDbHealthCheck).Assembly,
+            typeof(AWS.EventBridge.EventBridgeHealthCheck).Assembly,
             typeof(AWS.Kinesis.KinesisHealthCheck).Assembly,
             typeof(AWS.KMS.KeyManagementServiceHealthCheck).Assembly,
             typeof(AWS.S3.SimpleStorageServiceHealthCheck).Assembly,
