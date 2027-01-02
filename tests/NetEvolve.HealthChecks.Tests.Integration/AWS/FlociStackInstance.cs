@@ -37,6 +37,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
     internal const string AlarmName = "test-alarm";
     internal const string KeyAlias = "alias/test-key";
     internal const string DisabledKeyAlias = "alias/disabled-key";
+    internal const string EventBusName = "test-bus";
     internal const string StreamName = "test-stream";
     internal const string ParameterName = "test-parameter";
     internal const string SecretName = "test-secret";
@@ -72,6 +73,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
                 CreateSystemsManagerDefaults(cancellationToken),
                 CreateKinesisDefaults(cancellationToken),
                 CreateKMSDefaults(cancellationToken),
+                CreateEventBridgeDefaults(cancellationToken),
                 CreateCloudWatchDefaults(cancellationToken)
             )
             .ConfigureAwait(false);
@@ -333,6 +335,24 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
         );
         _ = await client
             .CreateStreamAsync(new CreateStreamRequest { StreamName = StreamName, ShardCount = 1 }, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task CreateEventBridgeDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Qualified names keep the model namespace of this service out of the usings of this file.
+        using var client = new Amazon.EventBridge.AmazonEventBridgeClient(
+            AccessKey,
+            SecretKey,
+            new Amazon.EventBridge.AmazonEventBridgeConfig { ServiceURL = ConnectionString }
+        );
+        _ = await client
+            .CreateEventBusAsync(
+                new Amazon.EventBridge.Model.CreateEventBusRequest { Name = EventBusName },
+                cancellationToken
+            )
             .ConfigureAwait(false);
     }
 

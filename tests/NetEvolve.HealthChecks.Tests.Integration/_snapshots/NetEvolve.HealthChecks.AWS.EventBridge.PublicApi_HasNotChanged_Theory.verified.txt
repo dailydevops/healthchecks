@@ -1,0 +1,22 @@
+﻿namespace NetEvolve.HealthChecks.AWS.EventBridge
+{
+    public enum CreationMode
+    {
+        BasicAuthentication = 0,
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddAWSEventBridge([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.AWS.EventBridge.EventBridgeOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class EventBridgeOptions : System.IEquatable<NetEvolve.HealthChecks.AWS.EventBridge.EventBridgeOptions>
+    {
+        public EventBridgeOptions() { }
+        public string? AccessKey { get; set; }
+        public string? EventBusName { get; set; }
+        public NetEvolve.HealthChecks.AWS.EventBridge.CreationMode? Mode { get; set; }
+        public Amazon.RegionEndpoint? RegionEndpoint { get; set; }
+        public string? SecretKey { get; set; }
+        public string? ServiceUrl { get; set; }
+        public int Timeout { get; set; }
+    }
+}
