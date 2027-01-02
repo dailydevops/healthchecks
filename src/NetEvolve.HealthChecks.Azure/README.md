@@ -24,6 +24,7 @@ This bundle package provides health checks for various Azure services. For speci
 - [Azure IoT Hub](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.IotHub/)
 - [Azure Key Vault](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.KeyVault/)
 - [Azure Kusto](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Kusto/)
+- [Azure Monitor Logs](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.MonitorLogs/)
 - [Azure Search](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Search/)
 - [Azure Service Bus](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ServiceBus/)
 - [Azure Storage Queues](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Queues/)
@@ -69,6 +70,7 @@ This package has no registration method of its own. Register each health check w
 - [**NetEvolve.HealthChecks.Azure.IotHub**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.IotHub/) - Contains HealthChecks for Azure IoT Hub.
 - [**NetEvolve.HealthChecks.Azure.KeyVault**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.KeyVault/) - Contains HealthChecks for Azure Key Vault.
 - [**NetEvolve.HealthChecks.Azure.Kusto**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Kusto/) - Contains HealthChecks for Azure Kusto.
+- [**NetEvolve.HealthChecks.Azure.MonitorLogs**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.MonitorLogs/) - Contains HealthChecks for Azure Monitor Logs.
 - [**NetEvolve.HealthChecks.Azure.Queues**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Queues/) - Contains HealthChecks for Azure Queue Storage.
 - [**NetEvolve.HealthChecks.Azure.Search**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Search/) - Contains HealthChecks for Azure AI Search.
 - [**NetEvolve.HealthChecks.Azure.ServiceBus**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ServiceBus/) - Contains HealthChecks for Azure Service Bus.

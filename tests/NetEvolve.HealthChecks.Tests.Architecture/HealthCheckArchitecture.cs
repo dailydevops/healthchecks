@@ -47,6 +47,7 @@ internal static class HealthCheckArchitecture
             typeof(Azure.IotHub.IotHubAvailableHealthCheck).Assembly,
             typeof(Azure.KeyVault.KeyVaultSecretAvailableHealthCheck).Assembly,
             typeof(Azure.Kusto.KustoAvailableHealthCheck).Assembly,
+            typeof(Azure.MonitorLogs.MonitorLogsAvailableHealthCheck).Assembly,
             typeof(Azure.Queues.QueueClientAvailableHealthCheck).Assembly,
             typeof(Azure.Search.SearchAvailableHealthCheck).Assembly,
             typeof(Azure.ServiceBus.ServiceBusQueueHealthCheck).Assembly,

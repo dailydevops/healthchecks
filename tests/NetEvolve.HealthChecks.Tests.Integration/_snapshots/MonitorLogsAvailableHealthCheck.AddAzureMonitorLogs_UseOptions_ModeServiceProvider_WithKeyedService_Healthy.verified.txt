@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: MonitorLogsKeyedServiceHealthy: Healthy,
+      name: MonitorLogsKeyedServiceHealthy,
+      status: Healthy,
+      tags: [
+        azure,
+        monitor,
+        logs
+      ]
+    }
+  ],
+  status: Healthy
+}
