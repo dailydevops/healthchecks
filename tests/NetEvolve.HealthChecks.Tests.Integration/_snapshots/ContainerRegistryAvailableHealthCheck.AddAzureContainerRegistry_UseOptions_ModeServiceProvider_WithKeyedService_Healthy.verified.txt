@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: ContainerRegistryKeyedServiceHealthy: Healthy,
+      name: ContainerRegistryKeyedServiceHealthy,
+      status: Healthy,
+      tags: [
+        azure,
+        containerregistry,
+        containers
+      ]
+    }
+  ],
+  status: Healthy
+}

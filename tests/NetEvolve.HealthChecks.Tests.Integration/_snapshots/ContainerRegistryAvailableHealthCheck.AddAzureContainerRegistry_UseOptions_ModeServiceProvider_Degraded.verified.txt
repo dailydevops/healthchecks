@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: ContainerRegistryServiceProviderDegraded: Degraded,
+      name: ContainerRegistryServiceProviderDegraded,
+      status: Degraded,
+      tags: [
+        azure,
+        containerregistry,
+        containers
+      ]
+    }
+  ],
+  status: Degraded
+}
