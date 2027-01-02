@@ -1,0 +1,19 @@
+﻿{
+  results: [
+    {
+      description: MonitorLogsServiceProviderUnhealthy: Unexpected error.,
+      exception: {
+        message: No service of type `LogsQueryClient` registered.,
+        type: Microsoft.Extensions.Options.OptionsValidationException
+      },
+      name: MonitorLogsServiceProviderUnhealthy,
+      status: Unhealthy,
+      tags: [
+        azure,
+        monitor,
+        logs
+      ]
+    }
+  ],
+  status: Unhealthy
+}

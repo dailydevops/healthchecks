@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: MonitorLogsServiceProviderDegraded: Degraded,
+      name: MonitorLogsServiceProviderDegraded,
+      status: Degraded,
+      tags: [
+        azure,
+        monitor,
+        logs
+      ]
+    }
+  ],
+  status: Degraded
+}
