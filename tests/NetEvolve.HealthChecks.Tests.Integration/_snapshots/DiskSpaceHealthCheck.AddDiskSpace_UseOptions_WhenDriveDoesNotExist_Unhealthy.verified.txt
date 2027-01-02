@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestMissingDriveUnhealthy: The free space cannot be read.,
+      name: TestMissingDriveUnhealthy,
+      status: Unhealthy,
+      tags: [
+        system,
+        disk
+      ]
+    }
+  ],
+  status: Unhealthy
+}

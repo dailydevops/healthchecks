@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestDegraded: Only <n> MB are free, the minimum is 9223372036854775807 MB.,
+      name: TestDegraded,
+      status: Degraded,
+      tags: [
+        system,
+        disk
+      ]
+    }
+  ],
+  status: Degraded
+}
