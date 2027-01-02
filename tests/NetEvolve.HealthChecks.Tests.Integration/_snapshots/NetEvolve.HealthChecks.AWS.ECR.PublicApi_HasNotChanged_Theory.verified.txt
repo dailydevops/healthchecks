@@ -1,0 +1,22 @@
+﻿namespace NetEvolve.HealthChecks.AWS.ECR
+{
+    public enum CreationMode
+    {
+        BasicAuthentication = 0,
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddAWSECR([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.AWS.ECR.ElasticContainerRegistryOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class ElasticContainerRegistryOptions : System.IEquatable<NetEvolve.HealthChecks.AWS.ECR.ElasticContainerRegistryOptions>
+    {
+        public ElasticContainerRegistryOptions() { }
+        public string? AccessKey { get; set; }
+        public NetEvolve.HealthChecks.AWS.ECR.CreationMode? Mode { get; set; }
+        public Amazon.RegionEndpoint? RegionEndpoint { get; set; }
+        public string? RepositoryName { get; set; }
+        public string? SecretKey { get; set; }
+        public string? ServiceUrl { get; set; }
+        public int Timeout { get; set; }
+    }
+}
