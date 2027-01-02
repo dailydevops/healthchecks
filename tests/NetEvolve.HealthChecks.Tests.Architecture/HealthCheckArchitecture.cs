@@ -78,6 +78,7 @@ internal static class HealthCheckArchitecture
             typeof(CouchDb.CouchDbHealthCheck).Assembly,
             typeof(Dapr.DaprHealthCheck).Assembly,
             typeof(DB2.DB2HealthCheck).Assembly,
+            typeof(Dns.DnsHealthCheck).Assembly,
             typeof(DuckDB.DuckDBHealthCheck).Assembly,
             typeof(Elasticsearch.ElasticsearchHealthCheck).Assembly,
             typeof(KurrentDb.KurrentDbHealthCheck).Assembly,

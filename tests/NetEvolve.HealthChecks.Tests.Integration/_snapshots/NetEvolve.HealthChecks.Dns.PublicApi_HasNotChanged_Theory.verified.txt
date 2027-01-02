@@ -1,0 +1,14 @@
+﻿namespace NetEvolve.HealthChecks.Dns
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddDns([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Dns.DnsOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class DnsOptions : System.IEquatable<NetEvolve.HealthChecks.Dns.DnsOptions>
+    {
+        public DnsOptions() { }
+        public System.Collections.Generic.IList<string> ExpectedAddresses { get; }
+        public string? HostName { get; set; }
+        public int Timeout { get; set; }
+    }
+}

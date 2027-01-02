@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestDegraded: Degraded,
+      name: TestDegraded,
+      status: Degraded,
+      tags: [
+        dns,
+        network
+      ]
+    }
+  ],
+  status: Degraded
+}

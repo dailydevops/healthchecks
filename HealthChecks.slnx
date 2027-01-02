@@ -64,6 +64,7 @@
     <Project Path="src/NetEvolve.HealthChecks.CouchDb/NetEvolve.HealthChecks.CouchDb.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Dapr/NetEvolve.HealthChecks.Dapr.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.DB2/NetEvolve.HealthChecks.DB2.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.Dns/NetEvolve.HealthChecks.Dns.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.DuckDB/NetEvolve.HealthChecks.DuckDB.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Elasticsearch/NetEvolve.HealthChecks.Elasticsearch.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.GCP.SecretManager/NetEvolve.HealthChecks.GCP.SecretManager.csproj" />

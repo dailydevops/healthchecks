@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestUnexpectedAddressUnhealthy: The host name `localhost` does not resolve to: 192.0.2.1.,
+      name: TestUnexpectedAddressUnhealthy,
+      status: Unhealthy,
+      tags: [
+        dns,
+        network
+      ]
+    }
+  ],
+  status: Unhealthy
+}

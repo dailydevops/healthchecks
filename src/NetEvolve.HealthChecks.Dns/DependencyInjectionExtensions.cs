@@ -1,0 +1,64 @@
+﻿namespace NetEvolve.HealthChecks.Dns;
+
+using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using SourceGenerator.Attributes;
+
+/// <summary>
+/// Extensions methods for <see cref="IHealthChecksBuilder"/> with custom Health Checks.
+/// </summary>
+[HealthCheckHelper]
+public static partial class DependencyInjectionExtensions
+{
+    private static readonly string[] _tags = ["dns", "network"];
+
+    /// <summary>
+    /// Adds a health check for the resolution of a host name (DNS).
+    /// </summary>
+    /// <param name="builder">The <see cref="IHealthChecksBuilder"/>.</param>
+    /// <param name="name">The name of the health check. The name is used to identify the configuration object.</param>
+    /// <param name="options">An optional action to configure.</param>
+    /// <param name="tags">A list of additional tags that can be used to filter sets of health checks. Optional.</param>
+    /// <exception cref="ArgumentNullException">The <paramref name="builder"/> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">The <paramref name="name"/> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentException">The <paramref name="name"/> is empty or <c>whitespace</c>.</exception>
+    /// <exception cref="ArgumentException">The <paramref name="name"/> is already in use.</exception>
+    /// <exception cref="ArgumentNullException">The <paramref name="tags"/> is <see langword="null" />.</exception>
+    public static IHealthChecksBuilder AddDns(
+        [NotNull] this IHealthChecksBuilder builder,
+        [NotNull] string name,
+        Action<DnsOptions>? options = null,
+        params string[] tags
+    )
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(tags);
+
+        if (!builder.IsServiceTypeRegistered<DnsMarker>())
+        {
+            _ = builder
+                .Services.AddSingleton<DnsMarker>()
+                .AddSingleton<DnsHealthCheck>()
+                .ConfigureOptions<DnsConfigure>();
+        }
+
+        builder.ThrowIfNameIsAlreadyUsed<DnsHealthCheck>(name);
+
+        if (options is not null)
+        {
+            _ = builder.Services.Configure(name, options);
+        }
+
+        return builder.AddCheck<DnsHealthCheck>(
+            name,
+            HealthStatus.Unhealthy,
+            _tags.Union(tags, StringComparer.OrdinalIgnoreCase)
+        );
+    }
+
+    private sealed partial class DnsMarker;
+}
