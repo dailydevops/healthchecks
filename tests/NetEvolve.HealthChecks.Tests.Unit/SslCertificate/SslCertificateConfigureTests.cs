@@ -1,6 +1,7 @@
 namespace NetEvolve.HealthChecks.Tests.Unit.SslCertificate;
 
 using System;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.Configuration;
 using NetEvolve.Extensions.TUnit;
 using NetEvolve.HealthChecks.SslCertificate;
@@ -140,6 +141,7 @@ public sealed class SslCertificateConfigureTests
                     ["HealthChecks:SslCertificate:Test:Port"] = "8443",
                     ["HealthChecks:SslCertificate:Test:ExpiryThreshold"] = "14.00:00:00",
                     ["HealthChecks:SslCertificate:Test:Timeout"] = "250",
+                    ["HealthChecks:SslCertificate:Test:CheckCertificateRevocation"] = "false",
                 }
             )
             .Build();
@@ -155,6 +157,56 @@ public sealed class SslCertificateConfigureTests
             _ = await Assert.That(options.Port).IsEqualTo(8443);
             _ = await Assert.That(options.ExpiryThreshold).IsEqualTo(TimeSpan.FromDays(14));
             _ = await Assert.That(options.Timeout).IsEqualTo(250);
+            _ = await Assert.That(options.CheckCertificateRevocation).IsFalse();
+        }
+    }
+
+    private static IConfiguration CreateConfigurationWithChainPolicy() =>
+        new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["HealthChecks:SslCertificate:Test:Host"] = "localhost",
+                    ["HealthChecks:SslCertificate:Test:ChainPolicy:RevocationMode"] = "NoCheck",
+                    ["HealthChecks:SslCertificate:Test:ChainPolicy:VerificationFlags"] =
+                        "AllowUnknownCertificateAuthority",
+                }
+            )
+            .Build();
+
+    [Test]
+    public async Task Configure_WhenConfigurationHasChainPolicy_IgnoresIt()
+    {
+        // Arrange
+        var options = new SslCertificateOptions();
+
+        // Act
+        new SslCertificateConfigure(CreateConfigurationWithChainPolicy()).Configure("Test", options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(options.Host).IsEqualTo("localhost");
+            _ = await Assert.That(options.ChainPolicy).IsNull();
+        }
+    }
+
+    [Test]
+    public async Task Configure_WhenConfigurationHasChainPolicy_DoesNotChangeThePolicyOfTheCode()
+    {
+        // Arrange
+        var chainPolicy = new X509ChainPolicy();
+        var options = new SslCertificateOptions { ChainPolicy = chainPolicy };
+
+        // Act
+        new SslCertificateConfigure(CreateConfigurationWithChainPolicy()).Configure("Test", options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(options.ChainPolicy).IsSameReferenceAs(chainPolicy);
+            _ = await Assert.That(chainPolicy.RevocationMode).IsEqualTo(X509RevocationMode.Online);
+            _ = await Assert.That(chainPolicy.VerificationFlags).IsEqualTo(X509VerificationFlags.NoFlag);
         }
     }
 }

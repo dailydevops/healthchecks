@@ -32,11 +32,23 @@ public sealed record SslCertificateOptions
     public int Timeout { get; set; } = 5000;
 
     /// <summary>
-    /// Gets or sets the policy that the platform uses to build the certificate chain.
+    /// Gets or sets a value indicating whether the health check asks the certificate authority if the certificate
+    /// is revoked. Default is <see langword="true"/>.
     /// </summary>
     /// <remarks>
-    /// The tests use it to trust the root of their own certificates. It is not public, so that an application
-    /// cannot weaken the validation by configuration.
+    /// The health check reports <c>Unhealthy</c> if the certificate is revoked, and also if the revocation status
+    /// cannot be checked. The value is ignored if <see cref="ChainPolicy"/> is set.
     /// </remarks>
-    internal X509ChainPolicy? ChainPolicy { get; set; }
+    public bool CheckCertificateRevocation { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the policy that the platform uses to build the certificate chain, for example to trust the root
+    /// of a private certificate authority. Default is <see langword="null"/>, which uses the policy of the platform.
+    /// </summary>
+    /// <remarks>
+    /// A policy can weaken the validation of the certificate. It can be set by code only, values from the
+    /// configuration are ignored. Its <see cref="X509ChainPolicy.RevocationMode"/> replaces
+    /// <see cref="CheckCertificateRevocation"/>.
+    /// </remarks>
+    public X509ChainPolicy? ChainPolicy { get; set; }
 }

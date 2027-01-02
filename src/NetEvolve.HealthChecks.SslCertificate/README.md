@@ -46,6 +46,7 @@ builder.AddSslCertificate("<name>", options =>
     options.Host = "<host-name>"; // required
     options.Port = 443; // optional, default is 443
     options.ExpiryThreshold = TimeSpan.FromDays(30); // optional, default is 30 days
+    options.CheckCertificateRevocation = true; // optional, default is true
     options.Timeout = 5000; // optional, timeout in milliseconds, default is 5000 milliseconds
 });
 ```
@@ -58,10 +59,11 @@ The health check opens a TLS connection to the configured host and port and read
 
 - If the certificate is expired, or if the platform rejects it, the health check will return `Unhealthy`. The platform rejects a certificate whose chain is not trusted or whose name does not match `Host`.
 - If the endpoint is not reachable, the health check will return `Unhealthy`.
+- If the certificate is revoked, or if its revocation status cannot be checked, the health check will return `Unhealthy`.
 - If the certificate expires within `ExpiryThreshold`, the health check will return `Degraded`. `TimeSpan.Zero` disables this warning.
 - If the connection needs longer than the configured timeout, the health check will return `Degraded`.
 
-The health check uses the validation of the platform and cannot be configured to skip it. It does not change the validation of any other connection of the application. It does not check whether the certificate is revoked.
+The health check uses the validation of the platform. It does not change the validation of any other connection of the application.
 
 The current time comes from the `TimeProvider` of the service collection, if one is registered.
 
@@ -72,6 +74,35 @@ using NetEvolve.HealthChecks.SslCertificate;
 ```
 
 Therefore, you can use two different approaches. In both approaches you have to provide a name for the health check.
+
+### Certificate revocation
+
+By default the health check asks the certificate authority whether the certificate is revoked (`CheckCertificateRevocation`). For this, the application needs network access to the revocation service (OCSP or CRL) that the certificate names. Without this access the health check returns `Unhealthy` with the text `The revocation status of the certificate cannot be checked.`
+
+Set `CheckCertificateRevocation` to `false` if the application cannot reach the revocation service. The health check then does not notice a revoked certificate.
+
+### Private certificate authority
+
+A certificate of a private certificate authority is valid if the root certificate is in the trust store of the system. If that is not possible, set `ChainPolicy` by code:
+
+```csharp
+builder.AddSslCertificate("<name>", options =>
+{
+    options.Host = "<host-name>";
+    options.ChainPolicy = new X509ChainPolicy
+    {
+        TrustMode = X509ChainTrustMode.CustomRootTrust,
+        CustomTrustStore = { rootCertificate },
+    };
+});
+```
+
+> [!WARNING]
+> `ChainPolicy` replaces the chain validation of the platform. A policy with verification flags such as `AllowUnknownCertificateAuthority` accepts certificates that nobody has verified. Only extend the trust, do not switch checks off.
+
+- `ChainPolicy` can be set by code only. Values from the configuration are ignored.
+- If `ChainPolicy` is set, its `RevocationMode` replaces `CheckCertificateRevocation`. The default of a new `X509ChainPolicy` is `Online`.
+- The name of the certificate is always compared with `Host`. A policy does not change that.
 
 ## Configuration
 
@@ -102,6 +133,7 @@ The configuration looks like this:
         "Host": "<host-name>", // required
         "Port": 443, // optional, default is 443
         "ExpiryThreshold": "30.00:00:00", // optional, default is 30 days
+        "CheckCertificateRevocation": true, // optional, default is true
         "Timeout": 5000 // optional, timeout in milliseconds, default is 5000 milliseconds
       }
     }
@@ -121,6 +153,7 @@ builder.AddSslCertificate("<name>", options =>
     options.Host = "<host-name>"; // required
     options.Port = 443; // optional, default is 443
     options.ExpiryThreshold = TimeSpan.FromDays(30); // optional, default is 30 days
+    options.CheckCertificateRevocation = true; // optional, default is true
     options.Timeout = 5000; // optional, timeout in milliseconds, default is 5000 milliseconds
 });
 ```

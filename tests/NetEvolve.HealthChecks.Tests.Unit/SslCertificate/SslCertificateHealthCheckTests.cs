@@ -2,6 +2,7 @@ namespace NetEvolve.HealthChecks.Tests.Unit.SslCertificate;
 
 using System;
 using System.Net.Security;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -165,6 +166,89 @@ public sealed class SslCertificateHealthCheckTests
         {
             _ = await Assert.That(result?.Status).IsEqualTo(HealthStatus.Unhealthy);
             _ = await Assert.That(result?.Description).IsEqualTo("Test: The endpoint presented no certificate.");
+        }
+    }
+
+    [Test]
+    [Arguments(X509ChainStatusFlags.Revoked, 365, "Test: The certificate is revoked.")]
+    [Arguments(
+        X509ChainStatusFlags.Revoked | X509ChainStatusFlags.UntrustedRoot,
+        365,
+        "Test: The certificate is revoked."
+    )]
+    [Arguments(
+        X509ChainStatusFlags.RevocationStatusUnknown,
+        365,
+        "Test: The revocation status of the certificate cannot be checked."
+    )]
+    [Arguments(
+        X509ChainStatusFlags.RevocationStatusUnknown | X509ChainStatusFlags.OfflineRevocation,
+        365,
+        "Test: The revocation status of the certificate cannot be checked."
+    )]
+    // Another problem of the chain is not hidden by the unknown revocation status
+    [Arguments(
+        X509ChainStatusFlags.RevocationStatusUnknown | X509ChainStatusFlags.UntrustedRoot,
+        365,
+        "Test: The certificate is not valid: RemoteCertificateChainErrors."
+    )]
+    // An expired certificate is reported as expired
+    [Arguments(X509ChainStatusFlags.Revoked, -1, "Test: The certificate expired on 2026-06-14.")]
+    public async Task Evaluate_WithChainStatus_Expected(
+        X509ChainStatusFlags chainStatus,
+        int daysUntilExpiry,
+        string expectedDescription
+    )
+    {
+        // Act
+        var result = SslCertificateHealthCheck.Evaluate(
+            "Test",
+            HealthStatus.Unhealthy,
+            SslPolicyErrors.RemoteCertificateChainErrors,
+            Now.AddDays(daysUntilExpiry),
+            Now,
+            TimeSpan.FromDays(30),
+            chainStatus
+        );
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result?.Status).IsEqualTo(HealthStatus.Unhealthy);
+            _ = await Assert.That(result?.Description).IsEqualTo(expectedDescription);
+        }
+    }
+
+    [Test]
+    [Arguments(true, X509RevocationMode.Online)]
+    [Arguments(false, X509RevocationMode.NoCheck)]
+    public async Task CreateAuthenticationOptions_Theory_Expected(
+        bool checkCertificateRevocation,
+        X509RevocationMode expectedMode
+    )
+    {
+        // Arrange
+        var chainPolicy = new X509ChainPolicy();
+        var options = new SslCertificateOptions
+        {
+            Host = "localhost",
+            CheckCertificateRevocation = checkCertificateRevocation,
+            ChainPolicy = chainPolicy,
+        };
+
+        // Act
+        var result = SslCertificateHealthCheck.CreateAuthenticationOptions(
+            options,
+            new SslCertificateHealthCheck.CertificateResult()
+        );
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.TargetHost).IsEqualTo("localhost");
+            _ = await Assert.That(result.CertificateRevocationCheckMode).IsEqualTo(expectedMode);
+            _ = await Assert.That(result.CertificateChainPolicy).IsSameReferenceAs(chainPolicy);
+            _ = await Assert.That(result.RemoteCertificateValidationCallback).IsNotNull();
         }
     }
 }

@@ -37,13 +37,13 @@ public sealed class TlsEndpoints : IAsyncInitializer, IAsyncDisposable
     /// <summary>
     /// Creates a policy that trusts the root of this class only. Everything else is validated as usual.
     /// </summary>
-    public X509ChainPolicy CreateChainPolicy()
+    public X509ChainPolicy CreateChainPolicy(X509RevocationMode revocationMode = X509RevocationMode.NoCheck)
     {
         var policy = new X509ChainPolicy
         {
             TrustMode = X509ChainTrustMode.CustomRootTrust,
-            // The test certificates have no revocation list.
-            RevocationMode = X509RevocationMode.NoCheck,
+            // The test certificates name no revocation list, so their revocation status cannot be checked.
+            RevocationMode = revocationMode,
         };
         _ = policy.CustomTrustStore.Add(_root);
         return policy;

@@ -7,6 +7,8 @@
     public sealed class SslCertificateOptions : System.IEquatable<NetEvolve.HealthChecks.SslCertificate.SslCertificateOptions>
     {
         public SslCertificateOptions() { }
+        public System.Security.Cryptography.X509Certificates.X509ChainPolicy? ChainPolicy { get; set; }
+        public bool CheckCertificateRevocation { get; set; }
         public System.TimeSpan ExpiryThreshold { get; set; }
         public string? Host { get; set; }
         public int Port { get; set; }

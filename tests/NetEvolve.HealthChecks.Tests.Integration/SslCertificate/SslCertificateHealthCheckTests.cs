@@ -2,6 +2,7 @@ namespace NetEvolve.HealthChecks.Tests.Integration.SslCertificate;
 
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
@@ -107,6 +108,25 @@ public class SslCertificateHealthCheckTests : HealthCheckTestBase
                 {
                     options.Host = "localhost";
                     options.Port = _endpoints.ValidPort;
+                    options.Timeout = 10000;
+                });
+            },
+            HealthStatus.Unhealthy,
+            cancellationToken: cancellationToken
+        );
+
+    [Test]
+    public async Task AddSslCertificate_UseOptions_WhenRevocationCannotBeChecked_Unhealthy(
+        CancellationToken cancellationToken = default
+    ) =>
+        await RunAndVerify(
+            healthChecks =>
+            {
+                _ = healthChecks.AddSslCertificate("TestRevocationUnknownUnhealthy", options =>
+                {
+                    options.Host = "localhost";
+                    options.Port = _endpoints.ValidPort;
+                    options.ChainPolicy = _endpoints.CreateChainPolicy(X509RevocationMode.Online);
                     options.Timeout = 10000;
                 });
             },

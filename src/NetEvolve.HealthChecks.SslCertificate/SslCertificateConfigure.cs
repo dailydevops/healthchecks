@@ -18,7 +18,12 @@ internal sealed class SslCertificateConfigure
     public void Configure(string? name, SslCertificateOptions options)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+        // A policy can weaken the validation, so the configuration can neither create nor change one.
+        var chainPolicy = options.ChainPolicy;
+        options.ChainPolicy = null;
         _configuration.Bind($"HealthChecks:SslCertificate:{name}", options);
+        options.ChainPolicy = chainPolicy;
     }
 
     public void Configure(SslCertificateOptions options) => Configure(Options.DefaultName, options);
