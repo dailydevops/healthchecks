@@ -82,6 +82,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Neo4j\NetEvolve.HealthChecks.Neo4j.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Npgsql.Devart\NetEvolve.HealthChecks.Npgsql.Devart.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Npgsql\NetEvolve.HealthChecks.Npgsql.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.ContainerRegistry\NetEvolve.HealthChecks.OCI.ContainerRegistry.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.Functions\NetEvolve.HealthChecks.OCI.Functions.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.KeyManagement\NetEvolve.HealthChecks.OCI.KeyManagement.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.OCI.NoSQL\NetEvolve.HealthChecks.OCI.NoSQL.csproj" />

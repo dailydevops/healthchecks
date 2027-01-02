@@ -60,6 +60,7 @@ internal static class HealthCheckArchitecture
             typeof(GCP.Spanner.SpannerHealthCheck).Assembly,
             typeof(GCP.Storage.CloudStorageHealthCheck).Assembly,
             // OCI
+            typeof(OCI.ContainerRegistry.ContainerRegistryHealthCheck).Assembly,
             typeof(OCI.Functions.FunctionsHealthCheck).Assembly,
             typeof(OCI.KeyManagement.KeyManagementHealthCheck).Assembly,
             typeof(OCI.NoSQL.NoSQLHealthCheck).Assembly,

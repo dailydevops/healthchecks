@@ -1,0 +1,14 @@
+﻿namespace NetEvolve.HealthChecks.OCI.ContainerRegistry
+{
+    public sealed class ContainerRegistryOptions : System.IEquatable<NetEvolve.HealthChecks.OCI.ContainerRegistry.ContainerRegistryOptions>
+    {
+        public ContainerRegistryOptions() { }
+        public string? KeyedService { get; set; }
+        public string? RepositoryId { get; set; }
+        public int Timeout { get; set; }
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddOCIContainerRegistry([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.OCI.ContainerRegistry.ContainerRegistryOptions>? options = null, params string[] tags) { }
+    }
+}
