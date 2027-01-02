@@ -2,13 +2,39 @@
 {
     public static class DependencyInjectionExtensions
     {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddKeyVaultCertificateAvailability([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Azure.KeyVault.KeyVaultCertificateAvailableOptions>? options = null, params string[] tags) { }
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddKeyVaultKeyAvailability([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Azure.KeyVault.KeyVaultKeyAvailableOptions>? options = null, params string[] tags) { }
         public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddKeyVaultSecretAvailability([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Azure.KeyVault.KeyVaultSecretAvailableOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class KeyVaultCertificateAvailableOptions : System.IEquatable<NetEvolve.HealthChecks.Azure.KeyVault.KeyVaultCertificateAvailableOptions>
+    {
+        public KeyVaultCertificateAvailableOptions() { }
+        public string? ClientId { get; set; }
+        public string? ClientSecret { get; set; }
+        public System.Action<Azure.Security.KeyVault.Certificates.CertificateClientOptions>? ConfigureClientOptions { get; set; }
+        public string? KeyedService { get; set; }
+        public NetEvolve.HealthChecks.Azure.KeyVault.KeyVaultClientCreationMode? Mode { get; set; }
+        public string? TenantId { get; set; }
+        public int Timeout { get; set; }
+        public System.Uri? VaultUri { get; set; }
     }
     public enum KeyVaultClientCreationMode
     {
         ServiceProvider = 0,
         DefaultAzureCredentials = 1,
         ClientSecretCredential = 2,
+    }
+    public sealed class KeyVaultKeyAvailableOptions : System.IEquatable<NetEvolve.HealthChecks.Azure.KeyVault.KeyVaultKeyAvailableOptions>
+    {
+        public KeyVaultKeyAvailableOptions() { }
+        public string? ClientId { get; set; }
+        public string? ClientSecret { get; set; }
+        public System.Action<Azure.Security.KeyVault.Keys.KeyClientOptions>? ConfigureClientOptions { get; set; }
+        public string? KeyedService { get; set; }
+        public NetEvolve.HealthChecks.Azure.KeyVault.KeyVaultClientCreationMode? Mode { get; set; }
+        public string? TenantId { get; set; }
+        public int Timeout { get; set; }
+        public System.Uri? VaultUri { get; set; }
     }
     public sealed class KeyVaultSecretAvailableOptions : System.IEquatable<NetEvolve.HealthChecks.Azure.KeyVault.KeyVaultSecretAvailableOptions>
     {
