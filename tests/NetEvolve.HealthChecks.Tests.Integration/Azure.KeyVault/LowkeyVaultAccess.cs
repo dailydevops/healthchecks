@@ -8,6 +8,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using global::Azure.Core;
 using global::Azure.Core.Pipeline;
+using global::Azure.Security.KeyVault.Certificates;
+using global::Azure.Security.KeyVault.Keys;
 using global::Azure.Security.KeyVault.Secrets;
 using Microsoft.Extensions.Logging.Abstractions;
 using Testcontainers.LowkeyVault;
@@ -33,6 +35,20 @@ public sealed class LowkeyVaultAccess : IAsyncInitializer, IAsyncDisposable
             options.DisableChallengeResourceVerification = true;
             options.Transport = new HttpClientTransport(CreateHandler());
         };
+
+    public Action<KeyClientOptions> ConfigureKeyClientOptions =>
+        options =>
+        {
+            options.DisableChallengeResourceVerification = true;
+            options.Transport = new HttpClientTransport(CreateHandler());
+        };
+
+    public Action<CertificateClientOptions> ConfigureCertificateClientOptions =>
+        options =>
+        {
+            options.DisableChallengeResourceVerification = true;
+            options.Transport = new HttpClientTransport(CreateHandler());
+        };
 #pragma warning restore S2325 // Methods and properties that don't access instance data can be static
 #pragma warning restore CA2000 // Dispose objects before losing scope
 
@@ -42,6 +58,20 @@ public sealed class LowkeyVaultAccess : IAsyncInitializer, IAsyncDisposable
         var clientOptions = new SecretClientOptions();
         ConfigureSecretClientOptions(clientOptions);
         return new SecretClient(VaultUri, Credential, clientOptions);
+    }
+
+    public KeyClient GetKeyClient()
+    {
+        var clientOptions = new KeyClientOptions();
+        ConfigureKeyClientOptions(clientOptions);
+        return new KeyClient(VaultUri, Credential, clientOptions);
+    }
+
+    public CertificateClient GetCertificateClient()
+    {
+        var clientOptions = new CertificateClientOptions();
+        ConfigureCertificateClientOptions(clientOptions);
+        return new CertificateClient(VaultUri, Credential, clientOptions);
     }
 #pragma warning restore CA1024 // Use properties where appropriate
 

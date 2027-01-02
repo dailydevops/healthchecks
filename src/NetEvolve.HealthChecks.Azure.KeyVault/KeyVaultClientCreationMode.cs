@@ -1,7 +1,7 @@
 namespace NetEvolve.HealthChecks.Azure.KeyVault;
 
 /// <summary>
-/// Represents the mode to create a <c>SecretClient</c>.
+/// Represents the mode to create a Key Vault client.
 /// </summary>
 public enum KeyVaultClientCreationMode
 {

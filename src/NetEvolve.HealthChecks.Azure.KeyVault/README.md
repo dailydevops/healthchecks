@@ -4,11 +4,11 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.HealthChecks.Azure.KeyVault?logo=nuget)](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.KeyVault/)
 [![License](https://img.shields.io/github/license/dailydevops/healthchecks?logo=github)](https://github.com/dailydevops/healthchecks/blob/main/LICENSE)
 
-This package provides a health check for Azure Key Vault, based on the [Azure.Security.KeyVault.Secrets](https://www.nuget.org/packages/Azure.Security.KeyVault.Secrets/) package. The main purpose is to check that the Azure Key Vault secret store is reachable and that the client can connect to it.
+This package provides health checks for Azure Key Vault, based on the packages [Azure.Security.KeyVault.Secrets](https://www.nuget.org/packages/Azure.Security.KeyVault.Secrets/), [Azure.Security.KeyVault.Keys](https://www.nuget.org/packages/Azure.Security.KeyVault.Keys/) and [Azure.Security.KeyVault.Certificates](https://www.nuget.org/packages/Azure.Security.KeyVault.Certificates/). The main purpose is to check that the secrets, the keys, or the certificates of an Azure Key Vault are reachable and that the client can connect to it.
 
 ## Features
 
-- Liveness check based on [`Azure.Identity`](https://www.nuget.org/packages/Azure.Identity/), [`Azure.Security.KeyVault.Secrets`](https://www.nuget.org/packages/Azure.Security.KeyVault.Secrets/)
+- Liveness checks for secrets, keys and certificates, based on [`Azure.Identity`](https://www.nuget.org/packages/Azure.Identity/), [`Azure.Security.KeyVault.Secrets`](https://www.nuget.org/packages/Azure.Security.KeyVault.Secrets/), [`Azure.Security.KeyVault.Keys`](https://www.nuget.org/packages/Azure.Security.KeyVault.Keys/), [`Azure.Security.KeyVault.Certificates`](https://www.nuget.org/packages/Azure.Security.KeyVault.Certificates/)
 - Configurable from code, `appsettings.json`, or any configuration provider
 - Several instances can be registered under different names
 - Reports `Degraded` when a successful answer takes longer than the configured timeout
@@ -52,6 +52,18 @@ builder.AddKeyVaultSecretAvailability("<name>", options =>
 ```
 
 ## Usage
+
+### Available health checks
+
+The package contains one health check for each part of a Key Vault. All three are configured in the same way. The sections below use the check for secrets as the example.
+
+| Check for | Method | Configuration section | Options | Client |
+| --- | --- | --- | --- | --- |
+| Secrets | `AddKeyVaultSecretAvailability` | `HealthChecks:AzureKeyVaultSecret` | `KeyVaultSecretAvailableOptions` | `SecretClient` |
+| Keys | `AddKeyVaultKeyAvailability` | `HealthChecks:AzureKeyVaultKey` | `KeyVaultKeyAvailableOptions` | `KeyClient` |
+| Certificates | `AddKeyVaultCertificateAvailability` | `HealthChecks:AzureKeyVaultCertificate` | `KeyVaultCertificateAvailableOptions` | `CertificateClient` |
+
+Each check requests the first page of the properties. It never reads the value of a secret, key material, or the content of a certificate. The identity needs the permission to list the secrets, the keys, or the certificates.
 
 ### Azure Key Vault Secret Availability
 
@@ -120,7 +132,7 @@ builder.AddKeyVaultSecretAvailability("<name>", options =>
 
 #### Client Creation Modes
 
-The package supports three different modes to create the `SecretClient`:
+The package supports three different modes to create the client (`SecretClient`, `KeyClient` or `CertificateClient`):
 
 - **ServiceProvider**: Retrieves the client from the service provider. This requires registering `SecretClient` in the dependency injection container.
 - **DefaultAzureCredentials**: Creates a client using Azure Default Credentials. This is recommended for production environments and supports managed identities.
@@ -238,7 +250,7 @@ builder.AddKeyVaultSecretAvailability("<name>", options => ..., "vault");
 ## Requirements
 
 - .NET 10.0 or higher
-- `Azure.Identity`, `Azure.Security.KeyVault.Secrets`, installed as a dependency of this package
+- `Azure.Identity`, `Azure.Security.KeyVault.Secrets`, `Azure.Security.KeyVault.Keys`, `Azure.Security.KeyVault.Certificates`, installed as dependencies of this package
 - Network or file access from your application to the checked service
 
 ## Related Packages
