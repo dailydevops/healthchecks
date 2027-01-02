@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnhealthy: The certificate does not exist.,
+      name: TestContainerUnhealthy,
+      status: Unhealthy,
+      tags: [
+        aws,
+        acm,
+        certificate
+      ]
+    }
+  ],
+  status: Unhealthy
+}
