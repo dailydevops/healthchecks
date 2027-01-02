@@ -1,5 +1,7 @@
 ﻿namespace NetEvolve.HealthChecks.Tests.Integration.AWS;
 
+using System.IO;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Amazon.CloudWatch;
@@ -39,6 +41,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
     internal const string DisabledKeyAlias = "alias/disabled-key";
     internal const string EventBusName = "test-bus";
     internal const string RepositoryName = "test-repository";
+    internal static readonly DateTimeOffset CertificateExpiresOn = new(2099, 12, 31, 0, 0, 0, TimeSpan.Zero);
     internal const string StreamName = "test-stream";
     internal const string ParameterName = "test-parameter";
     internal const string SecretName = "test-secret";
@@ -55,6 +58,8 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
     internal string ConnectionString => _container.GetConnectionString();
 
     internal string Subscription { get; private set; } = default!;
+
+    internal string CertificateArn { get; private set; } = default!;
 
     public async ValueTask DisposeAsync() => await _container.DisposeAsync().ConfigureAwait(false);
 
@@ -76,6 +81,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
                 CreateKMSDefaults(cancellationToken),
                 CreateECRDefaults(cancellationToken),
                 CreateEventBridgeDefaults(cancellationToken),
+                CreateCertificateManagerDefaults(cancellationToken),
                 CreateCloudWatchDefaults(cancellationToken)
             )
             .ConfigureAwait(false);
@@ -374,6 +380,44 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
                 cancellationToken
             )
             .ConfigureAwait(false);
+    }
+
+    private async Task CreateCertificateManagerDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // A fixed expiry date keeps the message of the health check stable.
+        using var key = System.Security.Cryptography.RSA.Create(2048);
+        var request = new System.Security.Cryptography.X509Certificates.CertificateRequest(
+            "CN=healthchecks.invalid",
+            key,
+            System.Security.Cryptography.HashAlgorithmName.SHA256,
+            System.Security.Cryptography.RSASignaturePadding.Pkcs1
+        );
+        using var certificate = request.CreateSelfSigned(
+            new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero),
+            CertificateExpiresOn
+        );
+        using var certificatePem = new MemoryStream(Encoding.ASCII.GetBytes(certificate.ExportCertificatePem()));
+        using var keyPem = new MemoryStream(Encoding.ASCII.GetBytes(key.ExportPkcs8PrivateKeyPem()));
+
+        // Qualified names keep the model namespace of this service out of the usings of this file.
+        using var client = new Amazon.CertificateManager.AmazonCertificateManagerClient(
+            AccessKey,
+            SecretKey,
+            new Amazon.CertificateManager.AmazonCertificateManagerConfig { ServiceURL = ConnectionString }
+        );
+        var response = await client
+            .ImportCertificateAsync(
+                new Amazon.CertificateManager.Model.ImportCertificateRequest
+                {
+                    Certificate = certificatePem,
+                    PrivateKey = keyPem,
+                },
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        CertificateArn = response.CertificateArn;
     }
 
     private async Task CreateKMSDefaults(CancellationToken cancellationToken)

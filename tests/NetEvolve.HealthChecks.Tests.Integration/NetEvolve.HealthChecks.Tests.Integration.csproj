@@ -189,6 +189,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.Kafka\NetEvolve.HealthChecks.Apache.Kafka.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Apache.RocketMQ\NetEvolve.HealthChecks.Apache.RocketMQ.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.ArangoDb\NetEvolve.HealthChecks.ArangoDb.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.CertificateManager\NetEvolve.HealthChecks.AWS.CertificateManager.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.CloudWatch\NetEvolve.HealthChecks.AWS.CloudWatch.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.DynamoDB\NetEvolve.HealthChecks.AWS.DynamoDB.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.AWS.EC2\NetEvolve.HealthChecks.AWS.EC2.csproj" />

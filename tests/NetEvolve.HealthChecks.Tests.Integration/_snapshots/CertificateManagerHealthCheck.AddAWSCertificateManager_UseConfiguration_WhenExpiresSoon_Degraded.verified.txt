@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestContainerExpiresSoon: The certificate expires on 2099-12-31.,
+      name: TestContainerExpiresSoon,
+      status: Degraded,
+      tags: [
+        aws,
+        acm,
+        certificate
+      ]
+    }
+  ],
+  status: Degraded
+}
