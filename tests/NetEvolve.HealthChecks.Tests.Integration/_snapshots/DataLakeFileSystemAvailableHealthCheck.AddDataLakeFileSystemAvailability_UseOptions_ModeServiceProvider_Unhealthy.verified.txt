@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: DataLakeServiceProviderNotExistsUnhealthy: File system `notexists` does not exist.,
+      name: DataLakeServiceProviderNotExistsUnhealthy,
+      status: Unhealthy,
+      tags: [
+        storage,
+        azure,
+        datalake
+      ]
+    }
+  ],
+  status: Unhealthy
+}

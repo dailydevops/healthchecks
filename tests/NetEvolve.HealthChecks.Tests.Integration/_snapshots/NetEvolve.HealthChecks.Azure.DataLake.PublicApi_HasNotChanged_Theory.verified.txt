@@ -1,0 +1,28 @@
+﻿namespace NetEvolve.HealthChecks.Azure.DataLake
+{
+    public enum DataLakeClientCreationMode
+    {
+        ServiceProvider = 0,
+        DefaultAzureCredentials = 1,
+        ConnectionString = 2,
+        SharedKey = 3,
+        AzureSasCredential = 4,
+    }
+    public sealed class DataLakeFileSystemAvailableOptions : System.IEquatable<NetEvolve.HealthChecks.Azure.DataLake.DataLakeFileSystemAvailableOptions>
+    {
+        public DataLakeFileSystemAvailableOptions() { }
+        public string? AccountKey { get; set; }
+        public string? AccountName { get; set; }
+        public System.Action<Azure.Storage.Files.DataLake.DataLakeClientOptions>? ConfigureClientOptions { get; set; }
+        public string? ConnectionString { get; set; }
+        public string? FileSystemName { get; set; }
+        public string? KeyedService { get; set; }
+        public NetEvolve.HealthChecks.Azure.DataLake.DataLakeClientCreationMode? Mode { get; set; }
+        public System.Uri? ServiceUri { get; set; }
+        public int Timeout { get; set; }
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddDataLakeFileSystemAvailability([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Azure.DataLake.DataLakeFileSystemAvailableOptions>? options = null, params string[] tags) { }
+    }
+}

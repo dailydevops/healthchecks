@@ -19,6 +19,7 @@ This bundle package provides health checks for various Azure services. For speci
 - [Azure Blob Storage](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Blobs/)
 - [Azure Container Registry](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ContainerRegistry/)
 - [Azure CosmosDB](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.CosmosDB/)
+- [Azure Data Lake Storage](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.DataLake/)
 - [Azure Digital Twins](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.DigitalTwin/)
 - [Azure Event Hubs](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.EventHubs/)
 - [Azure Files](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Files/)
@@ -65,6 +66,7 @@ This package has no registration method of its own. Register each health check w
 - [**NetEvolve.HealthChecks.Azure.Blobs**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Blobs/) - Contains HealthChecks for Azure Blob Storage.
 - [**NetEvolve.HealthChecks.Azure.ContainerRegistry**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ContainerRegistry/) - Contains HealthChecks for Azure Container Registry.
 - [**NetEvolve.HealthChecks.Azure.CosmosDB**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.CosmosDB/) - Contains HealthChecks for Azure Cosmos DB.
+- [**NetEvolve.HealthChecks.Azure.DataLake**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.DataLake/) - Contains HealthChecks for Azure Data Lake Storage.
 - [**NetEvolve.HealthChecks.Azure.DigitalTwin**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.DigitalTwin/) - Contains HealthChecks for Azure Digital Twins.
 - [**NetEvolve.HealthChecks.Azure.EventHubs**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.EventHubs/) - Contains HealthChecks for Azure Event Hubs.
 - [**NetEvolve.HealthChecks.Azure.Files**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Files/) - Contains HealthChecks for Azure Files.

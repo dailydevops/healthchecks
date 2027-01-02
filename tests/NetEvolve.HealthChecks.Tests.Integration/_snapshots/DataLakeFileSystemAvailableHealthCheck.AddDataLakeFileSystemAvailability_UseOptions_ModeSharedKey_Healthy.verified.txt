@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: DataLakeSharedKeyHealthy: Healthy,
+      name: DataLakeSharedKeyHealthy,
+      status: Healthy,
+      tags: [
+        storage,
+        azure,
+        datalake
+      ]
+    }
+  ],
+  status: Healthy
+}

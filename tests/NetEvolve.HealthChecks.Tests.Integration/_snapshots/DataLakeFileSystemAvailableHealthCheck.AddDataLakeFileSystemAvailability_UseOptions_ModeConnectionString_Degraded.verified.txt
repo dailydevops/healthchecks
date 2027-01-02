@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: DataLakeConnectionStringDegraded: Degraded,
+      name: DataLakeConnectionStringDegraded,
+      status: Degraded,
+      tags: [
+        storage,
+        azure,
+        datalake
+      ]
+    }
+  ],
+  status: Degraded
+}
