@@ -2,8 +2,8 @@
 
 using System;
 using System.Threading.Tasks;
+using global::Grpc.Core;
 using Google.Cloud.PubSub.V1;
-using Grpc.Core;
 using Microsoft.Extensions.Logging.Abstractions;
 using Testcontainers.PubSub;
 using TUnit.Core.Interfaces;

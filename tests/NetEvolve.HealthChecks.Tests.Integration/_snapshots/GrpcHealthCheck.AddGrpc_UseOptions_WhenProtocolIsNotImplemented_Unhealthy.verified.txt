@@ -1,0 +1,13 @@
+﻿{
+  results: [
+    {
+      description: TestNotImplementedUnhealthy: The server does not implement the gRPC health checking protocol.,
+      name: TestNotImplementedUnhealthy,
+      status: Unhealthy,
+      tags: [
+        grpc
+      ]
+    }
+  ],
+  status: Unhealthy
+}

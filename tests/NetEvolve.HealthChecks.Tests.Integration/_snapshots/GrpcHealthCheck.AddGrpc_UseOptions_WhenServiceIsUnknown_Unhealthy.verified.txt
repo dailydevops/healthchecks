@@ -1,0 +1,13 @@
+﻿{
+  results: [
+    {
+      description: TestUnknownServiceUnhealthy: The service `unknown` is not known to the server.,
+      name: TestUnknownServiceUnhealthy,
+      status: Unhealthy,
+      tags: [
+        grpc
+      ]
+    }
+  ],
+  status: Unhealthy
+}

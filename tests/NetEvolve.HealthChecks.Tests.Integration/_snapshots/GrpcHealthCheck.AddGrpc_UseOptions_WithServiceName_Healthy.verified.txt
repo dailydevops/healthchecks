@@ -1,0 +1,13 @@
+﻿{
+  results: [
+    {
+      description: TestServiceNameHealthy: Healthy,
+      name: TestServiceNameHealthy,
+      status: Healthy,
+      tags: [
+        grpc
+      ]
+    }
+  ],
+  status: Healthy
+}

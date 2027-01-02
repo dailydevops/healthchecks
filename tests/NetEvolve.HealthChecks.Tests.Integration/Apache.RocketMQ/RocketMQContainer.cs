@@ -10,7 +10,7 @@ using Docker.DotNet.Models;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Networks;
-using Grpc.Core;
+using global::Grpc.Core;
 using Microsoft.Extensions.Logging.Abstractions;
 using Org.Apache.Rocketmq;
 

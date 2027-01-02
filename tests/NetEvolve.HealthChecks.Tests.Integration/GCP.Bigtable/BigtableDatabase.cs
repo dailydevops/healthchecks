@@ -2,9 +2,9 @@ namespace NetEvolve.HealthChecks.Tests.Integration.GCP.Bigtable;
 
 using System;
 using System.Threading.Tasks;
+using global::Grpc.Core;
 using Google.Cloud.Bigtable.Admin.V2;
 using Google.Cloud.Bigtable.Common.V2;
-using Grpc.Core;
 using Microsoft.Extensions.Logging.Abstractions;
 using Testcontainers.Bigtable;
 using TUnit.Core.Interfaces;

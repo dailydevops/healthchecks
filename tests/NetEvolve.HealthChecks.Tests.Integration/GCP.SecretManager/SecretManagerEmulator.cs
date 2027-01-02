@@ -3,9 +3,9 @@ namespace NetEvolve.HealthChecks.Tests.Integration.GCP.SecretManager;
 using System;
 using System.Threading.Tasks;
 using Floci.Testcontainers.Gcp;
+using global::Grpc.Core;
 using Google.Api.Gax.ResourceNames;
 using Google.Cloud.SecretManager.V1;
-using Grpc.Core;
 using Microsoft.Extensions.Logging.Abstractions;
 using TUnit.Core.Interfaces;
 
