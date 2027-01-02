@@ -108,6 +108,7 @@
     <Project Path="src/NetEvolve.HealthChecks.OCI.Streaming/NetEvolve.HealthChecks.OCI.Streaming.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Odbc/NetEvolve.HealthChecks.Odbc.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Ollama/NetEvolve.HealthChecks.Ollama.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.OpenAI/NetEvolve.HealthChecks.OpenAI.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.OpenSearch/NetEvolve.HealthChecks.OpenSearch.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Oracle.Devart/NetEvolve.HealthChecks.Oracle.Devart.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Oracle/NetEvolve.HealthChecks.Oracle.csproj" />
