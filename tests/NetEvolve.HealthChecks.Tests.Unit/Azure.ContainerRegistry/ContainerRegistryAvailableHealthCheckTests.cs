@@ -151,7 +151,7 @@ public sealed class ContainerRegistryAvailableHealthCheckTests
             return Task.FromResult(
                 new HttpResponseMessage(statusCode)
                 {
-                    Content = new StringContent("""{"value":[]}""", Encoding.UTF8, "application/json"),
+                    Content = new StringContent("""{"repositories":[]}""", Encoding.UTF8, "application/json"),
                 }
             );
         }
