@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerServiceProviderHealthy: Healthy,
+      name: TestContainerServiceProviderHealthy,
+      status: Healthy,
+      tags: [
+        stripe,
+        payment
+      ]
+    }
+  ],
+  status: Healthy
+}
