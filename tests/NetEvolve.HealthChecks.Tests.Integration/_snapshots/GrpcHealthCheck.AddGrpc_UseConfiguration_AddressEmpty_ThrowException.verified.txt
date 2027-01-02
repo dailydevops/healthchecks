@@ -1,0 +1,17 @@
+﻿{
+  results: [
+    {
+      description: TestNoValues: Unexpected error.,
+      exception: {
+        message: The property Address cannot be null.,
+        type: Microsoft.Extensions.Options.OptionsValidationException
+      },
+      name: TestNoValues,
+      status: Unhealthy,
+      tags: [
+        grpc
+      ]
+    }
+  ],
+  status: Unhealthy
+}

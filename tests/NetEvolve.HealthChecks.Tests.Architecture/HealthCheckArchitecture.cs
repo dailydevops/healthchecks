@@ -84,6 +84,7 @@ internal static class HealthCheckArchitecture
             typeof(Firebird.FirebirdHealthCheck).Assembly,
             typeof(Garnet.GarnetHealthCheck).Assembly,
             typeof(IbmMQ.IbmMQHealthCheck).Assembly,
+            typeof(Grpc.GrpcHealthCheck).Assembly,
             typeof(Http.HttpHealthCheck).Assembly,
             typeof(InfluxDB.InfluxDBHealthCheck).Assembly,
             typeof(JanusGraph.JanusGraphHealthCheck).Assembly,

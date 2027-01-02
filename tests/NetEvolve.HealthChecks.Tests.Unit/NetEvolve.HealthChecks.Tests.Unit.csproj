@@ -62,6 +62,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.BigQuery\NetEvolve.HealthChecks.GCP.BigQuery.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.Bigtable\NetEvolve.HealthChecks.GCP.Bigtable.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.GCP.Firestore\NetEvolve.HealthChecks.GCP.Firestore.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Grpc\NetEvolve.HealthChecks.Grpc.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Http\NetEvolve.HealthChecks.Http.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.IbmMQ\NetEvolve.HealthChecks.IbmMQ.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.InfluxDB\NetEvolve.HealthChecks.InfluxDB.csproj" />
