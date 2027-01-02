@@ -143,6 +143,7 @@
     <PackageVersion Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
     <PackageVersion Include="SSH.NET" Version="2026.0.1" />
     <PackageVersion Include="StackExchange.Redis" Version="3.6.0" />
+    <PackageVersion Include="Stripe.net" Version="53.3.0" />
     <PackageVersion Include="System.Data.Odbc" Version="11.0.1" />
     <PackageVersion Include="System.Data.SqlClient" Version="4.9.1" />
     <PackageVersion Include="System.Data.SQLite" Version="2.0.5" />
