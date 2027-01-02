@@ -5,9 +5,9 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using Floci.Testcontainers.Gcp;
+using global::Grpc.Core;
 using Google.Api.Gax.Grpc.Rest;
 using Google.Cloud.ArtifactRegistry.V1;
-using Grpc.Core;
 using Microsoft.Extensions.Logging.Abstractions;
 using TUnit.Core.Interfaces;
 
