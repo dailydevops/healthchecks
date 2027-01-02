@@ -1,0 +1,23 @@
+﻿namespace NetEvolve.HealthChecks.AWS.CertificateManager
+{
+    public sealed class CertificateManagerOptions : System.IEquatable<NetEvolve.HealthChecks.AWS.CertificateManager.CertificateManagerOptions>
+    {
+        public CertificateManagerOptions() { }
+        public string? AccessKey { get; set; }
+        public string? CertificateArn { get; set; }
+        public System.TimeSpan ExpiryThreshold { get; set; }
+        public NetEvolve.HealthChecks.AWS.CertificateManager.CreationMode? Mode { get; set; }
+        public Amazon.RegionEndpoint? RegionEndpoint { get; set; }
+        public string? SecretKey { get; set; }
+        public string? ServiceUrl { get; set; }
+        public int Timeout { get; set; }
+    }
+    public enum CreationMode
+    {
+        BasicAuthentication = 0,
+    }
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddAWSCertificateManager([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.AWS.CertificateManager.CertificateManagerOptions>? options = null, params string[] tags) { }
+    }
+}

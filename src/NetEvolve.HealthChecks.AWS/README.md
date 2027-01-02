@@ -17,6 +17,7 @@ This bundle package provides health checks for various AWS services. For specifi
 - [Amazon Elastic Container Registry (ECR)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.ECR/)
 - [Amazon EventBridge](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.EventBridge/)
 - [Amazon Kinesis Data Streams](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.Kinesis/)
+- [AWS Certificate Manager (ACM)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.CertificateManager/)
 - [AWS CloudWatch](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.CloudWatch/)
 - [AWS DynamoDB](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.DynamoDB/)
 - [AWS Elastic Compute Cloud (EC2)](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.EC2/)
@@ -57,6 +58,7 @@ This package has no registration method of its own. Register each health check w
 
 ## Related Packages
 
+- [**NetEvolve.HealthChecks.AWS.CertificateManager**](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.CertificateManager/) - Contains HealthChecks for AWS Certificate Manager (ACM).
 - [**NetEvolve.HealthChecks.AWS.CloudWatch**](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.CloudWatch/) - Contains HealthChecks for AWS CloudWatch.
 - [**NetEvolve.HealthChecks.AWS.DynamoDB**](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.DynamoDB/) - Contains HealthChecks for AWS DynamoDB.
 - [**NetEvolve.HealthChecks.AWS.EC2**](https://www.nuget.org/packages/NetEvolve.HealthChecks.AWS.EC2/) - Contains HealthChecks for AWS Elastic Compute Cloud (EC2).

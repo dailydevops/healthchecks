@@ -26,6 +26,7 @@ internal static class HealthCheckArchitecture
             typeof(Apache.RocketMQ.RocketMQHealthCheck).Assembly,
             typeof(Apache.Solr.SolrHealthCheck).Assembly,
             // AWS
+            typeof(AWS.CertificateManager.CertificateManagerHealthCheck).Assembly,
             typeof(AWS.CloudWatch.CloudWatchHealthCheck).Assembly,
             typeof(AWS.EC2.ElasticComputeCloudHealthCheck).Assembly,
             typeof(AWS.DynamoDB.DynamoDbHealthCheck).Assembly,
@@ -134,6 +135,7 @@ internal static class HealthCheckArchitecture
             typeof(SqlServer.Devart.SqlServerDevartHealthCheck).Assembly,
             typeof(SqlServer.Legacy.SqlServerLegacyHealthCheck).Assembly,
             typeof(SystemResources.DiskSpaceHealthCheck).Assembly,
+            typeof(SslCertificate.SslCertificateHealthCheck).Assembly,
             typeof(Temporal.TemporalHealthCheck).Assembly,
             typeof(Typesense.TypesenseHealthCheck).Assembly,
             typeof(Vault.VaultHealthCheck).Assembly,

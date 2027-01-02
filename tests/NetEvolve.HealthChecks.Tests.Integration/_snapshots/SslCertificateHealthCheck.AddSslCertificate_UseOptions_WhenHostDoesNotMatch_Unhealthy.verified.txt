@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestNameMismatchUnhealthy: The certificate is not valid: RemoteCertificateNameMismatch.,
+      name: TestNameMismatchUnhealthy,
+      status: Unhealthy,
+      tags: [
+        ssl,
+        tls,
+        certificate
+      ]
+    }
+  ],
+  status: Unhealthy
+}

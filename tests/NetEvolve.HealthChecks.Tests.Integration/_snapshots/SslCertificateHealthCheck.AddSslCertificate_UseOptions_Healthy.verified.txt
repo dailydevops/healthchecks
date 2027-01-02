@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestHealthy: Healthy,
+      name: TestHealthy,
+      status: Healthy,
+      tags: [
+        ssl,
+        tls,
+        certificate
+      ]
+    }
+  ],
+  status: Healthy
+}

@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestRevocationUnknownUnhealthy: The revocation status of the certificate cannot be checked.,
+      name: TestRevocationUnknownUnhealthy,
+      status: Unhealthy,
+      tags: [
+        ssl,
+        tls,
+        certificate
+      ]
+    }
+  ],
+  status: Unhealthy
+}

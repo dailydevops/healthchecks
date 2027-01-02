@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestExpiredUnhealthy: The certificate expired on 2021-01-01.,
+      name: TestExpiredUnhealthy,
+      status: Unhealthy,
+      tags: [
+        ssl,
+        tls,
+        certificate
+      ]
+    }
+  ],
+  status: Unhealthy
+}

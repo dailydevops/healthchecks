@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestDegraded: Degraded,
+      name: TestDegraded,
+      status: Degraded,
+      tags: [
+        ssl,
+        tls,
+        certificate
+      ]
+    }
+  ],
+  status: Degraded
+}

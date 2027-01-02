@@ -30,6 +30,7 @@
     <Project Path="src/NetEvolve.HealthChecks.Apache.RocketMQ/NetEvolve.HealthChecks.Apache.RocketMQ.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Apache.Solr/NetEvolve.HealthChecks.Apache.Solr.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.ArangoDb/NetEvolve.HealthChecks.ArangoDb.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.AWS.CertificateManager/NetEvolve.HealthChecks.AWS.CertificateManager.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.AWS.CloudWatch/NetEvolve.HealthChecks.AWS.CloudWatch.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.AWS.DynamoDB/NetEvolve.HealthChecks.AWS.DynamoDB.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.AWS.EC2/NetEvolve.HealthChecks.AWS.EC2.csproj" />
@@ -138,6 +139,7 @@
     <Project Path="src/NetEvolve.HealthChecks.SqlServer/NetEvolve.HealthChecks.SqlServer.csproj" />
     <Project Path="src/NetEvolve.HealthChecks/NetEvolve.HealthChecks.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.SystemResources/NetEvolve.HealthChecks.SystemResources.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.SslCertificate/NetEvolve.HealthChecks.SslCertificate.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Temporal/NetEvolve.HealthChecks.Temporal.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Typesense/NetEvolve.HealthChecks.Typesense.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Vault/NetEvolve.HealthChecks.Vault.csproj" />
