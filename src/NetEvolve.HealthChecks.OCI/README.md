@@ -14,6 +14,7 @@ This bundle package provides health checks for various Oracle Cloud Infrastructu
 
 ## Supported OCI Services
 
+- [Container Registry](https://www.nuget.org/packages/NetEvolve.HealthChecks.OCI.ContainerRegistry/)
 - [Functions](https://www.nuget.org/packages/NetEvolve.HealthChecks.OCI.Functions/)
 - [Key Management](https://www.nuget.org/packages/NetEvolve.HealthChecks.OCI.KeyManagement/)
 - [NoSQL Database](https://www.nuget.org/packages/NetEvolve.HealthChecks.OCI.NoSQL/)
@@ -53,6 +54,7 @@ This package has no registration method of its own. Register each health check w
 
 ## Related Packages
 
+- [**NetEvolve.HealthChecks.OCI.ContainerRegistry**](https://www.nuget.org/packages/NetEvolve.HealthChecks.OCI.ContainerRegistry/) - Contains HealthChecks for Oracle Cloud Infrastructure Container Registry, based on the nuget package `OCI.DotNetSDK.Artifacts`.
 - [**NetEvolve.HealthChecks.OCI.Functions**](https://www.nuget.org/packages/NetEvolve.HealthChecks.OCI.Functions/) - Contains HealthChecks for Oracle Cloud Infrastructure Functions, based on the nuget package `OCI.DotNetSDK.Functions`.
 - [**NetEvolve.HealthChecks.OCI.KeyManagement**](https://www.nuget.org/packages/NetEvolve.HealthChecks.OCI.KeyManagement/) - Contains HealthChecks for Oracle Cloud Infrastructure Key Management, based on the nuget package `OCI.DotNetSDK.Keymanagement`.
 - [**NetEvolve.HealthChecks.OCI.NoSQL**](https://www.nuget.org/packages/NetEvolve.HealthChecks.OCI.NoSQL/) - Contains HealthChecks for Oracle Cloud Infrastructure NoSQL Database, based on the nuget package `OCI.DotNetSDK.Nosql`.

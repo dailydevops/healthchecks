@@ -5,6 +5,7 @@
     <PackageTags>$(PackageTags);oci;oracle-cloud;bundle</PackageTags>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.ContainerRegistry\NetEvolve.HealthChecks.OCI.ContainerRegistry.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.Functions\NetEvolve.HealthChecks.OCI.Functions.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.KeyManagement\NetEvolve.HealthChecks.OCI.KeyManagement.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.OCI.NoSQL\NetEvolve.HealthChecks.OCI.NoSQL.csproj" />

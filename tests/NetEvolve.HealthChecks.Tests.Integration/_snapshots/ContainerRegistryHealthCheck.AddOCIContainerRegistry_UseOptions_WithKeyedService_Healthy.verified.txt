@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWithKeyedServiceHealthy: Healthy,
+      name: TestContainerWithKeyedServiceHealthy,
+      status: Healthy,
+      tags: [
+        containers,
+        oci
+      ]
+    }
+  ],
+  status: Healthy
+}

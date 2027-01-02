@@ -122,6 +122,7 @@
     <PackageVersion Include="NetEvolve.Extensions.TUnit" Version="4.0.28" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageVersion Include="Npgsql" Version="11.0.0" />
+    <PackageVersion Include="OCI.DotNetSDK.Artifacts" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Core" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Functions" Version="157.0.0" />
     <PackageVersion Include="OCI.DotNetSDK.Keymanagement" Version="157.0.0" />

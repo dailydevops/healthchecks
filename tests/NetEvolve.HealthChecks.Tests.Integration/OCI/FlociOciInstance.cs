@@ -37,6 +37,8 @@ public sealed class FlociOciInstance : IAsyncInitializer, IAsyncDisposable
     )
         .WithoutDockerSocket()
         .WithEnvironment("FLOCI_OCI_SERVICES_STREAMING_MOCK", "true")
+        // Without the mock the service needs a registry container, which the Docker socket would have to start.
+        .WithEnvironment("FLOCI_OCI_SERVICES_ARTIFACTS_MOCK", "true")
         .WithLogger(NullLogger.Instance)
         .Build();
 
@@ -57,6 +59,8 @@ public sealed class FlociOciInstance : IAsyncInitializer, IAsyncDisposable
     public string StreamId { get; private set; } = default!;
 
     public string TopicId { get; private set; } = default!;
+
+    public string RepositoryId { get; private set; } = default!;
 
     public T CreateClient<T>(Func<IBasicAuthenticationDetailsProvider, T> factory)
         where T : ClientBase
@@ -96,7 +100,8 @@ public sealed class FlociOciInstance : IAsyncInitializer, IAsyncDisposable
                 CreateFunctionAsync(timeout.Token),
                 CreateTableAsync(timeout.Token),
                 CreateStreamAsync(timeout.Token),
-                CreateTopicAsync(timeout.Token)
+                CreateTopicAsync(timeout.Token),
+                CreateContainerRepositoryAsync(timeout.Token)
             )
             .ConfigureAwait(false);
     }
@@ -324,6 +329,26 @@ public sealed class FlociOciInstance : IAsyncInitializer, IAsyncDisposable
             .CreateTopic(new() { CreateTopicDetails = details }, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
         TopicId = topic.NotificationTopic.TopicId;
+    }
+
+    private async Task CreateContainerRepositoryAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Qualified names keep the model namespace of this service out of the usings of this file.
+        using var client = CreateClient(x => new Oci.ArtifactsService.ArtifactsClient(x));
+        var details = new Oci.ArtifactsService.Models.CreateContainerRepositoryDetails
+        {
+            CompartmentId = CompartmentId,
+            DisplayName = "test-repository",
+        };
+        var repository = await client
+            .CreateContainerRepository(
+                new() { CreateContainerRepositoryDetails = details },
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+        RepositoryId = repository.ContainerRepository.Id;
     }
 
     private static async Task WaitForAsync(Func<Task<bool>> condition, CancellationToken cancellationToken)
