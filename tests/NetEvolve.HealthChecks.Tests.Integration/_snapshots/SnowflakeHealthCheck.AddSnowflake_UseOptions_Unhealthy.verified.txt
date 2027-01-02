@@ -1,0 +1,18 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnhealthy: Unexpected error.,
+      exception: {
+        message: Error: statement execution failed SqlState: , VendorCode: 1007, QueryId: ,
+        type: Snowflake.Data.Client.SnowflakeDbException
+      },
+      name: TestContainerUnhealthy,
+      status: Unhealthy,
+      tags: [
+        snowflake,
+        database
+      ]
+    }
+  ],
+  status: Unhealthy
+}

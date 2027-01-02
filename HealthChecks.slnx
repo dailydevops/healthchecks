@@ -121,6 +121,7 @@
     <Project Path="src/NetEvolve.HealthChecks.Seq/NetEvolve.HealthChecks.Seq.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Sftp/NetEvolve.HealthChecks.Sftp.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Smtp/NetEvolve.HealthChecks.Smtp.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.Snowflake/NetEvolve.HealthChecks.Snowflake.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.SQLite.Devart/NetEvolve.HealthChecks.SQLite.Devart.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.SQLite.Legacy/NetEvolve.HealthChecks.SQLite.Legacy.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.SQLite/NetEvolve.HealthChecks.SQLite.csproj" />
