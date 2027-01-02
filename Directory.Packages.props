@@ -32,6 +32,7 @@
     <PackageVersion Include="AWSSDK.SimpleNotificationService" Version="4.1.100.1" />
     <PackageVersion Include="AWSSDK.SimpleSystemsManagement" Version="4.1.100.1" />
     <PackageVersion Include="AWSSDK.SQS" Version="4.1.100.2" />
+    <PackageVersion Include="Azure.Containers.ContainerRegistry" Version="1.4.0" />
     <PackageVersion Include="Azure.Data.AppConfiguration" Version="1.11.2" />
     <PackageVersion Include="Azure.Data.Tables" Version="12.13.0" />
     <PackageVersion Include="Azure.DigitalTwins.Core" Version="1.6.0" />

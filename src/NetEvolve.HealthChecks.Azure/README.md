@@ -17,6 +17,7 @@ This bundle package provides health checks for various Azure services. For speci
 - [Azure App Configuration](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.AppConfiguration/)
 - [Azure Application Insights](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ApplicationInsights/)
 - [Azure Blob Storage](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Blobs/)
+- [Azure Container Registry](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ContainerRegistry/)
 - [Azure CosmosDB](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.CosmosDB/)
 - [Azure Digital Twins](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.DigitalTwin/)
 - [Azure Event Hubs](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.EventHubs/)
@@ -62,6 +63,7 @@ This package has no registration method of its own. Register each health check w
 - [**NetEvolve.HealthChecks.Azure.AppConfiguration**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.AppConfiguration/) - Contains HealthChecks for Azure App Configuration, based on the nuget package `Azure.Data.AppConfiguration`.
 - [**NetEvolve.HealthChecks.Azure.ApplicationInsights**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ApplicationInsights/) - Contains HealthChecks for Azure Application Insights.
 - [**NetEvolve.HealthChecks.Azure.Blobs**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.Blobs/) - Contains HealthChecks for Azure Blob Storage.
+- [**NetEvolve.HealthChecks.Azure.ContainerRegistry**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.ContainerRegistry/) - Contains HealthChecks for Azure Container Registry.
 - [**NetEvolve.HealthChecks.Azure.CosmosDB**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.CosmosDB/) - Contains HealthChecks for Azure Cosmos DB.
 - [**NetEvolve.HealthChecks.Azure.DigitalTwin**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.DigitalTwin/) - Contains HealthChecks for Azure Digital Twins.
 - [**NetEvolve.HealthChecks.Azure.EventHubs**](https://www.nuget.org/packages/NetEvolve.HealthChecks.Azure.EventHubs/) - Contains HealthChecks for Azure Event Hubs.

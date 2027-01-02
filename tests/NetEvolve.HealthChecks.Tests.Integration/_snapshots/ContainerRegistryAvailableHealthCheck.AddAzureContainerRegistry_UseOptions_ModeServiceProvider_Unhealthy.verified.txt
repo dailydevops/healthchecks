@@ -1,0 +1,19 @@
+﻿{
+  results: [
+    {
+      description: ContainerRegistryServiceProviderUnhealthy: Unexpected error.,
+      exception: {
+        message: No service of type `ContainerRegistryClient` registered.,
+        type: Microsoft.Extensions.Options.OptionsValidationException
+      },
+      name: ContainerRegistryServiceProviderUnhealthy,
+      status: Unhealthy,
+      tags: [
+        azure,
+        containerregistry,
+        containers
+      ]
+    }
+  ],
+  status: Unhealthy
+}
