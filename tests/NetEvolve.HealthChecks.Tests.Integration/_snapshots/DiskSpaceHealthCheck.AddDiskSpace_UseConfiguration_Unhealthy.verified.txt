@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestUnhealthy: Only <n> MB are free, the minimum is 9223372036854775807 MB.,
+      name: TestUnhealthy,
+      status: Unhealthy,
+      tags: [
+        system,
+        disk
+      ]
+    }
+  ],
+  status: Unhealthy
+}

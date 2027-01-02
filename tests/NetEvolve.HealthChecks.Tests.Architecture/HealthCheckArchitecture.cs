@@ -124,6 +124,7 @@ internal static class HealthCheckArchitecture
             typeof(SqlServer.SqlServerHealthCheck).Assembly,
             typeof(SqlServer.Devart.SqlServerDevartHealthCheck).Assembly,
             typeof(SqlServer.Legacy.SqlServerLegacyHealthCheck).Assembly,
+            typeof(SystemResources.DiskSpaceHealthCheck).Assembly,
             typeof(Temporal.TemporalHealthCheck).Assembly,
             typeof(Typesense.TypesenseHealthCheck).Assembly,
             typeof(Vault.VaultHealthCheck).Assembly,

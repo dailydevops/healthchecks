@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestDegraded: The process uses <n> MB, the maximum is 1 MB.,
+      name: TestDegraded,
+      status: Degraded,
+      tags: [
+        system,
+        memory
+      ]
+    }
+  ],
+  status: Degraded
+}

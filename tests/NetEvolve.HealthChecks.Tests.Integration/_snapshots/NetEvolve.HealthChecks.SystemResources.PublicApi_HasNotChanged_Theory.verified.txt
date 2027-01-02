@@ -1,0 +1,23 @@
+﻿namespace NetEvolve.HealthChecks.SystemResources
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddDiskSpace([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.SystemResources.DiskSpaceOptions>? options = null, params string[] tags) { }
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddProcessMemory([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.SystemResources.ProcessMemoryOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class DiskSpaceOptions : System.IEquatable<NetEvolve.HealthChecks.SystemResources.DiskSpaceOptions>
+    {
+        public DiskSpaceOptions() { }
+        public long DegradedBelowMegabytes { get; set; }
+        public string? Path { get; set; }
+        public int Timeout { get; set; }
+        public long UnhealthyBelowMegabytes { get; set; }
+    }
+    public sealed class ProcessMemoryOptions : System.IEquatable<NetEvolve.HealthChecks.SystemResources.ProcessMemoryOptions>
+    {
+        public ProcessMemoryOptions() { }
+        public long DegradedAboveMegabytes { get; set; }
+        public int Timeout { get; set; }
+        public long UnhealthyAboveMegabytes { get; set; }
+    }
+}
