@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerWithKeyedServiceHealthy: Healthy,
+      name: TestContainerWithKeyedServiceHealthy,
+      status: Healthy,
+      tags: [
+        artifactregistry,
+        gcp
+      ]
+    }
+  ],
+  status: Healthy
+}
