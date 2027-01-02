@@ -8,6 +8,7 @@
     <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.CloudWatch\NetEvolve.HealthChecks.AWS.CloudWatch.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.DynamoDB\NetEvolve.HealthChecks.AWS.DynamoDB.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.EC2\NetEvolve.HealthChecks.AWS.EC2.csproj" />
+    <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.ECR\NetEvolve.HealthChecks.AWS.ECR.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.EventBridge\NetEvolve.HealthChecks.AWS.EventBridge.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.Kinesis\NetEvolve.HealthChecks.AWS.Kinesis.csproj" />
     <ProjectReference Include="..\NetEvolve.HealthChecks.AWS.KMS\NetEvolve.HealthChecks.AWS.KMS.csproj" />

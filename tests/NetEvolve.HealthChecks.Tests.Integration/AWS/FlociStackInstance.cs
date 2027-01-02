@@ -38,6 +38,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
     internal const string KeyAlias = "alias/test-key";
     internal const string DisabledKeyAlias = "alias/disabled-key";
     internal const string EventBusName = "test-bus";
+    internal const string RepositoryName = "test-repository";
     internal const string StreamName = "test-stream";
     internal const string ParameterName = "test-parameter";
     internal const string SecretName = "test-secret";
@@ -73,6 +74,7 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
                 CreateSystemsManagerDefaults(cancellationToken),
                 CreateKinesisDefaults(cancellationToken),
                 CreateKMSDefaults(cancellationToken),
+                CreateECRDefaults(cancellationToken),
                 CreateEventBridgeDefaults(cancellationToken),
                 CreateCloudWatchDefaults(cancellationToken)
             )
@@ -351,6 +353,24 @@ public sealed class FlociStackInstance : IAsyncInitializer, IAsyncDisposable
         _ = await client
             .CreateEventBusAsync(
                 new Amazon.EventBridge.Model.CreateEventBusRequest { Name = EventBusName },
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    private async Task CreateECRDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Qualified names keep the model namespace of this service out of the usings of this file.
+        using var client = new Amazon.ECR.AmazonECRClient(
+            AccessKey,
+            SecretKey,
+            new Amazon.ECR.AmazonECRConfig { ServiceURL = ConnectionString }
+        );
+        _ = await client
+            .CreateRepositoryAsync(
+                new Amazon.ECR.Model.CreateRepositoryRequest { RepositoryName = RepositoryName },
                 cancellationToken
             )
             .ConfigureAwait(false);
