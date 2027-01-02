@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerUnknownUnhealthy: The index `unknown` does not exist.,
+      name: TestContainerUnknownUnhealthy,
+      status: Unhealthy,
+      tags: [
+        pinecone,
+        vectordb
+      ]
+    }
+  ],
+  status: Unhealthy
+}

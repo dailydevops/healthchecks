@@ -130,6 +130,7 @@
     <PackageVersion Include="OpenTelemetry.Api" Version="1.22.0" />
     <PackageVersion Include="Oracle.ManagedDataAccess.Core" Version="23.26.401" />
     <PackageVersion Include="PublicApiGenerator" Version="11.5.4" />
+    <PackageVersion Include="Pinecone.Client" Version="4.0.2" />
     <PackageVersion Include="Qdrant.Client" Version="1.21.0" />
     <PackageVersion Include="RabbitMQ.Client" Version="7.3.1" />
     <PackageVersion Include="RavenDB.Client" Version="7.2.11" />

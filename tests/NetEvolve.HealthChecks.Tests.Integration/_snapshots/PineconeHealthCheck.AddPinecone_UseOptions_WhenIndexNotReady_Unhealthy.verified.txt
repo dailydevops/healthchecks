@@ -1,0 +1,14 @@
+﻿{
+  results: [
+    {
+      description: TestContainerNotReadyUnhealthy: The index `initializing-index` is not ready. State: Initializing.,
+      name: TestContainerNotReadyUnhealthy,
+      status: Unhealthy,
+      tags: [
+        pinecone,
+        vectordb
+      ]
+    }
+  ],
+  status: Unhealthy
+}
