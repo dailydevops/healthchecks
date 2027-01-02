@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestClosedPortUnhealthy: The endpoint `127.0.0.1:<port>` is not reachable.,
+      name: TestClosedPortUnhealthy,
+      status: Unhealthy,
+      tags: [
+        ssl,
+        tls,
+        certificate
+      ]
+    }
+  ],
+  status: Unhealthy
+}

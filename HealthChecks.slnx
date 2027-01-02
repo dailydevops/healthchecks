@@ -139,6 +139,7 @@
     <Project Path="src/NetEvolve.HealthChecks.SqlServer/NetEvolve.HealthChecks.SqlServer.csproj" />
     <Project Path="src/NetEvolve.HealthChecks/NetEvolve.HealthChecks.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.SystemResources/NetEvolve.HealthChecks.SystemResources.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.SslCertificate/NetEvolve.HealthChecks.SslCertificate.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Temporal/NetEvolve.HealthChecks.Temporal.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Typesense/NetEvolve.HealthChecks.Typesense.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Vault/NetEvolve.HealthChecks.Vault.csproj" />

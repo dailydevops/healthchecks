@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestUntrustedUnhealthy: The certificate is not valid: RemoteCertificateChainErrors.,
+      name: TestUntrustedUnhealthy,
+      status: Unhealthy,
+      tags: [
+        ssl,
+        tls,
+        certificate
+      ]
+    }
+  ],
+  status: Unhealthy
+}

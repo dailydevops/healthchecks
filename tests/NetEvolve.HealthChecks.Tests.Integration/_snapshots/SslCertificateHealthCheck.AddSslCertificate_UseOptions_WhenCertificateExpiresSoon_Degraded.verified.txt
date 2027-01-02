@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: TestExpiresSoonDegraded: The certificate expires on 2099-12-31.,
+      name: TestExpiresSoonDegraded,
+      status: Degraded,
+      tags: [
+        ssl,
+        tls,
+        certificate
+      ]
+    }
+  ],
+  status: Degraded
+}

@@ -1,0 +1,19 @@
+﻿{
+  results: [
+    {
+      description: TestNoValues: Unexpected error.,
+      exception: {
+        message: The host cannot be null or whitespace.,
+        type: Microsoft.Extensions.Options.OptionsValidationException
+      },
+      name: TestNoValues,
+      status: Unhealthy,
+      tags: [
+        ssl,
+        tls,
+        certificate
+      ]
+    }
+  ],
+  status: Unhealthy
+}

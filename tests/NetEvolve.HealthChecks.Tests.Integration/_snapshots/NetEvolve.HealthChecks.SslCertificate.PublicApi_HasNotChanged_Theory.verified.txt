@@ -1,0 +1,15 @@
+﻿namespace NetEvolve.HealthChecks.SslCertificate
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddSslCertificate([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.SslCertificate.SslCertificateOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class SslCertificateOptions : System.IEquatable<NetEvolve.HealthChecks.SslCertificate.SslCertificateOptions>
+    {
+        public SslCertificateOptions() { }
+        public System.TimeSpan ExpiryThreshold { get; set; }
+        public string? Host { get; set; }
+        public int Port { get; set; }
+        public int Timeout { get; set; }
+    }
+}

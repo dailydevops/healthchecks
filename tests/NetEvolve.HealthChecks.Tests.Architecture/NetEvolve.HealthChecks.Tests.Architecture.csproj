@@ -121,6 +121,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SqlServer\NetEvolve.HealthChecks.SqlServer.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks\NetEvolve.HealthChecks.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SystemResources\NetEvolve.HealthChecks.SystemResources.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SslCertificate\NetEvolve.HealthChecks.SslCertificate.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Temporal\NetEvolve.HealthChecks.Temporal.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Typesense\NetEvolve.HealthChecks.Typesense.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Vault\NetEvolve.HealthChecks.Vault.csproj" />
