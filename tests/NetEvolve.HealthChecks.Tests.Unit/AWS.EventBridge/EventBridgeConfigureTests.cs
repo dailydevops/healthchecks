@@ -249,4 +249,41 @@ public sealed class EventBridgeConfigureTests
                 .IsEqualTo("The secret key cannot be null or whitespace.", StringComparison.Ordinal);
         }
     }
+
+    [Test]
+    public async Task Validate_WhenKeysAreSetWithoutMode_ReturnsFail()
+    {
+        var options = new EventBridgeOptions
+        {
+            EventBusName = "bus",
+            ServiceUrl = "url",
+            AccessKey = "access",
+            SecretKey = "secret",
+        };
+        var result = CreateConfigure().Validate("Test", options);
+
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.Failed).IsTrue();
+            _ = await Assert
+                .That(result.FailureMessage)
+                .IsEqualTo(
+                    "The access key and the secret key require the mode. Set `Mode` to `BasicAuthentication` or remove the keys."
+                );
+        }
+    }
+
+    [Test]
+    public async Task Configure_WhenRegionEndpointIsConfigured_SetsIt()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection([
+                new KeyValuePair<string, string?>("HealthChecks:AWSEventBridge:Test:RegionEndpoint", "eu-central-1"),
+            ])
+            .Build();
+        var options = new EventBridgeOptions();
+        CreateConfigure(config).Configure("Test", options);
+
+        _ = await Assert.That(options.RegionEndpoint).IsEqualTo(global::Amazon.RegionEndpoint.EUCentral1);
+    }
 }
