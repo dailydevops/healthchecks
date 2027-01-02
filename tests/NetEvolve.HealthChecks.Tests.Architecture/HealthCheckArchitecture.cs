@@ -41,6 +41,7 @@ internal static class HealthCheckArchitecture
             typeof(Azure.ApplicationInsights.ApplicationInsightsAvailabilityHealthCheck).Assembly,
             typeof(Azure.Blobs.BlobContainerAvailableHealthCheck).Assembly,
             typeof(Azure.CosmosDB.CosmosDbAvailableHealthCheck).Assembly,
+            typeof(Azure.DataLake.DataLakeFileSystemAvailableHealthCheck).Assembly,
             typeof(Azure.DigitalTwin.DigitalTwinAvailableHealthCheck).Assembly,
             typeof(Azure.EventHubs.EventHubsHealthCheck).Assembly,
             typeof(Azure.Files.FileShareAvailableHealthCheck).Assembly,

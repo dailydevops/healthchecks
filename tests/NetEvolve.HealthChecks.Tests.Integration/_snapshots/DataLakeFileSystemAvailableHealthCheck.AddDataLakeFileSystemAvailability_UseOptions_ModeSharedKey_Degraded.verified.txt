@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: DataLakeSharedKeyDegraded: Degraded,
+      name: DataLakeSharedKeyDegraded,
+      status: Degraded,
+      tags: [
+        storage,
+        azure,
+        datalake
+      ]
+    }
+  ],
+  status: Degraded
+}

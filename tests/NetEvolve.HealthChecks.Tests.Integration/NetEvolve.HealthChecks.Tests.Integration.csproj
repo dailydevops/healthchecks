@@ -202,6 +202,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.ApplicationInsights\NetEvolve.HealthChecks.Azure.ApplicationInsights.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Blobs\NetEvolve.HealthChecks.Azure.Blobs.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.CosmosDB\NetEvolve.HealthChecks.Azure.CosmosDB.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.DataLake\NetEvolve.HealthChecks.Azure.DataLake.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.DigitalTwin\NetEvolve.HealthChecks.Azure.DigitalTwin.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Queues\NetEvolve.HealthChecks.Azure.Queues.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Azure.Search\NetEvolve.HealthChecks.Azure.Search.csproj" />

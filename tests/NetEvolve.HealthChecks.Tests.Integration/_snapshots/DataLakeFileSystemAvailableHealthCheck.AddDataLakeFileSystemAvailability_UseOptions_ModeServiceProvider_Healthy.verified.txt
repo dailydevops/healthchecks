@@ -1,0 +1,15 @@
+﻿{
+  results: [
+    {
+      description: DataLakeServiceProviderHealthy: Healthy,
+      name: DataLakeServiceProviderHealthy,
+      status: Healthy,
+      tags: [
+        storage,
+        azure,
+        datalake
+      ]
+    }
+  ],
+  status: Healthy
+}

@@ -45,6 +45,7 @@
     <Project Path="src/NetEvolve.HealthChecks.Azure.ApplicationInsights/NetEvolve.HealthChecks.Azure.ApplicationInsights.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Azure.Blobs/NetEvolve.HealthChecks.Azure.Blobs.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Azure.CosmosDB/NetEvolve.HealthChecks.Azure.CosmosDB.csproj" />
+    <Project Path="src/NetEvolve.HealthChecks.Azure.DataLake/NetEvolve.HealthChecks.Azure.DataLake.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Azure.DigitalTwin/NetEvolve.HealthChecks.Azure.DigitalTwin.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Azure.EventHubs/NetEvolve.HealthChecks.Azure.EventHubs.csproj" />
     <Project Path="src/NetEvolve.HealthChecks.Azure.Files/NetEvolve.HealthChecks.Azure.Files.csproj" />

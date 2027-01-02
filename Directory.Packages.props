@@ -42,6 +42,7 @@
     <PackageVersion Include="Azure.Messaging.ServiceBus" Version="7.21.0" />
     <PackageVersion Include="Azure.Search.Documents" Version="12.1.0" />
     <PackageVersion Include="Azure.Storage.Blobs" Version="12.30.2" />
+    <PackageVersion Include="Azure.Storage.Files.DataLake" Version="12.28.1" />
     <PackageVersion Include="Azure.Storage.Files.Shares" Version="12.28.1" />
     <PackageVersion Include="Azure.Storage.Queues" Version="12.28.2" />
     <PackageVersion Include="CassandraCSharpDriver" Version="3.23.0" />
