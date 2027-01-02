@@ -118,6 +118,7 @@ internal static class HealthCheckArchitecture
             typeof(Seq.SeqHealthCheck).Assembly,
             typeof(Sftp.SftpHealthCheck).Assembly,
             typeof(Smtp.SmtpHealthCheck).Assembly,
+            typeof(Snowflake.SnowflakeHealthCheck).Assembly,
             typeof(SQLite.SQLiteHealthCheck).Assembly,
             typeof(SQLite.Devart.SQLiteDevartHealthCheck).Assembly,
             typeof(SQLite.Legacy.SQLiteLegacyHealthCheck).Assembly,

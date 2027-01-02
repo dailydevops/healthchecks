@@ -141,6 +141,7 @@
     <PackageVersion Include="SolrNet.Core" Version="1.2.1" />
     <PackageVersion Include="SolrNet.Microsoft.DependencyInjection" Version="1.2.1" />
     <PackageVersion Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
+    <PackageVersion Include="Snowflake.Data" Version="6.6.0" />
     <PackageVersion Include="SSH.NET" Version="2026.0.1" />
     <PackageVersion Include="StackExchange.Redis" Version="3.6.0" />
     <PackageVersion Include="System.Data.Odbc" Version="11.0.1" />

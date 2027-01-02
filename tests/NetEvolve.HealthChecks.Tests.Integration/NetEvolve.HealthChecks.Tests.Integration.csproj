@@ -270,6 +270,7 @@
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Seq\NetEvolve.HealthChecks.Seq.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Sftp\NetEvolve.HealthChecks.Sftp.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Smtp\NetEvolve.HealthChecks.Smtp.csproj" />
+    <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.Snowflake\NetEvolve.HealthChecks.Snowflake.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Devart\NetEvolve.HealthChecks.SQLite.Devart.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite.Legacy\NetEvolve.HealthChecks.SQLite.Legacy.csproj" />
     <ProjectReference Include="..\..\src\NetEvolve.HealthChecks.SQLite\NetEvolve.HealthChecks.SQLite.csproj" />

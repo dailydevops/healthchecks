@@ -1,0 +1,14 @@
+﻿namespace NetEvolve.HealthChecks.Snowflake
+{
+    public static class DependencyInjectionExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddSnowflake([System.Diagnostics.CodeAnalysis.NotNull] this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, [System.Diagnostics.CodeAnalysis.NotNull] string name, System.Action<NetEvolve.HealthChecks.Snowflake.SnowflakeOptions>? options = null, params string[] tags) { }
+    }
+    public sealed class SnowflakeOptions : System.IEquatable<NetEvolve.HealthChecks.Snowflake.SnowflakeOptions>
+    {
+        public SnowflakeOptions() { }
+        public string Command { get; }
+        public string ConnectionString { get; set; }
+        public int Timeout { get; set; }
+    }
+}
