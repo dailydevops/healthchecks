@@ -14,6 +14,7 @@ This bundle package provides health checks for various GCP (Google Cloud Platfor
 
 ## Supported GCP Services
 
+- [Google Cloud Artifact Registry](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.ArtifactRegistry/)
 - [Google Cloud BigQuery](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.BigQuery/)
 - [Google Cloud Bigtable](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.Bigtable/)
 - [Google Cloud Firestore](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.Firestore/)
@@ -52,6 +53,7 @@ This package has no registration method of its own. Register each health check w
 
 ## Related Packages
 
+- [**NetEvolve.HealthChecks.GCP.ArtifactRegistry**](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.ArtifactRegistry/) - Contains HealthChecks for Google Cloud Artifact Registry, based on the nuget package `Google.Cloud.ArtifactRegistry.V1`.
 - [**NetEvolve.HealthChecks.GCP.BigQuery**](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.BigQuery/) - Contains HealthChecks for Google Cloud Platform BigQuery, based on the nuget package `Google.Cloud.BigQuery.V2`.
 - [**NetEvolve.HealthChecks.GCP.Bigtable**](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.Bigtable/) - Contains HealthChecks for Google Cloud Platform Bigtable, based on the nuget package `Google.Cloud.Bigtable.Admin.V2`.
 - [**NetEvolve.HealthChecks.GCP.Firestore**](https://www.nuget.org/packages/NetEvolve.HealthChecks.GCP.Firestore/) - Contains HealthChecks for Google Cloud Platform Firestore, based on the nuget package `Google.Cloud.Firestore`.
